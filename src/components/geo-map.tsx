@@ -16,7 +16,6 @@ import type { LatLngExpression, LatLngBoundsExpression } from "leaflet";
 import polyline from "polyline-encoded";
 
 import type { Point } from "@/lib/types";
-import { MapPin } from "lucide-react";
 
 type GeoMapProps = {
   start?: Point;
@@ -50,8 +49,13 @@ export default function GeoMap({ start, end, route, bounds }: GeoMapProps) {
     [bounds.southwest.lat, bounds.southwest.lng]
   ] : undefined;
 
+  // By providing a key that changes when the core data changes, we ensure
+  // React unmounts the old map and mounts a new one, avoiding the initialization error.
+  const mapKey = route || 'default';
+
   return (
     <MapContainer
+      key={mapKey}
       center={defaultCenter}
       zoom={3}
       scrollWheelZoom={true}
