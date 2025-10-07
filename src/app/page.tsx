@@ -1,3 +1,260 @@
-export default function Home() {
-  return <></>;
+"use client";
+
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Calculator,
+  Landmark,
+  Loader2,
+  MapIcon,
+  Route,
+  Search,
+} from "lucide-react";
+import { getRouteAndLandmarks } from "@/app/actions";
+import type { RouteData } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { useToast } from "@/hooks/use-toast";
+import GeoMap from "@/components/geo-map";
+import { Separator } from "@/components/ui/separator";
+
+const formSchema = z.object({
+  city1: z.string().min(2, {
+    message: "City name must be at least 2 characters.",
+  }),
+  city2: z.string().min(2, {
+    message: "City name must be at least 2 characters.",
+  }),
+  units: z.enum(["km", "miles"]),
+});
+
+export default function GeoDistanceFinderPage() {
+  const [isPending, startTransition] = useTransition();
+  const [result, setResult] = useState<RouteData | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      city1: "",
+      city2: "",
+      units: "km",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setResult(null);
+    startTransition(async () => {
+      const response = await getRouteAndLandmarks(values);
+      if (response.error) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: response.error,
+        });
+      } else {
+        setResult(response.data);
+      }
+    });
+  }
+
+  function getDistance() {
+    if (!result) return "0";
+    const meters = result.distance;
+    if (form.getValues("units") === "miles") {
+      return (meters * 0.000621371).toFixed(2);
+    }
+    return (meters / 1000).toFixed(2);
+  }
+
+  return (
+    <div className="flex h-screen w-full flex-col md:flex-row">
+      <aside className="w-full md:w-[400px] lg:w-[450px] h-full overflow-y-auto p-4">
+        <Card className="flex flex-col h-full">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <MapIcon className="w-8 h-8 text-primary" />
+              <div>
+                <CardTitle className="font-headline text-2xl">
+                  GeoDistance Finder
+                </CardTitle>
+                <CardDescription>
+                  Calculate distances and discover places
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="flex-grow">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
+                <div className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="city1"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City 1</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., San Francisco" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="city2"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City 2</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Los Angeles" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="units"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Units</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex items-center space-x-4"
+                        >
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="km" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Kilometers
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="miles" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Miles</FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  className="w-full bg-accent hover:bg-accent/90"
+                >
+                  {isPending ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Search />
+                  )}
+                  {isPending ? "Calculating..." : "Calculate Route"}
+                </Button>
+              </form>
+            </Form>
+
+            {result && (
+              <div className="mt-8 space-y-6 animate-in fade-in duration-500">
+                <Separator />
+                <div className="space-y-4">
+                  <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
+                    <Route className="text-primary" /> Results
+                  </h3>
+                  <div className="flex items-baseline justify-between rounded-lg bg-muted p-4">
+                    <span className="text-muted-foreground">Distance:</span>
+                    <p className="text-2xl font-bold text-primary">
+                      {getDistance()}{" "}
+                      <span className="text-lg font-medium">
+                        {form.watch("units")}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
+                    <Landmark className="text-primary" /> Nearby Landmarks
+                  </h3>
+                  {result.landmarks.length > 0 ? (
+                  <Accordion
+                    type="single"
+                    collapsible
+                    className="w-full rounded-lg border"
+                  >
+                    {result.landmarks.map((poi, index) => (
+                      <AccordionItem
+                        key={index}
+                        value={`item-${index}`}
+                        className={index === result.landmarks.length - 1 ? "border-b-0" : ""}
+                      >
+                        <AccordionTrigger className="px-4 hover:no-underline">
+                          {poi}
+                        </AccordionTrigger>
+                        <AccordionContent className="px-4">
+                          More details about {poi} could be generated here to
+                          provide users with a richer travel plan.
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                  ) : (
+                    <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">No landmarks suggested.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </CardContent>
+          <CardFooter>
+            <p className="text-xs text-muted-foreground text-center w-full">
+              Powered by OpenStreetMap, Google Maps, and Genkit AI.
+            </p>
+          </CardFooter>
+        </Card>
+      </aside>
+      <main className="flex-1 h-full">
+        <GeoMap
+          start={result?.start}
+          end={result?.end}
+          route={result?.route}
+        />
+      </main>
+    </div>
+  );
 }
