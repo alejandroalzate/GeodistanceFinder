@@ -10,7 +10,6 @@ import {
   MapIcon,
   Route,
   Search,
-  PanelLeft,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
 import type { RouteData } from "@/lib/types";
@@ -195,7 +194,7 @@ export default function GeoDistanceFinderPage() {
               </form>
             </Form>
 
-            {isPending && (
+            {isPending && !result && (
                 <div className="mt-8 space-y-6">
                     <Separator />
                      <div className="flex items-center justify-center p-8">
@@ -204,7 +203,7 @@ export default function GeoDistanceFinderPage() {
                 </div>
             )}
 
-            {!isPending && result && (
+            {result && (
               <div className="mt-8 space-y-6 animate-in fade-in duration-500">
                 <Separator />
                 <div className="space-y-4">
@@ -263,25 +262,11 @@ export default function GeoDistanceFinderPage() {
         </div>
       </aside>
       <main className="flex-1 h-full">
-        {result ? (
-          <GeoMap
-            key={result.route}
-            start={result.start}
-            end={result.end}
-            route={result.route}
+        <GeoMap
+            start={result?.start}
+            end={result?.end}
+            route={result?.route}
           />
-        ) : (
-          <div className="w-full h-full bg-muted flex items-center justify-center flex-col gap-4 text-center">
-             {isPending ? (
-                <Loader2 className="w-16 h-16 text-muted-foreground animate-spin" />
-             ) : (
-                <MapIcon className="w-16 h-16 text-muted-foreground" />
-             )}
-            <p className="text-muted-foreground">
-                {isPending ? 'Calculating route...' : 'Enter two cities to see the route and distance.'}
-            </p>
-          </div>
-        )}
       </main>
     </div>
   );
