@@ -10,6 +10,7 @@ import {
   MapIcon,
   Route,
   Search,
+  PanelLeft,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
 import type { RouteData } from "@/lib/types";
@@ -253,12 +254,19 @@ export default function GeoDistanceFinderPage() {
         </div>
       </aside>
       <main className="flex-1 h-full">
-        <GeoMap
-          key={result?.route} // Add key to force re-render
-          start={result?.start}
-          end={result?.end}
-          route={result?.route}
-        />
+        {result ? (
+          <GeoMap
+            key={result.route}
+            start={result.start}
+            end={result.end}
+            route={result.route}
+          />
+        ) : (
+          <div className="w-full h-full bg-muted flex items-center justify-center flex-col gap-4 text-center">
+            <MapIcon className="w-16 h-16 text-muted-foreground" />
+            <p className="text-muted-foreground">Enter two cities to see the route and distance.</p>
+          </div>
+        )}
       </main>
     </div>
   );
