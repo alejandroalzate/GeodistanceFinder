@@ -194,7 +194,7 @@ export default function GeoDistanceFinderPage() {
               </form>
             </Form>
 
-            {isPending && !result && (
+            {isPending && (
                 <div className="mt-8 space-y-6">
                     <Separator />
                      <div className="flex items-center justify-center p-8">
@@ -262,7 +262,7 @@ export default function GeoDistanceFinderPage() {
         </div>
       </aside>
       <main className="flex-1 h-full">
-        <GeoMap
+          <GeoMap
             start={result?.start}
             end={result?.end}
             route={result?.route}
