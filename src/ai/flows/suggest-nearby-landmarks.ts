@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
   Suggest points of interest (POI) near these cities that the user might want to visit.
 
   City 1: {{{city1}}}
-  City 2: {{{city2}}}}
+  City 2: {{{city2}}}
 
   Respond with a list of interesting places to visit between these cities.`,
 });
