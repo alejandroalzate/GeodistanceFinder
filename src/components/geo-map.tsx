@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import "leaflet/dist/leaflet.css";
+import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
+import "leaflet-defaulticon-compatibility";
+
+import { useEffect } from "react";
 import {
-  APIProvider,
-  Map,
-  AdvancedMarker,
+  MapContainer,
+  TileLayer,
+  Marker,
+  Polyline,
   useMap,
-} from "@vis.gl/react-google-maps";
+} from "react-leaflet";
+import type { LatLngExpression, LatLngBoundsExpression } from "leaflet";
+import polyline from "polyline-encoded";
+
 import type { Point } from "@/lib/types";
 import { MapPin } from "lucide-react";
 
@@ -14,103 +22,49 @@ type GeoMapProps = {
   start?: Point;
   end?: Point;
   route?: string;
+  bounds?: {
+    northeast: Point;
+    southwest: Point;
+  };
 };
 
-function RoutePolyline({ route }: { route?: string }) {
+function ChangeView({ bounds }: { bounds?: LatLngBoundsExpression }) {
   const map = useMap();
-  const [polyline, setPolyline] = useState<google.maps.Polyline | null>(null);
-
   useEffect(() => {
-    if (!map || !route) return;
-
-    if (polyline) {
-      polyline.setMap(null);
+    if (bounds) {
+      map.fitBounds(bounds, { padding: [50, 50] });
     }
-    
-    const decodedPath = google.maps.geometry.encoding.decodePath(route);
-    const newPolyline = new google.maps.Polyline({
-      path: decodedPath,
-      strokeColor: "hsl(var(--accent))",
-      strokeOpacity: 0.8,
-      strokeWeight: 6,
-    });
-
-    newPolyline.setMap(map);
-    setPolyline(newPolyline);
-    
-    return () => {
-      newPolyline.setMap(null);
-    };
-  }, [map, route]);
-
+  }, [map, bounds]);
   return null;
 }
 
-export default function GeoMap({ start, end, route }: GeoMapProps) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-  const mapRef = useRef<google.maps.Map | null>(null);
+export default function GeoMap({ start, end, route, bounds }: GeoMapProps) {
+  const defaultCenter: LatLngExpression = [40.7128, -74.006]; // Default to NYC
 
-  useEffect(() => {
-    if (mapRef.current && start && end) {
-      const bounds = new google.maps.LatLngBounds();
-      bounds.extend(new google.maps.LatLng(start.lat, start.lng));
-      bounds.extend(new google.maps.LatLng(end.lat, end.lng));
-      mapRef.current.fitBounds(bounds, 100);
-    }
-  }, [start, end]);
-
-  if (!apiKey) {
-    return (
-      <div className="w-full h-full bg-muted flex items-center justify-center">
-        <p className="text-muted-foreground text-center p-8">
-          Google Maps API key is not configured.
-          <br />
-          Please set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY in your .env.local file.
-        </p>
-      </div>
-    );
-  }
-
-  const defaultCenter = { lat: 40.7128, lng: -74.006 }; // Default to NYC
+  const routePositions: LatLngExpression[] = route
+    ? polyline.decode(route).map((p: number[]) => [p[0], p[1]])
+    : [];
+  
+  const mapBounds: LatLngBoundsExpression | undefined = bounds ? [
+    [bounds.northeast.lat, bounds.northeast.lng],
+    [bounds.southwest.lat, bounds.southwest.lng]
+  ] : undefined;
 
   return (
-    <APIProvider apiKey={apiKey} libraries={["geometry"]}>
-      <Map
-        ref={mapRef}
-        mapId="geodistance_map"
-        defaultCenter={defaultCenter}
-        defaultZoom={3}
-        gestureHandling={"greedy"}
-        disableDefaultUI={true}
-        mapTypeControl={false}
-        streetViewControl={false}
-        zoomControl={true}
-        className="w-full h-full border-l"
-        styles={[
-          {
-            featureType: "poi",
-            elementType: "labels",
-            stylers: [{ visibility: "off" }],
-          },
-          {
-            featureType: "transit",
-            elementType: "labels.icon",
-            stylers: [{ visibility: "off" }],
-          },
-        ]}
-      >
-        {start && (
-          <AdvancedMarker position={start}>
-            <MapPin className="text-primary h-8 w-8" fill="hsl(var(--primary))" strokeWidth={1.5} stroke="hsl(var(--primary-foreground))"/>
-          </AdvancedMarker>
-        )}
-        {end && (
-          <AdvancedMarker position={end}>
-            <MapPin className="text-red-500 h-8 w-8" fill="hsl(var(--destructive))" strokeWidth={1.5} stroke="hsl(var(--destructive-foreground))"/>
-          </AdvancedMarker>
-        )}
-        <RoutePolyline route={route} />
-      </Map>
-    </APIProvider>
+    <MapContainer
+      center={defaultCenter}
+      zoom={3}
+      scrollWheelZoom={true}
+      className="w-full h-full border-l"
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
+      {start && <Marker position={[start.lat, start.lng]} />}
+      {end && <Marker position={[end.lat, end.lng]} />}
+      {routePositions.length > 0 && <Polyline positions={routePositions} color="hsl(var(--accent))" weight={5} />}
+      <ChangeView bounds={mapBounds} />
+    </MapContainer>
   );
 }

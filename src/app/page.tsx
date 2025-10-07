@@ -40,8 +40,13 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
-import GeoMap from "@/components/geo-map";
+import dynamic from 'next/dynamic';
 import { Separator } from "@/components/ui/separator";
+
+const GeoMap = dynamic(() => import('@/components/geo-map'), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-muted flex items-center justify-center"><Loader2 className="animate-spin" /></div>
+});
 
 const formSchema = z.object({
   city1: z.string().min(2, {
@@ -253,6 +258,7 @@ export default function GeoDistanceFinderPage() {
           start={result?.start}
           end={result?.end}
           route={result?.route}
+          bounds={result?.bounds}
         />
       </main>
     </div>
