@@ -25,6 +25,9 @@ async function geocodeCity(city: string): Promise<Point> {
     `${GEOCODE_API_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`,
     { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
   );
+  if (!response.ok) {
+    throw new Error(`Geocoding API request failed for ${city}.`);
+  }
   const data = await response.json();
   if (data.length === 0) {
     throw new Error(`Could not find coordinates for ${city}. Please be more specific.`);
@@ -46,10 +49,15 @@ export async function getRouteAndLandmarks(
     const directionsResponse = await fetch(
       `${DIRECTIONS_API_URL}${coordinates}?overview=full&geometries=polyline`
     );
+     if (!directionsResponse.ok) {
+        const errorText = await directionsResponse.text();
+        console.error("OSRM API Error:", errorText);
+        return { error: `Could not get route from API. Status: ${directionsResponse.status}` };
+    }
     const directionsData = await directionsResponse.json();
 
     if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
-      return { error: "Could not find a route between the specified cities." };
+      return { error: directionsData.message || "Could not find a route between the specified cities." };
     }
 
     const route = directionsData.routes[0];
@@ -72,6 +80,6 @@ export async function getRouteAndLandmarks(
     if (err instanceof Error) {
       return { error: err.message };
     }
-    return { error: "An unknown error occurred." };
+    return { error: "An unknown error occurred during route calculation." };
   }
 }

@@ -72,7 +72,7 @@ export default function GeoDistanceFinderPage() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof formSchema>) {
     setResult(null);
     startTransition(async () => {
       const response = await getRouteAndLandmarks(values);
@@ -83,7 +83,7 @@ export default function GeoDistanceFinderPage() {
           description: response.error,
         });
       } else {
-        setResult(response.data);
+        setResult(response.data || null);
       }
     });
   }
@@ -195,7 +195,16 @@ export default function GeoDistanceFinderPage() {
               </form>
             </Form>
 
-            {result && (
+            {isPending && (
+                <div className="mt-8 space-y-6">
+                    <Separator />
+                     <div className="flex items-center justify-center p-8">
+                        <Loader2 className="animate-spin text-primary" size={32} />
+                    </div>
+                </div>
+            )}
+
+            {!isPending && result && (
               <div className="mt-8 space-y-6 animate-in fade-in duration-500">
                 <Separator />
                 <div className="space-y-4">
@@ -263,8 +272,14 @@ export default function GeoDistanceFinderPage() {
           />
         ) : (
           <div className="w-full h-full bg-muted flex items-center justify-center flex-col gap-4 text-center">
-            <MapIcon className="w-16 h-16 text-muted-foreground" />
-            <p className="text-muted-foreground">Enter two cities to see the route and distance.</p>
+             {isPending ? (
+                <Loader2 className="w-16 h-16 text-muted-foreground animate-spin" />
+             ) : (
+                <MapIcon className="w-16 h-16 text-muted-foreground" />
+             )}
+            <p className="text-muted-foreground">
+                {isPending ? 'Calculating route...' : 'Enter two cities to see the route and distance.'}
+            </p>
           </div>
         )}
       </main>
