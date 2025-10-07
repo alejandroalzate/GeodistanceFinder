@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  Calculator,
   Landmark,
   Loader2,
   MapIcon,
@@ -99,8 +98,8 @@ export default function GeoDistanceFinderPage() {
 
   return (
     <div className="flex h-screen w-full flex-col md:flex-row">
-      <aside className="w-full md:w-[400px] lg:w-[450px] h-full overflow-y-auto p-4">
-        <Card className="flex flex-col h-full">
+      <aside className="w-full md:w-[400px] lg:w-[450px] h-full overflow-y-auto p-4 bg-card">
+        <div className="flex flex-col h-full">
           <CardHeader>
             <div className="flex items-center gap-3">
               <MapIcon className="w-8 h-8 text-primary" />
@@ -248,17 +247,17 @@ export default function GeoDistanceFinderPage() {
           </CardContent>
           <CardFooter>
             <p className="text-xs text-muted-foreground text-center w-full">
-              Powered by OpenStreetMap, Google Maps, and Genkit AI.
+              Powered by OpenStreetMap and Genkit AI.
             </p>
           </CardFooter>
-        </Card>
+        </div>
       </aside>
       <main className="flex-1 h-full">
         <GeoMap
+          key={result?.route} // Add key to force re-render
           start={result?.start}
           end={result?.end}
           route={result?.route}
-          bounds={result?.bounds}
         />
       </main>
     </div>

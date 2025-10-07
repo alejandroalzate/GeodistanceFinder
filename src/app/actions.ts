@@ -15,55 +15,55 @@ type ActionResponse = {
   error?: string;
 };
 
-const GEOCODE_API_URL = "https://maps.googleapis.com/maps/api/geocode/json";
-const DIRECTIONS_API_URL = "https://maps.googleapis.com/maps/api/directions/json";
+// Using OpenStreetMap's Nominatim for geocoding
+const GEOCODE_API_URL = "https://nominatim.openstreetmap.org/search";
+// Using OSRM for routing
+const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/driving/";
 
-async function geocodeCity(city: string, apiKey: string): Promise<Point> {
+async function geocodeCity(city: string): Promise<Point> {
   const response = await fetch(
-    `${GEOCODE_API_URL}?address=${encodeURIComponent(city)}&key=${apiKey}`
+    `${GEOCODE_API_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`,
+    { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
   );
   const data = await response.json();
-  if (data.status !== "OK" || data.results.length === 0) {
+  if (data.length === 0) {
     throw new Error(`Could not find coordinates for ${city}. Please be more specific.`);
   }
-  return data.results[0].geometry.location;
+  return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
 }
 
 export async function getRouteAndLandmarks(
   values: z.infer<typeof formSchema>
 ): Promise<ActionResponse> {
   try {
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-      return { error: "API key is not configured on the server." };
-    }
-
     const [startLocation, endLocation, landmarkData] = await Promise.all([
-      geocodeCity(values.city1, apiKey),
-      geocodeCity(values.city2, apiKey),
+      geocodeCity(values.city1),
+      geocodeCity(values.city2),
       suggestNearbyLandmarks({ city1: values.city1, city2: values.city2 }),
     ]);
 
+    const coordinates = `${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}`;
     const directionsResponse = await fetch(
-      `${DIRECTIONS_API_URL}?origin=${startLocation.lat},${startLocation.lng}&destination=${endLocation.lat},${endLocation.lng}&key=${apiKey}`
+      `${DIRECTIONS_API_URL}${coordinates}?overview=full&geometries=polyline`
     );
     const directionsData = await directionsResponse.json();
 
-    if (directionsData.status !== "OK" || directionsData.routes.length === 0) {
+    if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
       return { error: "Could not find a route between the specified cities." };
     }
 
     const route = directionsData.routes[0];
-    
+    const routeLeg = route.legs[0];
+
     const data: RouteData = {
       start: startLocation,
       end: endLocation,
       bounds: {
-        northeast: route.bounds.northeast,
-        southwest: route.bounds.southwest,
+        northeast: { lat: 0, lng: 0 }, // OSRM doesn't provide bounds, will be calculated on client
+        southwest: { lat: 0, lng: 0 },
       },
-      route: route.overview_polyline.points,
-      distance: route.legs[0].distance.value, // distance in meters
+      route: route.geometry, // OSRM provides encoded polyline
+      distance: routeLeg.distance, // distance in meters
       landmarks: landmarkData.pointsOfInterest || [],
     };
 
