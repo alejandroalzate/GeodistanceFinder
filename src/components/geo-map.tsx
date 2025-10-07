@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   APIProvider,
   Map,
   AdvancedMarker,
-  Polyline,
+  useMap,
 } from "@vis.gl/react-google-maps";
 import type { Point } from "@/lib/types";
 import { MapPin } from "lucide-react";
@@ -15,6 +15,36 @@ type GeoMapProps = {
   end?: Point;
   route?: string;
 };
+
+function RoutePolyline({ route }: { route?: string }) {
+  const map = useMap();
+  const [polyline, setPolyline] = useState<google.maps.Polyline | null>(null);
+
+  useEffect(() => {
+    if (!map || !route) return;
+
+    if (polyline) {
+      polyline.setMap(null);
+    }
+    
+    const decodedPath = google.maps.geometry.encoding.decodePath(route);
+    const newPolyline = new google.maps.Polyline({
+      path: decodedPath,
+      strokeColor: "hsl(var(--accent))",
+      strokeOpacity: 0.8,
+      strokeWeight: 6,
+    });
+
+    newPolyline.setMap(map);
+    setPolyline(newPolyline);
+    
+    return () => {
+      newPolyline.setMap(null);
+    };
+  }, [map, route]);
+
+  return null;
+}
 
 export default function GeoMap({ start, end, route }: GeoMapProps) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -44,7 +74,7 @@ export default function GeoMap({ start, end, route }: GeoMapProps) {
   const defaultCenter = { lat: 40.7128, lng: -74.006 }; // Default to NYC
 
   return (
-    <APIProvider apiKey={apiKey}>
+    <APIProvider apiKey={apiKey} libraries={["geometry"]}>
       <Map
         ref={mapRef}
         mapId="geodistance_map"
@@ -79,14 +109,7 @@ export default function GeoMap({ start, end, route }: GeoMapProps) {
             <MapPin className="text-red-500 h-8 w-8" fill="hsl(var(--destructive))" strokeWidth={1.5} stroke="hsl(var(--destructive-foreground))"/>
           </AdvancedMarker>
         )}
-        {route && (
-          <Polyline
-            path={google.maps.geometry.encoding.decodePath(route)}
-            strokeColor="hsl(var(--accent))"
-            strokeOpacity={0.8}
-            strokeWeight={6}
-          />
-        )}
+        <RoutePolyline route={route} />
       </Map>
     </APIProvider>
   );
