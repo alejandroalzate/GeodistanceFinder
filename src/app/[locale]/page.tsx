@@ -448,16 +448,15 @@ export default function GeoDistanceFinderPage() {
                   </TabsContent>
                   <TabsContent value="directions">
                      {allSteps.length > 0 ? (
-                       <ScrollArea className="h-72 w-full rounded-lg border p-4">
-                        <ol className="relative space-y-4">
+                       <ScrollArea className="h-72 w-full rounded-lg border">
+                        <ol className="relative border-l border-border ml-4 my-4">                  
                           {allSteps.map((step: Step, index: number) => (
-                            <li key={index} className="flex gap-4">
-                                <div className="flex-shrink-0 flex flex-col items-center">
-                                    <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">{index + 1}</div>
-                                    {index < allSteps.length -1 && <div className="w-px h-full bg-border mt-1"></div>}
-                                </div>
-                                <div>
-                                    <p className="font-medium text-sm">{step.maneuver.instruction}</p>
+                            <li key={index} className="mb-6 ml-6">            
+                                <span className="absolute flex items-center justify-center w-6 h-6 bg-primary rounded-full -left-3 ring-4 ring-background">
+                                    <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
+                                </span>
+                                <div className="ml-2">
+                                    <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
                                     <p className="text-xs text-muted-foreground">{getStepDistance(step.distance)}</p>
                                 </div>
                             </li>
