@@ -60,6 +60,7 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {useTranslations} from 'next-intl';
 import LanguageSwitcher from "@/components/language-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -192,7 +193,10 @@ export default function GeoDistanceFinderPage() {
                   </CardDescription>
                 </div>
               </div>
-              <LanguageSwitcher />
+              <div className="flex items-center gap-1">
+                <LanguageSwitcher />
+                <ThemeSwitcher />
+              </div>
             </div>
           </CardHeader>
           <CardContent className="flex-grow">
