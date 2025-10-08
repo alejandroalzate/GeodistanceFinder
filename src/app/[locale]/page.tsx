@@ -59,6 +59,7 @@ import dynamic from 'next/dynamic';
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {useTranslations} from 'next-intl';
+import LanguageSwitcher from "@/components/language-switcher";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -179,16 +180,19 @@ export default function GeoDistanceFinderPage() {
       <aside className="w-full md:w-[400px] lg:w-[450px] h-full overflow-y-auto p-4 bg-card">
         <div className="flex flex-col h-full">
           <CardHeader>
-            <div className="flex items-center gap-3">
-              <MapIcon className="w-8 h-8 text-primary" />
-              <div>
-                <CardTitle className="font-headline text-2xl">
-                  {t('title')}
-                </CardTitle>
-                <CardDescription>
-                  {t('description')}
-                </CardDescription>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <MapIcon className="w-8 h-8 text-primary" />
+                <div>
+                  <CardTitle className="font-headline text-2xl">
+                    {t('title')}
+                  </CardTitle>
+                  <CardDescription>
+                    {t('description')}
+                  </CardDescription>
+                </div>
               </div>
+              <LanguageSwitcher />
             </div>
           </CardHeader>
           <CardContent className="flex-grow">
@@ -426,5 +430,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
