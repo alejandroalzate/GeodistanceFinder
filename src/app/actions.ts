@@ -8,6 +8,7 @@ const formSchema = z.object({
   city1: z.string().min(2),
   city2: z.string().min(2),
   units: z.enum(["km", "miles"]),
+  vehicle: z.enum(["driving", "bike", "foot"]),
 });
 
 type ActionResponse = {
@@ -18,7 +19,7 @@ type ActionResponse = {
 // Using OpenStreetMap's Nominatim for geocoding
 const GEOCODE_API_URL = "https://nominatim.openstreetmap.org/search";
 // Using OSRM for routing
-const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/driving/";
+const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 
 async function geocodeCity(city: string): Promise<any> {
   const response = await fetch(
@@ -46,8 +47,9 @@ export async function getRouteAndLandmarks(
     ]);
 
     const coordinates = `${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}`;
+    const profile = values.vehicle;
     const directionsResponse = await fetch(
-      `${DIRECTIONS_API_URL}${coordinates}?overview=full&geometries=polyline&alternatives=true`
+      `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true`
     );
      if (!directionsResponse.ok) {
         const errorText = await directionsResponse.text();

@@ -10,6 +10,9 @@ import {
   MapIcon,
   Route,
   Search,
+  Bike,
+  Car,
+  Footprints,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
 import type { RouteData } from "@/lib/types";
@@ -32,6 +35,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Accordion,
   AccordionContent,
@@ -56,6 +66,7 @@ const formSchema = z.object({
     message: "City name must be at least 2 characters.",
   }),
   units: z.enum(["km", "miles"]),
+  vehicle: z.enum(["driving", "bike", "foot"]),
 });
 
 export default function GeoDistanceFinderPage() {
@@ -70,6 +81,7 @@ export default function GeoDistanceFinderPage() {
       city1: "",
       city2: "",
       units: "km",
+      vehicle: "driving",
     },
   });
 
@@ -148,38 +160,62 @@ export default function GeoDistanceFinderPage() {
                     )}
                   />
                 </div>
-                <FormField
-                  control={form.control}
-                  name="units"
-                  render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel>Units</FormLabel>
-                      <FormControl>
-                        <RadioGroup
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          className="flex items-center space-x-4"
-                        >
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="km" />
-                            </FormControl>
-                            <FormLabel className="font-normal">
-                              Kilometers
-                            </FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-2 space-y-0">
-                            <FormControl>
-                              <RadioGroupItem value="miles" />
-                            </FormControl>
-                            <FormLabel className="font-normal">Miles</FormLabel>
-                          </FormItem>
-                        </RadioGroup>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="vehicle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a vehicle" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="driving"><div className="flex items-center gap-2"><Car /> Car</div></SelectItem>
+                            <SelectItem value="bike"><div className="flex items-center gap-2"><Bike /> Bicycle</div></SelectItem>
+                            <SelectItem value="foot"><div className="flex items-center gap-2"><Footprints /> Walking</div></SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="units"
+                    render={({ field }) => (
+                      <FormItem className="space-y-3">
+                        <FormLabel>Units</FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex items-center space-x-4 pt-2"
+                          >
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="km" />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                km
+                              </FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                              <FormControl>
+                                <RadioGroupItem value="miles" />
+                              </FormControl>
+                              <FormLabel className="font-normal">mi</FormLabel>
+                            </FormItem>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 <Button
                   type="submit"
                   disabled={isPending}
@@ -287,3 +323,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
