@@ -51,7 +51,7 @@ export default function LocationSearchInput({
         setIsOpen(false);
       }
     });
-  }, [debouncedSearchQuery]);
+  }, [debouncedSearchQuery, isOpen]);
 
   const handleSelect = (locationName: string) => {
     onValueChange(locationName);
@@ -61,7 +61,7 @@ export default function LocationSearchInput({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    if (!isOpen) {
+    if (!isOpen && e.target.value.length >= 3) {
       setIsOpen(true);
     }
   };
