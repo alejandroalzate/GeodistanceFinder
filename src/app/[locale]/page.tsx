@@ -168,7 +168,7 @@ export default function GeoDistanceFinderPage() {
         toast({
           variant: 'destructive',
           title: t('errorTitle'),
-          description: error,
+          description: t('reverseGeocodeErrorToast'),
         });
         return;
       }
