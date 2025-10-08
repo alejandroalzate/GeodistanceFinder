@@ -16,18 +16,16 @@ import polyline from "polyline-encoded";
 import type { Point, RouteInfo } from "@/lib/types";
 
 type GeoMapProps = {
-  start?: Point;
-  end?: Point;
+  waypoints?: Point[];
   routes?: RouteInfo[];
   selectedRoute?: number;
 };
 
-export default function GeoMap({ start, end, routes, selectedRoute = 0 }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
-  const startMarkerRef = useRef<LeafletMarker | null>(null);
-  const endMarkerRef = useRef<LeafletMarker | null>(null);
+  const markerLayersRef = useRef<LeafletMarker[]>([]);
 
   const defaultCenter: LatLngExpression = [40.7128, -74.006];
 
@@ -50,17 +48,11 @@ export default function GeoMap({ start, end, routes, selectedRoute = 0 }: GeoMap
     // Clear previous layers
     routeLayersRef.current.forEach(layer => map.removeLayer(layer));
     routeLayersRef.current = [];
-    if (startMarkerRef.current) {
-      map.removeLayer(startMarkerRef.current);
-      startMarkerRef.current = null;
-    }
-    if (endMarkerRef.current) {
-      map.removeLayer(endMarkerRef.current);
-      endMarkerRef.current = null;
-    }
+    markerLayersRef.current.forEach(marker => map.removeLayer(marker));
+    markerLayersRef.current = [];
     
     // Default view when there is no route
-    if (!routes || routes.length === 0 || !start || !end) {
+    if (!routes || routes.length === 0 || !waypoints || waypoints.length === 0) {
         map.setView(defaultCenter, 3);
         return;
     }
@@ -80,14 +72,19 @@ export default function GeoMap({ start, end, routes, selectedRoute = 0 }: GeoMap
             weight: isSelected ? 6 : 4,
             opacity: isSelected ? 1 : 0.7,
         }).addTo(map);
+
+        if (isSelected) {
+          routeLine.bringToFront();
+        }
+        
         routeLayersRef.current.push(routeLine);
     });
 
-    const startMarker = L.marker([start.lat, start.lng]).addTo(map);
-    startMarkerRef.current = startMarker;
-
-    const endMarker = L.marker([end.lat, end.lng]).addTo(map);
-    endMarkerRef.current = endMarker;
+    waypoints.forEach((waypoint, index) => {
+      const marker = L.marker([waypoint.lat, waypoint.lng]).addTo(map)
+        .bindPopup(`Stop ${index + 1}`);
+      markerLayersRef.current.push(marker);
+    });
       
     if (allPositions.length > 0) {
         const bounds = L.latLngBounds(allPositions);
@@ -95,7 +92,7 @@ export default function GeoMap({ start, end, routes, selectedRoute = 0 }: GeoMap
             map.fitBounds(bounds, { padding: [50, 50] });
         }
     }
-  }, [routes, start, end, selectedRoute, defaultCenter]);
+  }, [routes, waypoints, selectedRoute, defaultCenter]);
 
   return <div ref={mapRef} className="w-full h-full" />;
 }

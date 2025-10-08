@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -13,6 +13,8 @@ import {
   Bike,
   Car,
   Footprints,
+  PlusCircle,
+  XCircle,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
 import type { RouteData } from "@/lib/types";
@@ -59,12 +61,7 @@ const GeoMap = dynamic(() => import('@/components/geo-map'), {
 });
 
 const formSchema = z.object({
-  city1: z.string().min(2, {
-    message: "City name must be at least 2 characters.",
-  }),
-  city2: z.string().min(2, {
-    message: "City name must be at least 2 characters.",
-  }),
+  stops: z.array(z.object({ value: z.string().min(2, "City name must be at least 2 characters.") })),
   units: z.enum(["km", "miles"]),
   vehicle: z.enum(["driving", "bike", "foot"]),
 });
@@ -78,14 +75,27 @@ export default function GeoDistanceFinderPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      city1: "",
-      city2: "",
+      stops: [{ value: "" }, { value: "" }],
       units: "km",
       vehicle: "driving",
     },
   });
 
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "stops",
+  });
+
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (values.stops.length < 2) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please provide at least two stops.",
+      });
+      return;
+    }
+
     setResult(null);
     setSelectedRoute(0);
     startTransition(async () => {
@@ -133,32 +143,38 @@ export default function GeoDistanceFinderPage() {
                 className="space-y-6"
               >
                 <div className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="city1"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City 1</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., San Francisco" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="city2"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City 2</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Los Angeles" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {fields.map((field, index) => (
+                    <FormField
+                      key={field.id}
+                      control={form.control}
+                      name={`stops.${index}.value`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Stop {index + 1}</FormLabel>
+                          <div className="flex items-center gap-2">
+                            <FormControl>
+                              <Input placeholder={index === 0 ? "e.g., San Francisco" : "Add a stop"} {...field} />
+                            </FormControl>
+                            {fields.length > 2 && (
+                              <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                <XCircle className="text-destructive" />
+                              </Button>
+                            )}
+                          </div>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => append({ value: "" })}
+                  >
+                    <PlusCircle className="mr-2" />
+                    Add Stop
+                  </Button>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
@@ -314,8 +330,7 @@ export default function GeoDistanceFinderPage() {
       </aside>
       <main className="flex-1 h-full">
           <GeoMap
-            start={result?.start}
-            end={result?.end}
+            waypoints={result?.waypoints}
             routes={result?.routes}
             selectedRoute={selectedRoute}
           />
@@ -323,5 +338,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    

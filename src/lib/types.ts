@@ -14,8 +14,7 @@ export type Landmark = {
 };
 
 export type RouteData = {
-  start: Point;
-  end: Point;
+  waypoints: Point[];
   routes: RouteInfo[];
   landmarks: Landmark[];
 };

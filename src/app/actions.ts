@@ -5,8 +5,7 @@ import { suggestNearbyLandmarks } from "@/ai/flows/suggest-nearby-landmarks";
 import type { RouteData, RouteInfo } from "@/lib/types";
 
 const formSchema = z.object({
-  city1: z.string().min(2),
-  city2: z.string().min(2),
+  stops: z.array(z.object({ value: z.string().min(2) })),
   units: z.enum(["km", "miles"]),
   vehicle: z.enum(["driving", "bike", "foot"]),
 });
@@ -40,17 +39,21 @@ export async function getRouteAndLandmarks(
   values: z.infer<typeof formSchema>
 ): Promise<ActionResponse> {
   try {
-    const [startLocation, endLocation, landmarkData] = await Promise.all([
-      geocodeCity(values.city1),
-      geocodeCity(values.city2),
-      suggestNearbyLandmarks({ city1: values.city1, city2: values.city2 }),
-    ]);
+    const locations = await Promise.all(
+      values.stops.map(stop => geocodeCity(stop.value))
+    );
 
-    const coordinates = `${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}`;
+    const landmarkData = await suggestNearbyLandmarks({
+      city1: values.stops[0].value,
+      city2: values.stops[values.stops.length - 1].value,
+    });
+    
+    const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
     const profile = values.vehicle;
     const directionsResponse = await fetch(
       `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true`
     );
+
      if (!directionsResponse.ok) {
         const errorText = await directionsResponse.text();
         console.error("OSRM API Error:", errorText);
@@ -68,8 +71,7 @@ export async function getRouteAndLandmarks(
     }));
 
     const data: RouteData = {
-      start: startLocation,
-      end: endLocation,
+      waypoints: locations,
       routes: routes,
       landmarks: landmarkData.landmarks || [],
     };
