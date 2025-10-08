@@ -35,7 +35,8 @@
     "clearButton": "Limpiar Ruta",
     "exportGpxButton": "Exportar GPX",
     "invertRouteButton": "Invertir ruta",
-    "routeCalculationError": "Fallo en el cálculo de la ruta"
+    "routeCalculationError": "Fallo en el cálculo de la ruta",
+    "showControls": "Mostrar controles"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
