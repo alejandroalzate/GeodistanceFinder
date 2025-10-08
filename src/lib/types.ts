@@ -3,14 +3,14 @@ export type Point = {
   lng: number;
 };
 
+export type RouteInfo = {
+  geometry: string; // Encoded polyline
+  distance: number; // in meters
+};
+
 export type RouteData = {
   start: Point;
   end: Point;
-  bounds: {
-    northeast: Point;
-    southwest: Point;
-  };
-  route: string; // Encoded polyline
-  distance: number; // in meters
+  routes: RouteInfo[];
   landmarks: string[];
 };

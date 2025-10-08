@@ -7,25 +7,25 @@ import "leaflet-defaulticon-compatibility";
 import { useEffect, useRef } from "react";
 import L, {
   type LatLngExpression,
-  type LatLngBounds,
   Map,
   Polyline as LeafletPolyline,
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
 
-import type { Point } from "@/lib/types";
+import type { Point, RouteInfo } from "@/lib/types";
 
 type GeoMapProps = {
   start?: Point;
   end?: Point;
-  route?: string;
+  routes?: RouteInfo[];
+  selectedRoute?: number;
 };
 
-export default function GeoMap({ start, end, route }: GeoMapProps) {
+export default function GeoMap({ start, end, routes, selectedRoute = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
-  const routeLayerRef = useRef<LeafletPolyline | null>(null);
+  const routeLayersRef = useRef<LeafletPolyline[]>([]);
   const startMarkerRef = useRef<LeafletMarker | null>(null);
   const endMarkerRef = useRef<LeafletMarker | null>(null);
 
@@ -48,10 +48,8 @@ export default function GeoMap({ start, end, route }: GeoMapProps) {
     if (!map) return;
 
     // Clear previous layers
-    if (routeLayerRef.current) {
-      map.removeLayer(routeLayerRef.current);
-      routeLayerRef.current = null;
-    }
+    routeLayersRef.current.forEach(layer => map.removeLayer(layer));
+    routeLayersRef.current = [];
     if (startMarkerRef.current) {
       map.removeLayer(startMarkerRef.current);
       startMarkerRef.current = null;
@@ -62,35 +60,42 @@ export default function GeoMap({ start, end, route }: GeoMapProps) {
     }
     
     // Default view when there is no route
-    if (!route || !start || !end) {
+    if (!routes || routes.length === 0 || !start || !end) {
         map.setView(defaultCenter, 3);
         return;
     }
 
     // Add new layers
-    const routePositions: LatLngExpression[] = polyline
-      .decode(route)
-      .map((p: number[]) => [p[0], p[1]]);
-      
-    if (routePositions.length > 0) {
-      const routeLine = L.polyline(routePositions, {
-        color: "hsl(var(--accent))",
-        weight: 5,
-      }).addTo(map);
-      routeLayerRef.current = routeLine;
+    let allPositions: LatLngExpression[] = [];
+    routes.forEach((route, index) => {
+        const routePositions: LatLngExpression[] = polyline
+        .decode(route.geometry)
+        .map((p: number[]) => [p[0], p[1]]);
+        
+        allPositions = [...allPositions, ...routePositions];
 
-      const startMarker = L.marker([start.lat, start.lng]).addTo(map);
-      startMarkerRef.current = startMarker;
+        const isSelected = index === selectedRoute;
+        const routeLine = L.polyline(routePositions, {
+            color: isSelected ? "hsl(var(--accent))" : "hsl(var(--border))",
+            weight: isSelected ? 6 : 4,
+            opacity: isSelected ? 1 : 0.7,
+        }).addTo(map);
+        routeLayersRef.current.push(routeLine);
+    });
 
-      const endMarker = L.marker([end.lat, end.lng]).addTo(map);
-      endMarkerRef.current = endMarker;
+    const startMarker = L.marker([start.lat, start.lng]).addTo(map);
+    startMarkerRef.current = startMarker;
+
+    const endMarker = L.marker([end.lat, end.lng]).addTo(map);
+    endMarkerRef.current = endMarker;
       
-      const bounds = L.latLngBounds(routePositions);
-      if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [50, 50] });
-      }
+    if (allPositions.length > 0) {
+        const bounds = L.latLngBounds(allPositions);
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
     }
-  }, [route, start, end, defaultCenter]);
+  }, [routes, start, end, selectedRoute, defaultCenter]);
 
   return <div ref={mapRef} className="w-full h-full" />;
 }

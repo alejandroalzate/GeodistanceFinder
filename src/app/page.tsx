@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
-import type { RouteData } from "@/lib/types";
+import type { RouteData, RouteInfo } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,6 +41,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import dynamic from 'next/dynamic';
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -60,6 +61,7 @@ const formSchema = z.object({
 export default function GeoDistanceFinderPage() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<RouteData | null>(null);
+  const [selectedRoute, setSelectedRoute] = useState(0);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -73,6 +75,7 @@ export default function GeoDistanceFinderPage() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setResult(null);
+    setSelectedRoute(0);
     startTransition(async () => {
       const response = await getRouteAndLandmarks(values);
       if (response.error) {
@@ -87,9 +90,7 @@ export default function GeoDistanceFinderPage() {
     });
   }
 
-  function getDistance() {
-    if (!result) return "0";
-    const meters = result.distance;
+  function getDistance(meters: number) {
     if (form.getValues("units") === "miles") {
       return (meters * 0.000621371).toFixed(2);
     }
@@ -210,14 +211,29 @@ export default function GeoDistanceFinderPage() {
                   <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
                     <Route className="text-primary" /> Results
                   </h3>
-                  <div className="flex items-baseline justify-between rounded-lg bg-muted p-4">
-                    <span className="text-muted-foreground">Distance:</span>
-                    <p className="text-2xl font-bold text-primary">
-                      {getDistance()}{" "}
-                      <span className="text-lg font-medium">
-                        {form.watch("units")}
-                      </span>
-                    </p>
+                  <div className="flex flex-col space-y-2">
+                    {result.routes.map((route, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedRoute(index)}
+                        className={cn(
+                          "flex items-baseline justify-between rounded-lg p-4 text-left transition-all",
+                          selectedRoute === index
+                            ? "bg-primary text-primary-foreground shadow-md"
+                            : "bg-muted hover:bg-muted/80"
+                        )}
+                      >
+                        <span className={cn("text-sm", selectedRoute !== index && "text-muted-foreground")}>
+                            {index === 0 ? "Fastest Route" : `Alternative ${index}`}
+                        </span>
+                        <p className="text-xl font-bold">
+                          {getDistance(route.distance)}{" "}
+                          <span className="text-base font-medium">
+                            {form.watch("units")}
+                          </span>
+                        </p>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
@@ -265,7 +281,8 @@ export default function GeoDistanceFinderPage() {
           <GeoMap
             start={result?.start}
             end={result?.end}
-            route={result?.route}
+            routes={result?.routes}
+            selectedRoute={selectedRoute}
           />
       </main>
     </div>

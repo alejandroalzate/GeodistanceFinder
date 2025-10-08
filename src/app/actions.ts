@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { suggestNearbyLandmarks } from "@/ai/flows/suggest-nearby-landmarks";
-import type { RouteData, Point } from "@/lib/types";
+import type { RouteData, RouteInfo } from "@/lib/types";
 
 const formSchema = z.object({
   city1: z.string().min(2),
@@ -20,7 +20,7 @@ const GEOCODE_API_URL = "https://nominatim.openstreetmap.org/search";
 // Using OSRM for routing
 const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/driving/";
 
-async function geocodeCity(city: string): Promise<Point> {
+async function geocodeCity(city: string): Promise<any> {
   const response = await fetch(
     `${GEOCODE_API_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`,
     { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
@@ -47,7 +47,7 @@ export async function getRouteAndLandmarks(
 
     const coordinates = `${startLocation.lng},${startLocation.lat};${endLocation.lng},${endLocation.lat}`;
     const directionsResponse = await fetch(
-      `${DIRECTIONS_API_URL}${coordinates}?overview=full&geometries=polyline`
+      `${DIRECTIONS_API_URL}${coordinates}?overview=full&geometries=polyline&alternatives=true`
     );
      if (!directionsResponse.ok) {
         const errorText = await directionsResponse.text();
@@ -60,18 +60,15 @@ export async function getRouteAndLandmarks(
       return { error: directionsData.message || "Could not find a route between the specified cities." };
     }
 
-    const route = directionsData.routes[0];
-    const routeLeg = route.legs[0];
+    const routes: RouteInfo[] = directionsData.routes.map((route: any) => ({
+        geometry: route.geometry,
+        distance: route.distance, // distance in meters
+    }));
 
     const data: RouteData = {
       start: startLocation,
       end: endLocation,
-      bounds: {
-        northeast: { lat: 0, lng: 0 }, // OSRM doesn't provide bounds, will be calculated on client
-        southwest: { lat: 0, lng: 0 },
-      },
-      route: route.geometry, // OSRM provides encoded polyline
-      distance: routeLeg.distance, // distance in meters
+      routes: routes,
       landmarks: landmarkData.pointsOfInterest || [],
     };
 
