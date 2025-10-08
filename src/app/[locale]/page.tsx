@@ -20,6 +20,7 @@ import {
   Trash2,
   Download,
   ArrowRightLeft,
+  AlertTriangle,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
@@ -54,6 +55,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
@@ -88,6 +90,7 @@ export default function GeoDistanceFinderPage() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<RouteData | null>(null);
   const [selectedRoute, setSelectedRoute] = useState(0);
+  const [routeError, setRouteError] = useState<string | null>(null);
   const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
 
@@ -112,15 +115,12 @@ export default function GeoDistanceFinderPage() {
     }
 
     setResult(null);
+    setRouteError(null);
     setSelectedRoute(0);
     startTransition(async () => {
       const response = await getRouteAndLandmarks(values);
       if (response.error) {
-        toast({
-          variant: "destructive",
-          title: t('errorTitle'),
-          description: response.error,
-        });
+        setRouteError(response.error);
       } else {
         setResult(response.data || null);
       }
@@ -130,6 +130,7 @@ export default function GeoDistanceFinderPage() {
   function handleClear() {
     form.reset(defaultFormValues);
     setResult(null);
+    setRouteError(null);
     setSelectedRoute(0);
   }
 
@@ -414,6 +415,18 @@ export default function GeoDistanceFinderPage() {
                         <Loader2 className="animate-spin text-primary" size={32} />
                     </div>
                 </div>
+            )}
+
+            {routeError && !isPending && (
+              <div className="mt-8">
+                <Alert variant="destructive">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{t('routeCalculationError')}</AlertTitle>
+                  <AlertDescription>
+                    {routeError}
+                  </AlertDescription>
+                </Alert>
+              </div>
             )}
 
             {result && (

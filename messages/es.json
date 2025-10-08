@@ -34,7 +34,8 @@
     "reverseGeocodeErrorToast": "No se pudo determinar el nombre de la ubicación.",
     "clearButton": "Limpiar Ruta",
     "exportGpxButton": "Exportar GPX",
-    "invertRouteButton": "Invertir ruta"
+    "invertRouteButton": "Invertir ruta",
+    "routeCalculationError": "Fallo en el cálculo de la ruta"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",

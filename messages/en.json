@@ -34,7 +34,8 @@
     "reverseGeocodeErrorToast": "Could not determine location name.",
     "clearButton": "Clear Route",
     "exportGpxButton": "Export GPX",
-    "invertRouteButton": "Invert Route"
+    "invertRouteButton": "Invert Route",
+    "routeCalculationError": "Route Calculation Failed"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
