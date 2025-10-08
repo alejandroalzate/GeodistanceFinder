@@ -19,6 +19,7 @@ import {
   Bike as MotorcycleIcon,
   Trash2,
   Download,
+  ArrowRightLeft,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
@@ -94,7 +95,7 @@ export default function GeoDistanceFinderPage() {
     defaultValues: defaultFormValues,
   });
 
-  const { fields, append, remove, insert } = useFieldArray({
+  const { fields, append, remove, insert, swap } = useFieldArray({
     control: form.control,
     name: "stops",
   });
@@ -129,6 +130,15 @@ export default function GeoDistanceFinderPage() {
     form.reset(defaultFormValues);
     setResult(null);
     setSelectedRoute(0);
+  }
+
+  function handleSwapStops() {
+    if (fields.length < 2) return;
+    const stops = form.getValues('stops');
+    const startValue = stops[0].value;
+    const endValue = stops[stops.length - 1].value;
+    form.setValue(`stops.0.value`, endValue);
+    form.setValue(`stops.${stops.length - 1}.value`, startValue);
   }
   
   function handleExportGPX() {
@@ -245,49 +255,61 @@ export default function GeoDistanceFinderPage() {
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-6"
               >
-                <div className="space-y-4">
+                <div className="space-y-2 relative">
                   {fields.map((field, index) => {
                     let label = t('stopLabel', {number: index + 1});
                     if (index === 0) label = t('startLabel');
                     else if (index === fields.length - 1) label = t('destinationLabel');
                     
                     return (
-                      <FormField
-                        key={field.id}
-                        control={form.control}
-                        name={`stops.${index}.value`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{label}</FormLabel>
-                            <div className="flex items-center gap-2">
-                              <FormControl>
-                                <LocationSearchInput
-                                  value={field.value}
-                                  onValueChange={field.onChange}
-                                  placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
-                                />
-                              </FormControl>
-                              {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
-                                <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                  <XCircle className="text-destructive" />
+                      <div key={field.id} className="space-y-2">
+                        <FormField
+                          
+                          control={form.control}
+                          name={`stops.${index}.value`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>{label}</FormLabel>
+                              <div className="flex items-center gap-2">
+                                <FormControl>
+                                  <LocationSearchInput
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                    placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                                  />
+                                </FormControl>
+                                {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
+                                  <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                    <XCircle className="text-destructive" />
+                                  </Button>
+                                )}
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        {index === 0 && fields.length > 1 && (
+                            <div className="absolute left-1/2 -translate-x-1/2 top-[calc(100%_-_2.5rem)] z-10 my-1">
+                                <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
+                                    <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
                                 </Button>
-                              )}
-                            </div>
-                            <FormMessage />
-                          </FormItem>
+                           </div>
                         )}
-                      />
+                      </div>
                     )
                   })}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => insert(fields.length - 1, { value: "" })}
-                  >
-                    <PlusCircle className="mr-2" />
-                    {t('addStopButton')}
-                  </Button>
+                  
+                  <div className="pt-6">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => insert(fields.length - 1, { value: "" })}
+                    >
+                      <PlusCircle className="mr-2" />
+                      {t('addStopButton')}
+                    </Button>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
@@ -493,3 +515,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
