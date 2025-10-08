@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import ControlsPanel from "@/components/controls-panel";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
@@ -147,6 +147,10 @@ export default function GeoDistanceFinderPage() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-[85vw] max-w-sm p-0">
+            <SheetHeader className="sr-only">
+              <SheetTitle>{t('title')}</SheetTitle>
+              <SheetDescription>{t('description')}</SheetDescription>
+            </SheetHeader>
              <ControlsPanel {...controlsPanelProps} isMobile={true} />
           </SheetContent>
         </Sheet>
