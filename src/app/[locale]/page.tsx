@@ -256,60 +256,63 @@ export default function GeoDistanceFinderPage() {
                 onSubmit={form.handleSubmit(onSubmit)}
                 className="space-y-6"
               >
-                <div className="space-y-2 relative">
-                  {fields.map((field, index) => {
-                    let label = t('stopLabel', {number: index + 1});
-                    if (index === 0) label = t('startLabel');
-                    else if (index === fields.length - 1) label = t('destinationLabel');
-                    
-                    return (
-                      <div key={field.id} className="space-y-2">
-                        <FormField
-                          
-                          control={form.control}
-                          name={`stops.${index}.value`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{label}</FormLabel>
-                              <div className="flex items-center gap-2">
-                                <FormControl>
-                                  <LocationSearchInput
-                                    value={field.value}
-                                    onValueChange={field.onChange}
-                                    placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
-                                  />
-                                </FormControl>
-                                {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
-                                  <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                    <XCircle className="text-destructive" />
-                                  </Button>
-                                )}
-                              </div>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        {index === 0 && fields.length > 1 && (
-                            <div className="absolute left-1/2 -translate-x-1/2 top-[calc(100%_-_2.5rem)] z-10 my-1">
-                               <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
-                                        <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
+                <div className="space-y-4">
+                  <div className="relative space-y-2">
+                    {fields.map((field, index) => {
+                      let label = t('stopLabel', {number: index + 1});
+                      if (index === 0) label = t('startLabel');
+                      else if (index === fields.length - 1) label = t('destinationLabel');
+                      
+                      return (
+                        <div key={field.id} className="space-y-2">
+                          <FormField
+                            
+                            control={form.control}
+                            name={`stops.${index}.value`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>{label}</FormLabel>
+                                <div className="flex items-center gap-2">
+                                  <FormControl>
+                                    <LocationSearchInput
+                                      value={field.value}
+                                      onValueChange={field.onChange}
+                                      placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                                    />
+                                  </FormControl>
+                                  {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
+                                    <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                      <XCircle className="text-destructive" />
                                     </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <p>{t('invertRouteButton')}</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
-                           </div>
-                        )}
+                                  )}
+                                </div>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          
+                        </div>
+                      )
+                    })}
+                     {fields.length > 1 && (
+                      <div className="absolute left-1/2 -translate-x-1/2 top-[calc(50%_-_1rem)] z-10 my-1">
+                          <TooltipProvider>
+                          <Tooltip>
+                              <TooltipTrigger asChild>
+                              <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
+                                  <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
+                              </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                              <p>{t('invertRouteButton')}</p>
+                              </TooltipContent>
+                          </Tooltip>
+                          </TooltipProvider>
                       </div>
-                    )
-                  })}
+                    )}
+                  </div>
                   
-                  <div className="pt-6">
+                  <div className="pt-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -525,3 +528,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
