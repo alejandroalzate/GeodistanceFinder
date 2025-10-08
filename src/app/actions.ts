@@ -81,7 +81,7 @@ export async function getRouteAndLandmarks(
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
     const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
     const directionsResponse = await fetch(
-      `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true&steps=true`
+      `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=3&steps=true`
     );
 
      if (!directionsResponse.ok) {
