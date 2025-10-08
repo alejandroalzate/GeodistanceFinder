@@ -1,0 +1,39 @@
+{
+  "GeoDistanceFinderPage": {
+    "title": "Buscador de Distancias Geo",
+    "description": "Calcula distancias y descubre lugares",
+    "startLabel": "Inicio",
+    "destinationLabel": "Destino",
+    "stopLabel": "Parada {number}",
+    "startPlaceholder": "ej., San Francisco",
+    "stopPlaceholder": "Añadir una parada",
+    "addStopButton": "Añadir Parada",
+    "vehicleLabel": "Vehículo",
+    "carOption": "Coche",
+    "bikeOption": "Bicicleta",
+    "walkingOption": "A pie",
+    "unitsLabel": "Unidades",
+    "kmOption": "km",
+    "miOption": "mi",
+    "calculateButton": "Calcular Ruta",
+    "calculatingButton": "Calculando...",
+    "resultsTitle": "Resultados",
+    "fastestRouteLabel": "Ruta más rápida",
+    "alternativeRouteLabel": "Alternativa {index}",
+    "landmarksTab": "Puntos de interés",
+    "directionsTab": "Direcciones",
+    "noLandmarks": "No se sugirieron puntos de interés.",
+    "noDirections": "No hay direcciones disponibles.",
+    "footer": "Desarrollado por OpenStreetMap y Genkit AI.",
+    "errorTitle": "Error",
+    "minStopsError": "Por favor, proporciona al menos dos paradas.",
+    "locationAddedToast": "Ubicación Añadida",
+    "stopSetToast": "Parada {number} establecida en: {name}",
+    "newStopToast": "Nueva parada añadida: {name}",
+    "reverseGeocodeErrorToast": "No se pudo determinar el nombre de la ubicación."
+  },
+  "Layout": {
+    "pageTitle": "Buscador de Distancias Geo",
+    "pageDescription": "Calcula la distancia entre ciudades y descubre puntos de interés"
+  }
+}

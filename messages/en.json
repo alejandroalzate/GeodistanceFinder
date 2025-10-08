@@ -1,0 +1,39 @@
+{
+  "GeoDistanceFinderPage": {
+    "title": "GeoDistance Finder",
+    "description": "Calculate distances and discover places",
+    "startLabel": "Start",
+    "destinationLabel": "Destination",
+    "stopLabel": "Stop {number}",
+    "startPlaceholder": "e.g., San Francisco",
+    "stopPlaceholder": "Add a stop",
+    "addStopButton": "Add Stop",
+    "vehicleLabel": "Vehicle",
+    "carOption": "Car",
+    "bikeOption": "Bicycle",
+    "walkingOption": "Walking",
+    "unitsLabel": "Units",
+    "kmOption": "km",
+    "miOption": "mi",
+    "calculateButton": "Calculate Route",
+    "calculatingButton": "Calculating...",
+    "resultsTitle": "Results",
+    "fastestRouteLabel": "Fastest Route",
+    "alternativeRouteLabel": "Alternative {index}",
+    "landmarksTab": "Landmarks",
+    "directionsTab": "Directions",
+    "noLandmarks": "No landmarks suggested.",
+    "noDirections": "No directions available.",
+    "footer": "Powered by OpenStreetMap and Genkit AI.",
+    "errorTitle": "Error",
+    "minStopsError": "Please provide at least two stops.",
+    "locationAddedToast": "Location Added",
+    "stopSetToast": "Stop {number} set to: {name}",
+    "newStopToast": "Added new stop: {name}",
+    "reverseGeocodeErrorToast": "Could not determine location name."
+  },
+  "Layout": {
+    "pageTitle": "GeoDistance Finder",
+    "pageDescription": "Calculate distance between cities and discover landmarks"
+  }
+}
