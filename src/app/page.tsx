@@ -121,6 +121,22 @@ export default function GeoDistanceFinderPage() {
     }
     return (meters / 1000).toFixed(2);
   }
+
+  function getStepDistance(meters: number) {
+    const units = form.getValues("units");
+    if (units === "miles") {
+      const feet = meters * 3.28084;
+      if (feet < 1320) { // Quarter mile
+        return `${feet.toFixed(0)} ft`;
+      }
+      return `${(meters * 0.000621371).toFixed(2)} mi`;
+    }
+    // Kilometers
+    if (meters < 1000) {
+      return `${meters.toFixed(0)} m`;
+    }
+    return `${(meters / 1000).toFixed(2)} km`;
+  }
   
   const handleMapClick = async (coords: Point) => {
     startTransition(async () => {
@@ -368,7 +384,7 @@ export default function GeoDistanceFinderPage() {
                                 </div>
                                 <div>
                                     <p className="font-medium text-sm">{step.maneuver.instruction}</p>
-                                    <p className="text-xs text-muted-foreground">{getDistance(step.distance)} {form.watch("units")}</p>
+                                    <p className="text-xs text-muted-foreground">{getStepDistance(step.distance)}</p>
                                 </div>
                             </li>
                           ))}
