@@ -12,7 +12,7 @@ import L, {
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
-import { Crosshair } from "lucide-react";
+import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 import type { Point, RouteInfo } from "@/lib/types";
 import { Button } from "./ui/button";
@@ -65,11 +65,14 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
       // Initialize the map only once
-      const map = L.map(mapRef.current).setView(defaultCenter, 3);
+      const map = L.map(mapRef.current, { zoomControl: false }).setView(defaultCenter, 3); // Disable default zoom
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
+
+      // Add zoom control to top-left
+      L.control.zoom({ position: 'topleft' }).addTo(map);
 
       map.on('click', (e) => {
         if (onMapClick) {
@@ -174,10 +177,43 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
       }
     );
   };
+  
+  const handlePan = (direction: 'up' | 'down' | 'left' | 'right') => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const panOffset = 50; // pixels
+    let panBy: L.PointTuple = [0, 0];
+    switch (direction) {
+      case 'up':
+        panBy = [0, -panOffset];
+        break;
+      case 'down':
+        panBy = [0, panOffset];
+        break;
+      case 'left':
+        panBy = [-panOffset, 0];
+        break;
+      case 'right':
+        panBy = [panOffset, 0];
+        break;
+    }
+    map.panBy(panBy);
+  };
+
 
   return (
     <div className="relative w-full h-full">
         <div ref={mapRef} className="w-full h-full" />
+
+        <div className="absolute z-[1000] top-4 right-4 flex flex-col items-center gap-1">
+          <Button size="icon" onClick={() => handlePan('up')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Up"><ArrowUp className="h-5 w-5"/></Button>
+          <div className="flex gap-1">
+            <Button size="icon" onClick={() => handlePan('left')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Left"><ArrowLeft className="h-5 w-5"/></Button>
+            <Button size="icon" onClick={() => handlePan('down')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Down"><ArrowDown className="h-5 w-5"/></Button>
+            <Button size="icon" onClick={() => handlePan('right')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Right"><ArrowRight className="h-5 w-5"/></Button>
+          </div>
+        </div>
+
         <Button
             size="icon"
             onClick={handleGeolocate}
