@@ -36,22 +36,19 @@ export default function LocationSearchInput({
   }, [value]);
 
   useEffect(() => {
-    if (debouncedSearchQuery.length < 3) {
+    if (debouncedSearchQuery.length < 3 || debouncedSearchQuery === value) {
       setResults([]);
-      if (isOpen) setIsOpen(false);
+      setIsOpen(false);
       return;
     }
 
     startSearchTransition(async () => {
       const searchResults = await searchLocations(debouncedSearchQuery);
       setResults(searchResults);
-      if (searchResults.length > 0) {
-        setIsOpen(true);
-      } else {
-        setIsOpen(false);
-      }
+      setIsOpen(searchResults.length > 0);
     });
-  }, [debouncedSearchQuery, isOpen]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearchQuery]);
 
   const handleSelect = (locationName: string) => {
     onValueChange(locationName);
@@ -61,9 +58,6 @@ export default function LocationSearchInput({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
-    if (!isOpen && e.target.value.length >= 3) {
-      setIsOpen(true);
-    }
   };
   
   // Use a ref to get the width of the trigger element
@@ -90,13 +84,14 @@ export default function LocationSearchInput({
             value={searchQuery}
             onChange={handleInputChange}
             className="pr-10"
+            autoComplete="off"
           />
           <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
             {isSearching ? <Loader2 className="animate-spin" /> : <Search />}
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent className="p-0" style={{width: `${triggerWidth}px`}}>
+      <PopoverContent className="p-0" style={{width: `${triggerWidth}px`}} onOpenAutoFocus={(e) => e.preventDefault()}>
         {results.length > 0 ? (
           <div className="flex flex-col">
             {results.map((result) => (
