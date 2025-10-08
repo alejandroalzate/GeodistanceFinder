@@ -20,8 +20,8 @@ export default function LanguageSwitcher() {
 
   const onSelectChange = (nextLocale: string) => {
     startTransition(() => {
-      // The `pathname` returned by `usePathname` might include the locale.
-      // We need to remove it before replacing.
+      // El `pathname` que devuelve `usePathname` puede incluir el idioma.
+      // Necesitamos eliminarlo antes de reemplazarlo.
       const newPathname = pathname.startsWith(`/${locale}`) 
         ? pathname.substring(`/${locale}`.length) || '/' 
         : pathname;
