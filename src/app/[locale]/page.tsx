@@ -69,8 +69,10 @@ export default function GeoDistanceFinderPage() {
       const response = await getRouteAndLandmarks(values);
       if (response.error) {
         setRouteError(response.error);
+        setResult(null);
       } else {
         setResult(response.data || null);
+        setRouteError(null);
       }
     });
   }
@@ -138,7 +140,7 @@ export default function GeoDistanceFinderPage() {
       </aside>
 
       {/* --- Mobile Sheet --- */}
-      <div className="md:hidden absolute top-4 left-4 z-10">
+      <div className="md:hidden absolute top-4 left-1/2 -translate-x-1/2 z-10">
         <Sheet>
           <SheetTrigger asChild>
             <Button size="icon">
