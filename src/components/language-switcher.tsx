@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useRouter, usePathname } from "next-intl/client";
+import { useRouter, usePathname } from "next/navigation";
 import { useTransition } from "react";
 import {
   DropdownMenu,
@@ -19,8 +19,14 @@ export default function LanguageSwitcher() {
   const pathname = usePathname();
 
   const onSelectChange = (nextLocale: string) => {
+    // The pathname includes the current locale, e.g., "/en/about".
+    // We need to remove the current locale prefix to build the new path.
+    const newPath = pathname.startsWith(`/${locale}`)
+      ? pathname.substring(`/${locale}`.length) || '/'
+      : pathname;
+
     startTransition(() => {
-      router.replace(pathname, { locale: nextLocale });
+      router.replace(`/${nextLocale}${newPath}`);
     });
   };
 
