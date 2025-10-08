@@ -19,8 +19,6 @@ export default function LanguageSwitcher() {
   const pathname = usePathname();
 
   const onSelectChange = (nextLocale: string) => {
-    // The pathname includes the current locale, e.g., "/en/about".
-    // We need to remove the current locale prefix to build the new path.
     const newPath = pathname.startsWith(`/${locale}`)
       ? pathname.substring(`/${locale}`.length) || '/'
       : pathname;
