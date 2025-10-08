@@ -195,29 +195,35 @@ export default function GeoDistanceFinderPage() {
                 className="space-y-6"
               >
                 <div className="space-y-4">
-                  {fields.map((field, index) => (
-                    <FormField
-                      key={field.id}
-                      control={form.control}
-                      name={`stops.${index}.value`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>{index === 0 ? "Start" : `Stop ${index + 1}`}</FormLabel>
-                          <div className="flex items-center gap-2">
-                            <FormControl>
-                              <Input placeholder={index === 0 ? "e.g., San Francisco" : "Add a stop"} {...field} />
-                            </FormControl>
-                            {fields.length > 2 && (
-                              <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                <XCircle className="text-destructive" />
-                              </Button>
-                            )}
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  ))}
+                  {fields.map((field, index) => {
+                    let label = `Stop ${index + 1}`;
+                    if (index === 0) label = "Start";
+                    else if (index === fields.length - 1) label = "Destination";
+                    
+                    return (
+                      <FormField
+                        key={field.id}
+                        control={form.control}
+                        name={`stops.${index}.value`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{label}</FormLabel>
+                            <div className="flex items-center gap-2">
+                              <FormControl>
+                                <Input placeholder={index === 0 ? "e.g., San Francisco" : "Add a stop"} {...field} />
+                              </FormControl>
+                              {fields.length > 2 && (
+                                <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                  <XCircle className="text-destructive" />
+                                </Button>
+                              )}
+                            </div>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )
+                  })}
                   <Button
                     type="button"
                     variant="outline"
@@ -416,5 +422,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
