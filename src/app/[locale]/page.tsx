@@ -17,6 +17,7 @@ import {
   XCircle,
   Navigation,
   Bike as MotorcycleIcon,
+  Trash2,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
@@ -73,6 +74,12 @@ const formSchema = z.object({
   vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
 });
 
+const defaultFormValues = {
+  stops: [{ value: "" }, { value: "" }],
+  units: "km" as const,
+  vehicle: "motorcycle" as const,
+};
+
 export default function GeoDistanceFinderPage() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<RouteData | null>(null);
@@ -82,11 +89,7 @@ export default function GeoDistanceFinderPage() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      stops: [{ value: "" }, { value: "" }],
-      units: "km",
-      vehicle: "motorcycle",
-    },
+    defaultValues: defaultFormValues,
   });
 
   const { fields, append, remove, insert } = useFieldArray({
@@ -118,6 +121,12 @@ export default function GeoDistanceFinderPage() {
         setResult(response.data || null);
       }
     });
+  }
+
+  function handleClear() {
+    form.reset(defaultFormValues);
+    setResult(null);
+    setSelectedRoute(0);
   }
 
   function getDistance(meters: number) {
@@ -302,18 +311,28 @@ export default function GeoDistanceFinderPage() {
                     )}
                   />
                 </div>
-                <Button
-                  type="submit"
-                  disabled={isPending}
-                  className="w-full bg-accent hover:bg-accent/90"
-                >
-                  {isPending ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Search />
-                  )}
-                  {isPending ? t('calculatingButton') : t('calculateButton')}
-                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleClear}
+                  >
+                    <Trash2 />
+                    {t('clearButton')}
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isPending}
+                    className="bg-accent hover:bg-accent/90"
+                  >
+                    {isPending ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <Search />
+                    )}
+                    {isPending ? t('calculatingButton') : t('calculateButton')}
+                  </Button>
+                </div>
               </form>
             </Form>
 

@@ -31,12 +31,11 @@
     "locationAddedToast": "Ubicación Añadida",
     "stopSetToast": "Parada {number} establecida en: {name}",
     "newStopToast": "Nueva parada añadida: {name}",
-    "reverseGeocodeErrorToast": "No se pudo determinar el nombre de la ubicación."
+    "reverseGeocodeErrorToast": "No se pudo determinar el nombre de la ubicación.",
+    "clearButton": "Limpiar Ruta"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades y descubre puntos de interés"
   }
 }
-
-    

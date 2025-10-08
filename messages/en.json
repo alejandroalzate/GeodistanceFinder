@@ -31,12 +31,11 @@
     "locationAddedToast": "Location Added",
     "stopSetToast": "Stop {number} set to: {name}",
     "newStopToast": "Added new stop: {name}",
-    "reverseGeocodeErrorToast": "Could not determine location name."
+    "reverseGeocodeErrorToast": "Could not determine location name.",
+    "clearButton": "Clear Route"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities and discover landmarks"
   }
 }
-
-    
