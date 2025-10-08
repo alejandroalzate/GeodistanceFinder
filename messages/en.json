@@ -35,8 +35,7 @@
     "clearButton": "Clear Route",
     "exportGpxButton": "Export GPX",
     "invertRouteButton": "Invert Route",
-    "routeCalculationError": "Route Calculation Failed",
-    "showControls": "Show controls"
+    "routeCalculationError": "Route Calculation Failed"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
