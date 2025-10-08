@@ -1,0 +1,120 @@
+
+"use client";
+
+import React, { useState, useEffect, useRef, useTransition } from "react";
+import { Loader2, Search } from "lucide-react";
+import { useDebounce } from "@/hooks/use-debounce";
+import { searchLocations } from "@/app/actions";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import type { LocationSearchResult } from "@/lib/types";
+
+interface LocationSearchInputProps {
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder?: string;
+}
+
+export default function LocationSearchInput({
+  value,
+  onValueChange,
+  placeholder,
+}: LocationSearchInputProps) {
+  const [searchQuery, setSearchQuery] = useState(value);
+  const [results, setResults] = useState<LocationSearchResult[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSearching, startSearchTransition] = useTransition();
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setSearchQuery(value);
+  }, [value]);
+
+  useEffect(() => {
+    if (debouncedSearchQuery.length < 3) {
+      setResults([]);
+      if (isOpen) setIsOpen(false);
+      return;
+    }
+
+    startSearchTransition(async () => {
+      const searchResults = await searchLocations(debouncedSearchQuery);
+      setResults(searchResults);
+      if (searchResults.length > 0) {
+        setIsOpen(true);
+      } else {
+        setIsOpen(false);
+      }
+    });
+  }, [debouncedSearchQuery]);
+
+  const handleSelect = (locationName: string) => {
+    onValueChange(locationName);
+    setSearchQuery(locationName);
+    setIsOpen(false);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    if (!isOpen) {
+      setIsOpen(true);
+    }
+  };
+  
+  // Use a ref to get the width of the trigger element
+  const [triggerWidth, setTriggerWidth] = useState(0);
+  useEffect(() => {
+    if (triggerRef.current) {
+        const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                setTriggerWidth(entry.contentRect.width);
+            }
+        });
+        resizeObserver.observe(triggerRef.current);
+        return () => resizeObserver.disconnect();
+    }
+  }, []);
+
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger asChild ref={triggerRef} className="w-full">
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder={placeholder}
+            value={searchQuery}
+            onChange={handleInputChange}
+            className="pr-10"
+          />
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+            {isSearching ? <Loader2 className="animate-spin" /> : <Search />}
+          </div>
+        </div>
+      </PopoverTrigger>
+      <PopoverContent className="p-0" style={{width: `${triggerWidth}px`}}>
+        {results.length > 0 ? (
+          <div className="flex flex-col">
+            {results.map((result) => (
+              <button
+                key={result.id}
+                onClick={() => handleSelect(result.name)}
+                className="text-left p-2 hover:bg-accent text-sm"
+              >
+                {result.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          !isSearching && debouncedSearchQuery.length >= 3 && (
+            <p className="p-4 text-sm text-muted-foreground">No results found.</p>
+          )
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

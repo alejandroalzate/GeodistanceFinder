@@ -39,7 +39,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -64,6 +63,7 @@ import {useTranslations} from 'next-intl';
 import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import polyline from 'polyline-encoded';
+import LocationSearchInput from "@/components/location-search-input";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -261,7 +261,11 @@ export default function GeoDistanceFinderPage() {
                             <FormLabel>{label}</FormLabel>
                             <div className="flex items-center gap-2">
                               <FormControl>
-                                <Input placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')} {...field} />
+                                <LocationSearchInput
+                                  value={field.value}
+                                  onValueChange={field.onChange}
+                                  placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                                />
                               </FormControl>
                               {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
                                 <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>

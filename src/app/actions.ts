@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { suggestNearbyLandmarks } from "@/ai/flows/suggest-nearby-landmarks";
-import type { RouteData, RouteInfo, Point, Leg, Step } from "@/lib/types";
+import type { RouteData, RouteInfo, Point, Leg, Step, LocationSearchResult } from "@/lib/types";
 
 const formSchema = z.object({
   stops: z.array(z.object({ value: z.string().min(2) })),
@@ -35,6 +35,30 @@ async function geocodeCity(city: string): Promise<any> {
   }
   return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
 }
+
+export async function searchLocations(query: string): Promise<LocationSearchResult[]> {
+  if (query.length < 3) return [];
+
+  try {
+    const response = await fetch(
+      `${GEOCODE_API_URL}?q=${encodeURIComponent(query)}&format=json&limit=5&addressdetails=1`,
+      { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
+    );
+    if (!response.ok) {
+      console.error("Location search API request failed.");
+      return [];
+    }
+    const data = await response.json();
+    return data.map((item: any) => ({
+      id: item.osm_id,
+      name: item.display_name,
+    }));
+  } catch (error) {
+    console.error("Error searching locations:", error);
+    return [];
+  }
+}
+
 
 export async function reverseGeocode(coords: Point): Promise<{ name?: string, error?: string }> {
   try {
