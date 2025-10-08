@@ -83,7 +83,7 @@ export default function GeoDistanceFinderPage() {
     defaultValues: {
       stops: [{ value: "" }, { value: "" }],
       units: "km",
-      vehicle: "driving",
+      vehicle: "motorcycle",
     },
   });
 
