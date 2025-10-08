@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import "leaflet-defaulticon-compatibility";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L, {
   type LatLngExpression,
   Map,
@@ -12,8 +12,12 @@ import L, {
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
+import { Crosshair } from "lucide-react";
 
 import type { Point, RouteInfo } from "@/lib/types";
+import { Button } from "./ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 type GeoMapProps = {
   waypoints?: Point[];
@@ -26,6 +30,9 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0 }: GeoMapP
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
   const markerLayersRef = useRef<LeafletMarker[]>([]);
+  const userLocationMarkerRef = useRef<LeafletMarker | null>(null);
+
+  const { toast } = useToast();
 
   const defaultCenter: LatLngExpression = [40.7128, -74.006];
 
@@ -94,5 +101,53 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0 }: GeoMapP
     }
   }, [routes, waypoints, selectedRoute, defaultCenter]);
 
-  return <div ref={mapRef} className="w-full h-full" />;
+  const handleGeolocate = () => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const userLatLng: LatLngExpression = [latitude, longitude];
+        
+        map.flyTo(userLatLng, 14);
+
+        if (userLocationMarkerRef.current) {
+            userLocationMarkerRef.current.setLatLng(userLatLng);
+        } else {
+            const userIcon = L.divIcon({
+                html: `<span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-primary/80 border-white border-2"></span></span>`,
+                className: 'bg-transparent border-0',
+                iconSize: [12, 12],
+            });
+            userLocationMarkerRef.current = L.marker(userLatLng, { icon: userIcon }).addTo(map)
+                .bindPopup("Your Location");
+        }
+      },
+      (error) => {
+        toast({
+            variant: "destructive",
+            title: "Geolocation Error",
+            description: "Could not get your location. Please check your browser permissions."
+        })
+        console.error("Geolocation error:", error);
+      }
+    );
+  };
+
+  return (
+    <div className="relative w-full h-full">
+        <div ref={mapRef} className="w-full h-full" />
+        <Button
+            size="icon"
+            onClick={handleGeolocate}
+            className={cn(
+                "absolute z-[1000] bottom-4 right-4 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm",
+            )}
+            aria-label="Geolocate"
+        >
+            <Crosshair className="h-5 w-5" />
+        </Button>
+    </div>
+  )
 }
