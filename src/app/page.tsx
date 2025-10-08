@@ -15,9 +15,10 @@ import {
   Footprints,
   PlusCircle,
   XCircle,
+  Navigation,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
-import type { RouteData, Point } from "@/lib/types";
+import type { RouteData, Point, Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -50,6 +51,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import dynamic from 'next/dynamic';
 import { Separator } from "@/components/ui/separator";
@@ -118,7 +121,7 @@ export default function GeoDistanceFinderPage() {
     }
     return (meters / 1000).toFixed(2);
   }
-
+  
   const handleMapClick = async (coords: Point) => {
     startTransition(async () => {
       const { name, error } = await reverseGeocode(coords);
@@ -149,6 +152,8 @@ export default function GeoDistanceFinderPage() {
       }
     });
   };
+
+  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
 
   return (
     <div className="flex h-screen w-full flex-col md:flex-row">
@@ -320,35 +325,60 @@ export default function GeoDistanceFinderPage() {
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
-                    <Landmark className="text-primary" /> Nearby Landmarks
-                  </h3>
-                  {result.landmarks.length > 0 ? (
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="w-full rounded-lg border"
-                  >
-                    {result.landmarks.map((poi, index) => (
-                      <AccordionItem
-                        key={index}
-                        value={`item-${index}`}
-                        className={index === result.landmarks.length - 1 ? "border-b-0" : ""}
+                <Tabs defaultValue="landmarks" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="landmarks"><Landmark className="mr-2"/>Landmarks</TabsTrigger>
+                    <TabsTrigger value="directions"><Navigation className="mr-2"/>Directions</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="landmarks">
+                    {result.landmarks.length > 0 ? (
+                      <Accordion
+                        type="single"
+                        collapsible
+                        className="w-full rounded-lg border"
                       >
-                        <AccordionTrigger className="px-4 hover:no-underline text-left">
-                          {poi.name}
-                        </AccordionTrigger>
-                        <AccordionContent className="px-4 text-muted-foreground">
-                          {poi.description}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                  ) : (
-                    <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">No landmarks suggested.</p>
-                  )}
-                </div>
+                        {result.landmarks.map((poi, index) => (
+                          <AccordionItem
+                            key={index}
+                            value={`item-${index}`}
+                            className={index === result.landmarks.length - 1 ? "border-b-0" : ""}
+                          >
+                            <AccordionTrigger className="px-4 hover:no-underline text-left">
+                              {poi.name}
+                            </AccordionTrigger>
+                            <AccordionContent className="px-4 text-muted-foreground">
+                              {poi.description}
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                      ) : (
+                        <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">No landmarks suggested.</p>
+                      )}
+                  </TabsContent>
+                  <TabsContent value="directions">
+                     {allSteps.length > 0 ? (
+                       <ScrollArea className="h-72 w-full rounded-lg border p-4">
+                        <ol className="relative space-y-4">
+                          {allSteps.map((step: Step, index: number) => (
+                            <li key={index} className="flex gap-4">
+                                <div className="flex-shrink-0 flex flex-col items-center">
+                                    <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">{index + 1}</div>
+                                    {index < allSteps.length -1 && <div className="w-px h-full bg-border mt-1"></div>}
+                                </div>
+                                <div>
+                                    <p className="font-medium text-sm">{step.maneuver.instruction}</p>
+                                    <p className="text-xs text-muted-foreground">{getDistance(step.distance)} {form.watch("units")}</p>
+                                </div>
+                            </li>
+                          ))}
+                        </ol>
+                       </ScrollArea>
+                     ) : (
+                      <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">No directions available.</p>
+                     )}
+                  </TabsContent>
+                </Tabs>
               </div>
             )}
           </CardContent>

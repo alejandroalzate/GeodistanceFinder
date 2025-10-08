@@ -3,9 +3,21 @@ export type Point = {
   lng: number;
 };
 
+export type Step = {
+  maneuver: {
+    instruction: string;
+  };
+  distance: number;
+};
+
+export type Leg = {
+  steps: Step[];
+};
+
 export type RouteInfo = {
   geometry: string; // Encoded polyline
   distance: number; // in meters
+  legs: Leg[];
 };
 
 export type Landmark = {

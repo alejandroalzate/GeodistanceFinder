@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { suggestNearbyLandmarks } from "@/ai/flows/suggest-nearby-landmarks";
-import type { RouteData, RouteInfo, Point } from "@/lib/types";
+import type { RouteData, RouteInfo, Point, Leg, Step } from "@/lib/types";
 
 const formSchema = z.object({
   stops: z.array(z.object({ value: z.string().min(2) })),
@@ -81,7 +81,7 @@ export async function getRouteAndLandmarks(
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
     const profile = values.vehicle;
     const directionsResponse = await fetch(
-      `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true`
+      `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true&steps=true`
     );
 
      if (!directionsResponse.ok) {
@@ -98,6 +98,14 @@ export async function getRouteAndLandmarks(
     const routes: RouteInfo[] = directionsData.routes.map((route: any) => ({
         geometry: route.geometry,
         distance: route.distance, // distance in meters
+        legs: route.legs.map((leg: any) => ({
+          steps: leg.steps.map((step: any): Step => ({
+            maneuver: {
+              instruction: step.maneuver.instruction,
+            },
+            distance: step.distance,
+          }))
+        }))
     }));
 
     const data: RouteData = {
