@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
 import "leaflet-defaulticon-compatibility";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import L, {
   type LatLngExpression,
   Map,
@@ -25,6 +25,31 @@ type GeoMapProps = {
   selectedRoute?: number;
   onMapClick?: (coords: Point) => void;
 };
+
+// SVG for a standard map pin
+const pinSVG = (color: string) => `
+  <svg viewBox="0 0 24 24" width="32" height="32" fill="${color}" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 0C7.589 0 4 3.589 4 8c0 4.411 8 16 8 16s8-11.589 8-16c0-4.411-3.589-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+  </svg>
+`;
+
+const greenIcon = new L.DivIcon({
+  html: pinSVG('hsl(var(--accent))'),
+  className: '', // remove default styles
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+  popupAnchor: [0, -32]
+});
+
+const redIcon = new L.DivIcon({
+  html: pinSVG('hsl(var(--destructive))'),
+  className: '',
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+  popupAnchor: [0, -32]
+});
+
+const defaultIcon = new L.Icon.Default();
 
 export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClick }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -96,7 +121,14 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
     });
 
     waypoints.forEach((waypoint, index) => {
-      const marker = L.marker([waypoint.lat, waypoint.lng]).addTo(map)
+      let icon = defaultIcon;
+      if (index === 0) {
+        icon = greenIcon;
+      } else if (index === waypoints.length - 1) {
+        icon = redIcon;
+      }
+
+      const marker = L.marker([waypoint.lat, waypoint.lng], { icon }).addTo(map)
         .bindPopup(`Stop ${index + 1}`);
       markerLayersRef.current.push(marker);
     });
