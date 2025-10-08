@@ -257,7 +257,7 @@ export default function GeoDistanceFinderPage() {
                 className="space-y-6"
               >
                 <div className="space-y-4">
-                  <div className="relative space-y-2">
+                  <div className="relative space-y-2 pt-4">
                     {fields.map((field, index) => {
                       let label = t('stopLabel', {number: index + 1});
                       if (index === 0) label = t('startLabel');
@@ -295,7 +295,7 @@ export default function GeoDistanceFinderPage() {
                       )
                     })}
                      {fields.length > 1 && (
-                      <div className="absolute left-1/2 -translate-x-1/2 top-[calc(50%_-_1rem)] z-10 my-1">
+                      <div className="absolute left-1/2 -translate-x-1/2 top-10 z-10">
                           <TooltipProvider>
                           <Tooltip>
                               <TooltipTrigger asChild>
@@ -528,5 +528,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
