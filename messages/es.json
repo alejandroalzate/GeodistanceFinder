@@ -10,6 +10,7 @@
     "addStopButton": "Añadir Parada",
     "vehicleLabel": "Vehículo",
     "carOption": "Coche",
+    "motorcycleOption": "Motocicleta",
     "bikeOption": "Bicicleta",
     "walkingOption": "A pie",
     "unitsLabel": "Unidades",
@@ -37,3 +38,5 @@
     "pageDescription": "Calcula la distancia entre ciudades y descubre puntos de interés"
   }
 }
+
+    

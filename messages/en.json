@@ -10,6 +10,7 @@
     "addStopButton": "Add Stop",
     "vehicleLabel": "Vehicle",
     "carOption": "Car",
+    "motorcycleOption": "Motorcycle",
     "bikeOption": "Bicycle",
     "walkingOption": "Walking",
     "unitsLabel": "Units",
@@ -37,3 +38,5 @@
     "pageDescription": "Calculate distance between cities and discover landmarks"
   }
 }
+
+    

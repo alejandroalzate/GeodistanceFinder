@@ -16,6 +16,7 @@ import {
   PlusCircle,
   XCircle,
   Navigation,
+  Bike as MotorcycleIcon,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
@@ -67,7 +68,7 @@ const GeoMap = dynamic(() => import('@/components/geo-map'), {
 const formSchema = z.object({
   stops: z.array(z.object({ value: z.string().min(2, "City name must be at least 2 characters.") })),
   units: z.enum(["km", "miles"]),
-  vehicle: z.enum(["driving", "bike", "foot"]),
+  vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
 });
 
 export default function GeoDistanceFinderPage() {
@@ -251,6 +252,7 @@ export default function GeoDistanceFinderPage() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="driving"><div className="flex items-center gap-2"><Car /> {t('carOption')}</div></SelectItem>
+                            <SelectItem value="motorcycle"><div className="flex items-center gap-2"><MotorcycleIcon /> {t('motorcycleOption')}</div></SelectItem>
                             <SelectItem value="bike"><div className="flex items-center gap-2"><Bike /> {t('bikeOption')}</div></SelectItem>
                             <SelectItem value="foot"><div className="flex items-center gap-2"><Footprints /> {t('walkingOption')}</div></SelectItem>
                           </SelectContent>
@@ -424,3 +426,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    

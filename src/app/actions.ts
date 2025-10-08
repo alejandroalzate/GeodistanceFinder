@@ -7,7 +7,7 @@ import type { RouteData, RouteInfo, Point, Leg, Step } from "@/lib/types";
 const formSchema = z.object({
   stops: z.array(z.object({ value: z.string().min(2) })),
   units: z.enum(["km", "miles"]),
-  vehicle: z.enum(["driving", "bike", "foot"]),
+  vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
 });
 
 type ActionResponse = {
@@ -79,7 +79,7 @@ export async function getRouteAndLandmarks(
     });
     
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
-    const profile = values.vehicle;
+    const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
     const directionsResponse = await fetch(
       `${DIRECTIONS_API_URL}${profile}/${coordinates}?overview=full&geometries=polyline&alternatives=true&steps=true`
     );
@@ -122,3 +122,5 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
+
+    
