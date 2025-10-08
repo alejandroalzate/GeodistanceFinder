@@ -150,7 +150,7 @@ export default function GeoDistanceFinderPage() {
                       name={`stops.${index}.value`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Stop {index + 1}</FormLabel>
+                          <FormLabel>{index === 0 ? "Start" : `Stop ${index + 1}`}</FormLabel>
                           <div className="flex items-center gap-2">
                             <FormControl>
                               <Input placeholder={index === 0 ? "e.g., San Francisco" : "Add a stop"} {...field} />
