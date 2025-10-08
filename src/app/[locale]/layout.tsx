@@ -1,12 +1,13 @@
 import type {Metadata} from 'next';
-import {useTranslations} from 'next-intl';
+import {getMessages} from 'next-intl/server';
  
-export function generateMetadata(): Metadata {
-  const t = useTranslations('Layout');
+export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+  const messages = await getMessages();
+  const t = messages.Layout as Record<string, string>;
  
   return {
-    title: t('pageTitle'),
-    description: t('pageDescription')
+    title: t.pageTitle,
+    description: t.pageDescription
   };
 }
  
