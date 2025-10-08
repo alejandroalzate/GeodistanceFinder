@@ -16,8 +16,8 @@ import {
   PlusCircle,
   XCircle,
 } from "lucide-react";
-import { getRouteAndLandmarks } from "@/app/actions";
-import type { RouteData } from "@/lib/types";
+import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
+import type { RouteData, Point } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -118,6 +118,25 @@ export default function GeoDistanceFinderPage() {
     }
     return (meters / 1000).toFixed(2);
   }
+
+  const handleMapClick = async (coords: Point) => {
+    startTransition(async () => {
+      const { name, error } = await reverseGeocode(coords);
+      if (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error,
+        });
+      } else if (name) {
+        form.setValue('stops.0.value', name, { shouldValidate: true });
+        toast({
+          title: 'Location Set',
+          description: `Start location set to: ${name}`,
+        });
+      }
+    });
+  };
 
   return (
     <div className="flex h-screen w-full flex-col md:flex-row">
@@ -333,6 +352,7 @@ export default function GeoDistanceFinderPage() {
             waypoints={result?.waypoints}
             routes={result?.routes}
             selectedRoute={selectedRoute}
+            onMapClick={handleMapClick}
           />
       </main>
     </div>

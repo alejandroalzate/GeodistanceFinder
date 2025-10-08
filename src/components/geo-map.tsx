@@ -23,9 +23,10 @@ type GeoMapProps = {
   waypoints?: Point[];
   routes?: RouteInfo[];
   selectedRoute?: number;
+  onMapClick?: (coords: Point) => void;
 };
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0 }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClick }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -44,9 +45,16 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0 }: GeoMapP
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
+
+      map.on('click', (e) => {
+        if (onMapClick) {
+          onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
+        }
+      });
+      
       mapInstanceRef.current = map;
     }
-  }, [defaultCenter]);
+  }, [defaultCenter, onMapClick]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;

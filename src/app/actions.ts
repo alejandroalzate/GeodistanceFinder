@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { suggestNearbyLandmarks } from "@/ai/flows/suggest-nearby-landmarks";
-import type { RouteData, RouteInfo } from "@/lib/types";
+import type { RouteData, RouteInfo, Point } from "@/lib/types";
 
 const formSchema = z.object({
   stops: z.array(z.object({ value: z.string().min(2) })),
@@ -17,6 +17,7 @@ type ActionResponse = {
 
 // Using OpenStreetMap's Nominatim for geocoding
 const GEOCODE_API_URL = "https://nominatim.openstreetmap.org/search";
+const REVERSE_GEOCODE_API_URL = "https://nominatim.openstreetmap.org/reverse";
 // Using OSRM for routing
 const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 
@@ -33,6 +34,35 @@ async function geocodeCity(city: string): Promise<any> {
     throw new Error(`Could not find coordinates for ${city}. Please be more specific.`);
   }
   return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+}
+
+export async function reverseGeocode(coords: Point): Promise<{ name?: string, error?: string }> {
+  try {
+    const response = await fetch(
+      `${REVERSE_GEOCODE_API_URL}?lat=${coords.lat}&lon=${coords.lng}&format=json`,
+      { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
+    );
+    if (!response.ok) {
+      return { error: 'Reverse geocoding failed.' };
+    }
+    const data = await response.json();
+    
+    // Construct a readable name from the address components
+    const address = data.address;
+    const name = data.display_name;
+
+    if (!name) {
+      return { error: 'Could not determine location name.' };
+    }
+    
+    return { name };
+
+  } catch (error) {
+    if (error instanceof Error) {
+        return { error: error.message };
+    }
+    return { error: 'An unknown error occurred during reverse geocoding.' };
+  }
 }
 
 export async function getRouteAndLandmarks(
