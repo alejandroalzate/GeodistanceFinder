@@ -84,7 +84,7 @@ export default function GeoDistanceFinderPage() {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, insert } = useFieldArray({
     control: form.control,
     name: "stops",
   });
@@ -158,7 +158,7 @@ export default function GeoDistanceFinderPage() {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
           toastDescription = `Stop ${emptyStopIndex + 1} set to: ${name}`;
         } else {
-          append({ value: name });
+          insert(stops.length - 1, { value: name });
           toastDescription = `Added new stop: ${name}`;
         }
         toast({
@@ -212,7 +212,7 @@ export default function GeoDistanceFinderPage() {
                               <FormControl>
                                 <Input placeholder={index === 0 ? "e.g., San Francisco" : "Add a stop"} {...field} />
                               </FormControl>
-                              {fields.length > 2 && (
+                              {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
                                 <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
                                   <XCircle className="text-destructive" />
                                 </Button>
@@ -228,7 +228,7 @@ export default function GeoDistanceFinderPage() {
                     type="button"
                     variant="outline"
                     className="w-full"
-                    onClick={() => append({ value: "" })}
+                    onClick={() => insert(fields.length - 1, { value: "" })}
                   >
                     <PlusCircle className="mr-2" />
                     Add Stop
