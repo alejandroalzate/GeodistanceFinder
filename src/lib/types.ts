@@ -8,9 +8,14 @@ export type RouteInfo = {
   distance: number; // in meters
 };
 
+export type Landmark = {
+  name: string;
+  description: string;
+};
+
 export type RouteData = {
   start: Point;
   end: Point;
   routes: RouteInfo[];
-  landmarks: string[];
+  landmarks: Landmark[];
 };

@@ -69,7 +69,7 @@ export async function getRouteAndLandmarks(
       start: startLocation,
       end: endLocation,
       routes: routes,
-      landmarks: landmarkData.pointsOfInterest || [],
+      landmarks: landmarkData.landmarks || [],
     };
 
     return { data };

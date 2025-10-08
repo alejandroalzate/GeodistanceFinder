@@ -20,10 +20,17 @@ export type SuggestNearbyLandmarksInput = z.infer<
   typeof SuggestNearbyLandmarksInputSchema
 >;
 
+const LandmarkSchema = z.object({
+  name: z.string().describe('The name of the point of interest.'),
+  description: z
+    .string()
+    .describe('A brief, interesting description of the point of interest.'),
+});
+
 const SuggestNearbyLandmarksOutputSchema = z.object({
-  pointsOfInterest: z
-    .array(z.string())
-    .describe('An array of nearby points of interest.'),
+  landmarks: z
+    .array(LandmarkSchema)
+    .describe('An array of nearby points of interest, each with a name and description.'),
 });
 
 export type SuggestNearbyLandmarksOutput = z.infer<
@@ -47,7 +54,7 @@ const prompt = ai.definePrompt({
   City 1: {{{city1}}}
   City 2: {{{city2}}}
 
-  Respond with a list of interesting places to visit between these cities.`,
+  Respond with a list of interesting places to visit between these cities. For each place, provide a name and a brief, compelling description.`,
 });
 
 const suggestNearbyLandmarksFlow = ai.defineFlow(

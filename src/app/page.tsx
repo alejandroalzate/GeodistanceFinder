@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 import { getRouteAndLandmarks } from "@/app/actions";
-import type { RouteData, RouteInfo } from "@/lib/types";
+import type { RouteData } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -253,12 +253,11 @@ export default function GeoDistanceFinderPage() {
                         value={`item-${index}`}
                         className={index === result.landmarks.length - 1 ? "border-b-0" : ""}
                       >
-                        <AccordionTrigger className="px-4 hover:no-underline">
-                          {poi}
+                        <AccordionTrigger className="px-4 hover:no-underline text-left">
+                          {poi.name}
                         </AccordionTrigger>
-                        <AccordionContent className="px-4">
-                          More details about {poi} could be generated here to
-                          provide users with a richer travel plan.
+                        <AccordionContent className="px-4 text-muted-foreground">
+                          {poi.description}
                         </AccordionContent>
                       </AccordionItem>
                     ))}
