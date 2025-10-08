@@ -18,6 +18,7 @@ import {
   Navigation,
   Bike as MotorcycleIcon,
   Trash2,
+  Download,
 } from "lucide-react";
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
@@ -62,6 +63,7 @@ import { cn } from "@/lib/utils";
 import {useTranslations} from 'next-intl';
 import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import polyline from 'polyline-encoded';
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -127,6 +129,35 @@ export default function GeoDistanceFinderPage() {
     form.reset(defaultFormValues);
     setResult(null);
     setSelectedRoute(0);
+  }
+  
+  function handleExportGPX() {
+    if (!result || !result.routes[selectedRoute]) return;
+
+    const route = result.routes[selectedRoute];
+    const points = polyline.decode(route.geometry);
+
+    const gpxPoints = points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
+    
+    const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GeoDistance Finder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <trk>
+    <name>Exported Route</name>
+    <trkseg>
+      ${gpxPoints}
+    </trkseg>
+  </trk>
+</gpx>`;
+
+    const blob = new Blob([gpxContent], { type: 'application/gpx+xml' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = 'route.gpx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(href);
   }
 
   function getDistance(meters: number) {
@@ -349,9 +380,15 @@ export default function GeoDistanceFinderPage() {
               <div className="mt-8 space-y-6 animate-in fade-in duration-500">
                 <Separator />
                 <div className="space-y-4">
-                  <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
-                    <Route className="text-primary" /> {t('resultsTitle')}
-                  </h3>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
+                      <Route className="text-primary" /> {t('resultsTitle')}
+                    </h3>
+                    <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                      <Download className="mr-2" />
+                      {t('exportGpxButton')}
+                    </Button>
+                  </div>
                   <div className="flex flex-col space-y-2">
                     {result.routes.map((route, index) => (
                       <button

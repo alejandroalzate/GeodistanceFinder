@@ -32,7 +32,8 @@
     "stopSetToast": "Stop {number} set to: {name}",
     "newStopToast": "Added new stop: {name}",
     "reverseGeocodeErrorToast": "Could not determine location name.",
-    "clearButton": "Clear Route"
+    "clearButton": "Clear Route",
+    "exportGpxButton": "Export GPX"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
