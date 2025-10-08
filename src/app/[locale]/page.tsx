@@ -257,7 +257,7 @@ export default function GeoDistanceFinderPage() {
                 className="space-y-6"
               >
                 <div className="space-y-4">
-                  <div className="relative space-y-2 pt-4">
+                  <div className="space-y-2">
                     {fields.map((field, index) => {
                       let label = t('stopLabel', {number: index + 1});
                       if (index === 0) label = t('startLabel');
@@ -294,23 +294,24 @@ export default function GeoDistanceFinderPage() {
                         </div>
                       )
                     })}
-                     {fields.length > 1 && (
-                      <div className="absolute left-1/2 -translate-x-1/2 top-10 z-10">
-                          <TooltipProvider>
-                          <Tooltip>
-                              <TooltipTrigger asChild>
-                              <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
-                                  <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
-                              </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                              <p>{t('invertRouteButton')}</p>
-                              </TooltipContent>
-                          </Tooltip>
-                          </TooltipProvider>
-                      </div>
-                    )}
                   </div>
+
+                  {fields.length > 1 && (
+                    <div className="flex justify-center py-1">
+                      <TooltipProvider>
+                      <Tooltip>
+                          <TooltipTrigger asChild>
+                          <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
+                              <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
+                          </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                          <p>{t('invertRouteButton')}</p>
+                          </TooltipContent>
+                      </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  )}
                   
                   <div className="pt-2">
                     <Button
