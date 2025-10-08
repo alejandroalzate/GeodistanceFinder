@@ -33,7 +33,8 @@
     "newStopToast": "Nueva parada añadida: {name}",
     "reverseGeocodeErrorToast": "No se pudo determinar el nombre de la ubicación.",
     "clearButton": "Limpiar Ruta",
-    "exportGpxButton": "Exportar GPX"
+    "exportGpxButton": "Exportar GPX",
+    "invertRouteButton": "Invertir ruta"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",

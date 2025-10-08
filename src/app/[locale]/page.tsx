@@ -65,6 +65,7 @@ import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import polyline from 'polyline-encoded';
 import LocationSearchInput from "@/components/location-search-input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -290,9 +291,18 @@ export default function GeoDistanceFinderPage() {
                         />
                         {index === 0 && fields.length > 1 && (
                             <div className="absolute left-1/2 -translate-x-1/2 top-[calc(100%_-_2.5rem)] z-10 my-1">
-                                <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
-                                    <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
-                                </Button>
+                               <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
+                                        <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>{t('invertRouteButton')}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                            </div>
                         )}
                       </div>
@@ -515,5 +525,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
