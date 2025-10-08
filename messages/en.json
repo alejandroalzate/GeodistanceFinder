@@ -25,7 +25,7 @@
     "directionsTab": "Directions",
     "noLandmarks": "No landmarks suggested.",
     "noDirections": "No directions available.",
-    "footer": "Powered by OpenStreetMap and Genkit AI.",
+    "footer": "Developed with Genkit AI and Map data from Open Street Maps.",
     "errorTitle": "Error",
     "minStopsError": "Please provide at least two stops.",
     "locationAddedToast": "Location Added",

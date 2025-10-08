@@ -25,7 +25,7 @@
     "directionsTab": "Direcciones",
     "noLandmarks": "No se sugirieron puntos de interés.",
     "noDirections": "No hay direcciones disponibles.",
-    "footer": "Desarrollado por OpenStreetMap y Genkit AI.",
+    "footer": "Desarrollado con Genkit AI y Datos cartográficos de Open Street Maps.",
     "errorTitle": "Error",
     "minStopsError": "Por favor, proporciona al menos dos paradas.",
     "locationAddedToast": "Ubicación Añadida",
