@@ -128,11 +128,23 @@ export default function GeoDistanceFinderPage() {
           title: 'Error',
           description: error,
         });
-      } else if (name) {
-        form.setValue('stops.0.value', name, { shouldValidate: true });
+        return;
+      }
+      if (name) {
+        const stops = form.getValues('stops');
+        const emptyStopIndex = stops.findIndex(stop => stop.value === '');
+        
+        let toastDescription = '';
+        if (emptyStopIndex !== -1) {
+          form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
+          toastDescription = `Stop ${emptyStopIndex + 1} set to: ${name}`;
+        } else {
+          append({ value: name });
+          toastDescription = `Added new stop: ${name}`;
+        }
         toast({
-          title: 'Location Set',
-          description: `Start location set to: ${name}`,
+          title: 'Location Added',
+          description: toastDescription,
         });
       }
     });
