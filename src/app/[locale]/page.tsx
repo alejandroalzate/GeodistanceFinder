@@ -140,21 +140,33 @@ export default function GeoDistanceFinderPage() {
     return (meters / 1000).toFixed(2);
   }
 
-  function getStepDistance(meters: number) {
-    const units = form.getValues("units");
-    if (units === "miles") {
-      const feet = meters * 3.28084;
-      if (feet < 1320) { // Quarter mile
-        return `${feet.toFixed(0)} ft`;
-      }
-      return `${(meters * 0.000621371).toFixed(2)} mi`;
-    }
-    // Kilometers
-    if (meters < 1000) {
-      return `${meters.toFixed(0)} m`;
-    }
-    return `${(meters / 1000).toFixed(2)} km`;
+  function formatDuration(seconds: number) {
+    if (seconds < 60) return `${Math.round(seconds)}s`;
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes} min`;
   }
+  
+  function getStepInfo(step: Step) {
+    const units = form.getValues("units");
+    let distanceStr = '';
+    if (units === "miles") {
+      const feet = step.distance * 3.28084;
+      if (feet < 528) { // 0.1 miles
+        distanceStr = `${feet.toFixed(0)} ft`;
+      } else {
+        distanceStr = `${(step.distance * 0.000621371).toFixed(1)} mi`;
+      }
+    } else { // Kilometers
+      if (step.distance < 100) {
+        distanceStr = `${step.distance.toFixed(0)} m`;
+      } else {
+        distanceStr = `${(step.distance / 1000).toFixed(1)} km`;
+      }
+    }
+    const durationStr = formatDuration(step.duration);
+    return `${distanceStr} - ${durationStr}`;
+  }
+
 
   function handleClear() {
     form.reset(defaultFormValues);
@@ -511,7 +523,7 @@ export default function GeoDistanceFinderPage() {
                                 </span>
                                 <div className="ml-2">
                                     <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
-                                    <p className="text-xs text-muted-foreground">{getStepDistance(step.distance)}</p>
+                                    <p className="text-xs text-muted-foreground">{getStepInfo(step)}</p>
                                 </div>
                             </li>
                           ))}

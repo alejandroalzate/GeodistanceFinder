@@ -8,6 +8,7 @@ export type Step = {
     instruction: string;
   };
   distance: number;
+  duration: number; // in seconds
 };
 
 export type Leg = {
@@ -17,6 +18,7 @@ export type Leg = {
 export type RouteInfo = {
   geometry: string; // Encoded polyline
   distance: number; // in meters
+  duration: number; // in seconds
   legs: Leg[];
 };
 

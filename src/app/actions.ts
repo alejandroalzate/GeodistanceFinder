@@ -124,12 +124,14 @@ export async function getRouteAndLandmarks(
     const routes: RouteInfo[] = directionsData.routes.map((route: any) => ({
         geometry: route.geometry,
         distance: route.distance, // distance in meters
+        duration: route.duration, // duration in seconds
         legs: route.legs.map((leg: any): Leg => ({
           steps: leg.steps.map((step: any): Step => ({
             maneuver: {
               instruction: step.maneuver.instruction,
             },
             distance: step.distance,
+            duration: step.duration,
           }))
         }))
     }));
