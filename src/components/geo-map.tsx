@@ -23,6 +23,7 @@ type GeoMapProps = {
   waypoints?: Point[];
   routes?: RouteInfo[];
   selectedRoute?: number;
+  hoveredRoute?: number | null;
   onMapClick?: (coords: Point) => void;
 };
 
@@ -51,7 +52,7 @@ const redIcon = new L.DivIcon({
 
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClick }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -110,18 +111,36 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
         allPositions = [...allPositions, ...routePositions];
 
         const isSelected = index === selectedRoute;
-        const routeLine = L.polyline(routePositions, {
-            color: isSelected ? "hsl(var(--accent))" : "hsl(var(--border))",
-            weight: isSelected ? 6 : 4,
-            opacity: isSelected ? 1 : 0.7,
-        }).addTo(map);
+        const isHovered = index === hoveredRoute;
+
+        let color = "hsl(var(--border))";
+        let weight = 4;
+        let opacity = 0.6;
 
         if (isSelected) {
+            color = "hsl(var(--accent))";
+            weight = 6;
+            opacity = 1;
+        } else if (isHovered) {
+            color = "hsl(var(--primary))";
+            weight = 5;
+            opacity = 0.8;
+        }
+
+        const routeLine = L.polyline(routePositions, { color, weight, opacity }).addTo(map);
+
+        if (isSelected || isHovered) {
           routeLine.bringToFront();
         }
         
         routeLayersRef.current.push(routeLine);
     });
+
+    // Ensure selected route is always on top of hovered
+    if (selectedRoute !== null && routeLayersRef.current[selectedRoute]) {
+        routeLayersRef.current[selectedRoute].bringToFront();
+    }
+
 
     waypoints.forEach((waypoint, index) => {
       let icon = defaultIcon;
@@ -142,7 +161,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
             map.fitBounds(bounds, { padding: [50, 50] });
         }
     }
-  }, [routes, waypoints, selectedRoute, defaultCenter]);
+  }, [routes, waypoints, selectedRoute, hoveredRoute, defaultCenter]);
 
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;

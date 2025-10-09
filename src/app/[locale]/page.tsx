@@ -93,6 +93,7 @@ export default function GeoDistanceFinderPage() {
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<RouteData | null>(null);
   const [selectedRoute, setSelectedRoute] = useState(0);
+  const [hoveredRoute, setHoveredRoute] = useState<number | null>(null);
   const [routeError, setRouteError] = useState<string | null>(null);
   const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
@@ -459,6 +460,8 @@ export default function GeoDistanceFinderPage() {
                       <button
                         key={index}
                         onClick={() => setSelectedRoute(index)}
+                        onMouseEnter={() => setHoveredRoute(index)}
+                        onMouseLeave={() => setHoveredRoute(null)}
                         className={cn(
                           "flex items-baseline justify-between rounded-lg p-4 text-left transition-all",
                           selectedRoute === index
@@ -548,6 +551,7 @@ export default function GeoDistanceFinderPage() {
           waypoints={result?.waypoints}
           routes={result?.routes}
           selectedRoute={selectedRoute}
+          hoveredRoute={hoveredRoute}
           onMapClick={handleMapClick}
         />
       </main>
