@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition, useMemo, useEffect } from "react";
@@ -221,7 +222,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
@@ -278,7 +279,7 @@ export default function GeoDistanceFinderPage() {
     const gpxPoints = points.map((p: number[]) => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
     
     const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="GeoDistance Finder" xmlns="http="www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<gpx version="1.1" creator="GeoDistance Finder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
 <trk>
 <name>Exported Route</name>
 <trkseg>
@@ -456,7 +457,7 @@ export default function GeoDistanceFinderPage() {
                                   )}
                                 />
                               </FormControl>
-                              <div className="absolute right-0 top-0 flex h-full items-center">
+                              <div className="absolute right-1 top-0 flex h-full items-center">
                                {index === 0 && (
                                 <TooltipProvider>
                                   <Tooltip>
@@ -743,3 +744,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
