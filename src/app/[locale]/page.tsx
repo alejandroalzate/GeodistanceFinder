@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useTransition, useMemo, useEffect } from "react";
+import { useState, useTransition, useMemo, useEffect, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,6 +19,7 @@ import {
   Bike as MotorcycleIcon,
   Trash2,
   Download,
+  Upload,
   ArrowRightLeft,
   AlertTriangle,
   Bike,
@@ -105,6 +106,7 @@ export default function GeoDistanceFinderPage() {
   const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
   const locale = useLocale();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -299,6 +301,74 @@ export default function GeoDistanceFinderPage() {
     URL.revokeObjectURL(href);
   }
 
+  const handleImportGPX = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const gpxContent = e.target?.result;
+      if (typeof gpxContent !== 'string') return;
+
+      startTransition(async () => {
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(gpxContent, "text/xml");
+          const trackpoints = xmlDoc.getElementsByTagName("trkpt");
+
+          if (trackpoints.length < 2) {
+            toast({ variant: "destructive", title: "Error", description: "GPX file must contain at least two trackpoints." });
+            return;
+          }
+
+          const startPoint = trackpoints[0];
+          const endPoint = trackpoints[trackpoints.length - 1];
+
+          const startLat = parseFloat(startPoint.getAttribute("lat")!);
+          const startLng = parseFloat(startPoint.getAttribute("lon")!);
+          const endLat = parseFloat(endPoint.getAttribute("lat")!);
+          const endLng = parseFloat(endPoint.getAttribute("lon")!);
+
+          const [startLocation, endLocation] = await Promise.all([
+            reverseGeocode({ lat: startLat, lng: startLng }),
+            reverseGeocode({ lat: endLat, lng: endLng })
+          ]);
+
+          if (startLocation.error || endLocation.error) {
+            toast({ variant: "destructive", title: "Error", description: "Could not geocode GPX points." });
+            return;
+          }
+          
+          form.setValue('stops.0.value', startLocation.name || '', { shouldValidate: true });
+          
+          // Ensure there are at least two stops before setting the second one
+          if(fields.length < 2) {
+            append({value: endLocation.name || ''});
+          } else {
+            form.setValue(`stops.${fields.length-1}.value`, endLocation.name || '', { shouldValidate: true });
+          }
+
+          // remove any stops in between
+          if(fields.length > 2) {
+            for (let i = fields.length - 2; i > 0; i--) {
+                remove(i);
+            }
+          }
+          
+          toast({ title: "GPX Imported", description: "Route start and end points have been set." });
+
+        } catch (error) {
+          toast({ variant: "destructive", title: "Error", description: "Failed to parse GPX file." });
+          console.error(error);
+        }
+      });
+    };
+    reader.readAsText(file);
+     // Reset file input to allow importing the same file again
+    if(event.target) event.target.value = '';
+  };
+
+
   function handleSwapStops() {
       if (fields.length < 2) return;
       const stops = form.getValues('stops');
@@ -344,6 +414,7 @@ export default function GeoDistanceFinderPage() {
             routes={result?.routes}
             selectedRoute={selectedRoute}
             currentStepId={currentStep?.id}
+            landmarks={result?.landmarks}
           />
            <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="absolute top-4 left-4 z-[1000] bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
             <X />
@@ -446,15 +517,11 @@ export default function GeoDistanceFinderPage() {
                           <FormItem>
                             <FormLabel>{label}</FormLabel>
                             <div className="flex items-center gap-1">
-                              <FormControl>
-                                <div className="relative w-full flex items-center">
+                                <div className="relative w-full flex-grow">
                                   <LocationSearchInput
                                     value={field.value}
                                     onValueChange={field.onChange}
                                     placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
-                                    className={cn(
-                                        {"pr-10": hasMultipleButtons}
-                                    )}
                                   />
                                   {hasMultipleButtons && (
                                     <div className="absolute right-1 top-0 flex h-full items-center">
@@ -464,7 +531,6 @@ export default function GeoDistanceFinderPage() {
                                     </div>
                                   )}
                                 </div>
-                              </FormControl>
                               {index === 0 && (
                                 <TooltipProvider>
                                   <Tooltip>
@@ -627,6 +693,17 @@ export default function GeoDistanceFinderPage() {
                       <Route className="text-primary" /> {t('resultsTitle')}
                     </h3>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        type="file"
+                        ref={fileInputRef}
+                        className="hidden"
+                        accept=".gpx"
+                        onChange={handleImportGPX}
+                      />
+                      <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="w-full sm:w-auto">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Importar GPX
+                      </Button>
                       <Button variant="outline" size="sm" onClick={handleExportGPX} className="w-full sm:w-auto">
                         <Download className="mr-2 h-4 w-4" />
                         {t('exportGpxButton')}
@@ -746,3 +823,4 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
