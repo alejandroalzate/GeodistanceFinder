@@ -88,7 +88,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
 
       const map = L.map(mapRef.current, { 
         zoomControl: false,
-        layers: [standardLayer] 
+        layers: [standardLayer, darkLayer, satelliteLayer] 
       }).setView(defaultCenter, 3);
       
       L.control.layers(baseMaps).addTo(map);
@@ -269,5 +269,3 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
-
-    
