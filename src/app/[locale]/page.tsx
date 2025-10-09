@@ -231,7 +231,7 @@ export default function GeoDistanceFinderPage() {
   }
 
   return (
-    <div className="grid md:grid-cols-[400px_1fr] lg:grid-cols-[450px_1fr] h-screen">
+    <div className="grid grid-cols-[450px_1fr] h-screen">
       <Card className="rounded-none border-0 border-r flex flex-col h-full overflow-y-auto">
         <CardHeader>
           <div className="flex items-center justify-between">
