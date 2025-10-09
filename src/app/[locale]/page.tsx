@@ -22,7 +22,7 @@ import {
   AlertTriangle,
   Bike,
 } from "lucide-react";
-import polyline from 'polyline-encoded';
+import type polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -196,9 +196,9 @@ export default function GeoDistanceFinderPage() {
     if (!result || !result.routes[selectedRoute]) return;
 
     const route = result.routes[selectedRoute];
-    const points = polyline.decode(route.geometry);
+    const points = (polyline as any).decode(route.geometry);
 
-    const gpxPoints = points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
+    const gpxPoints = points.map((p: number[]) => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
     
     const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="GeoDistance Finder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
@@ -467,6 +467,7 @@ export default function GeoDistanceFinderPage() {
                   <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="landmarks"><Landmark className="mr-2"/>{t('landmarksTab')}</TabsTrigger>
                     <TabsTrigger value="directions"><Navigation className="mr-2"/>{t('directionsTab')}</TabsTrigger>
+
                   </TabsList>
                   <TabsContent value="landmarks">
                     {result.landmarks.length > 0 ? (

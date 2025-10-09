@@ -11,7 +11,7 @@ import L, {
   Polyline as LeafletPolyline,
   Marker as LeafletMarker,
 } from "leaflet";
-import polyline from "polyline-encoded";
+import type polyline from "polyline-encoded";
 import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 import type { Point, RouteInfo } from "@/lib/types";
@@ -103,7 +103,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
     // Add new layers
     let allPositions: LatLngExpression[] = [];
     routes.forEach((route, index) => {
-        const routePositions: LatLngExpression[] = polyline
+        const routePositions: LatLngExpression[] = (polyline as any)
         .decode(route.geometry)
         .map((p: number[]) => [p[0], p[1]]);
         
