@@ -134,85 +134,86 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     routeLayersRef.current = [];
     markerLayersRef.current.forEach(marker => map.removeLayer(marker));
     markerLayersRef.current = [];
-    landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
-    landmarkLayersRef.current = [];
     if (currentStepLayerRef.current) {
         map.removeLayer(currentStepLayerRef.current);
         currentStepLayerRef.current = null;
     }
     
-    // Default view when there is no route
-    if (!routes || routes.length === 0 || !waypoints || waypoints.length === 0) {
-        if (!landmarks || landmarks.length === 0) {
-            map.setView(defaultCenter, 3);
-        }
-        return;
-    }
-
-    // Add new layers
     let allPositions: LatLngExpression[] = [];
-    routes.forEach((route, index) => {
-        const routePositions: LatLngExpression[] = polyline
-        .decode(route.geometry)
-        .map((p: number[]) => [p[0], p[1]]);
-        
-        allPositions = [...allPositions, ...routePositions];
 
-        const isSelected = index === selectedRoute;
-        const isHovered = index === hoveredRoute;
+    // Add new route layers
+    if (routes && routes.length > 0) {
+      routes.forEach((route, index) => {
+          const routePositions: LatLngExpression[] = polyline
+          .decode(route.geometry)
+          .map((p: number[]) => [p[0], p[1]]);
+          
+          allPositions = [...allPositions, ...routePositions];
 
-        let color = "hsl(var(--border))";
-        let weight = 4;
-        let opacity = 0.6;
+          const isSelected = index === selectedRoute;
+          const isHovered = index === hoveredRoute;
 
-        if (isSelected) {
-            color = "hsl(var(--accent))";
-            weight = 6;
-            opacity = 1;
-        } else if (isHovered) {
-            color = "hsl(var(--primary))";
+          let color = "hsl(var(--border))";
+          let weight = 4;
+          let opacity = 0.6;
+
+          if (isSelected) {
+              color = "hsl(var(--accent))";
+              weight = 6;
+              opacity = 1;
+          } else if (isHovered) {
+              color = "hsl(var(--primary))";
+              weight = 5;
+              opacity = 0.8;
+          }
+          
+          if (currentStepId) { // Dim route in navigation mode
+            color = "hsl(var(--border))";
             weight = 5;
-            opacity = 0.8;
-        }
-        
-        if (currentStepId) { // Dim route in navigation mode
-          color = "hsl(var(--border))";
-          weight = 5;
-          opacity = 0.5;
-        }
+            opacity = 0.5;
+          }
 
-        const routeLine = L.polyline(routePositions, { color, weight, opacity }).addTo(map);
+          const routeLine = L.polyline(routePositions, { color, weight, opacity }).addTo(map);
 
-        if (isSelected || isHovered) {
-          routeLine.bringToFront();
-        }
-        
-        routeLayersRef.current.push(routeLine);
-    });
+          if (isSelected || isHovered) {
+            routeLine.bringToFront();
+          }
+          
+          routeLayersRef.current.push(routeLine);
+      });
 
-    // Ensure selected route is always on top of hovered
-    if (selectedRoute !== null && hoveredRoute !== null && selectedRoute !== hoveredRoute && routeLayersRef.current[selectedRoute] && !currentStepId) {
-      routeLayersRef.current[selectedRoute].bringToFront();
-    } else if (hoveredRoute === null && selectedRoute !== null && routeLayersRef.current[selectedRoute] && !currentStepId) {
-       routeLayersRef.current[selectedRoute].bringToFront();
+      // Ensure selected route is always on top of hovered
+      if (selectedRoute !== null && hoveredRoute !== null && selectedRoute !== hoveredRoute && routeLayersRef.current[selectedRoute] && !currentStepId) {
+        routeLayersRef.current[selectedRoute].bringToFront();
+      } else if (hoveredRoute === null && selectedRoute !== null && routeLayersRef.current[selectedRoute] && !currentStepId) {
+         routeLayersRef.current[selectedRoute].bringToFront();
+      }
     }
 
+    if (waypoints && waypoints.length > 0) {
+      waypoints.forEach((waypoint, index) => {
+        let icon = defaultIcon;
+        if (index === 0) {
+          icon = greenIcon;
+        } else if (index === waypoints.length - 1) {
+          icon = redIcon;
+        }
 
-    waypoints.forEach((waypoint, index) => {
-      let icon = defaultIcon;
-      if (index === 0) {
-        icon = greenIcon;
-      } else if (index === waypoints.length - 1) {
-        icon = redIcon;
-      }
+        const marker = L.marker([waypoint.lat, waypoint.lng], { icon }).addTo(map)
+          .bindPopup(`Stop ${index + 1}`);
+        markerLayersRef.current.push(marker);
+      });
+    }
 
-      const marker = L.marker([waypoint.lat, waypoint.lng], { icon }).addTo(map)
-        .bindPopup(`Stop ${index + 1}`);
-      markerLayersRef.current.push(marker);
-    });
-    
+    // Combine route positions with landmark positions for fitting bounds
+    const landmarkPositions = (landmarks || [])
+      .filter(l => l.lat && l.lng)
+      .map(l => [l.lat, l.lng] as LatLngExpression);
+
+    allPositions = [...allPositions, ...landmarkPositions];
+
     // Highlight current step in navigation mode
-    if (currentStepId && routes[selectedRoute]) {
+    if (currentStepId && routes && routes[selectedRoute]) {
         const allSteps = routes[selectedRoute].legs.flatMap((leg, legIndex) => leg.steps.map((step, stepIndex) => ({...step, id: `leg-${legIndex}-step-${stepIndex}`})));
         const currentStep = allSteps.find(step => step.id === currentStepId);
 
@@ -237,8 +238,10 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
         if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [50, 50] });
         }
+    } else if (!routes || routes.length === 0) {
+        map.setView(defaultCenter, 3);
     }
-  }, [routes, waypoints, selectedRoute, hoveredRoute, defaultCenter, currentStepId]);
+  }, [routes, waypoints, selectedRoute, hoveredRoute, currentStepId, landmarks, defaultCenter]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -247,29 +250,17 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
     landmarkLayersRef.current = [];
 
-    let allLandmarkPositions: LatLngExpression[] = [];
-
     landmarks.forEach(landmark => {
       if (landmark.lat && landmark.lng) {
         const landmarkPosition: LatLngExpression = [landmark.lat, landmark.lng];
-        allLandmarkPositions.push(landmarkPosition);
-
         const marker = L.marker(landmarkPosition, { icon: landmarkIcon })
           .addTo(map)
           .bindPopup(`<b>${landmark.name}</b><br>${landmark.description}`);
         landmarkLayersRef.current.push(marker);
       }
     });
-    
-    // If there are no routes, fit map to landmarks
-    if ((!routes || routes.length === 0) && allLandmarkPositions.length > 0) {
-        const bounds = L.latLngBounds(allLandmarkPositions);
-        if (bounds.isValid()) {
-            map.fitBounds(bounds, { padding: [50, 50] });
-        }
-    }
 
-  }, [landmarks, routes]);
+  }, [landmarks]);
 
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;
@@ -358,3 +349,5 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
+
+    
