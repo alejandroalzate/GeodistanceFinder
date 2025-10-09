@@ -63,7 +63,7 @@ import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import dynamic from 'next/dynamic';
 import { cn } from "@/lib/utils";
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import LocationSearchInput from "@/components/location-search-input";
@@ -94,6 +94,7 @@ export default function GeoDistanceFinderPage() {
   const [routeError, setRouteError] = useState<string | null>(null);
   const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
+  const locale = useLocale();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -119,7 +120,7 @@ export default function GeoDistanceFinderPage() {
     setRouteError(null);
     setSelectedRoute(0);
     startTransition(async () => {
-      const response = await getRouteAndLandmarks(values);
+      const response = await getRouteAndLandmarks(values, locale);
       if (response.error) {
         setRouteError(response.error);
         setResult(null);

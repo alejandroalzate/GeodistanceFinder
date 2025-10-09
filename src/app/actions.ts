@@ -90,7 +90,8 @@ export async function reverseGeocode(coords: Point): Promise<{ name?: string, er
 }
 
 export async function getRouteAndLandmarks(
-  values: z.infer<typeof formSchema>
+  values: z.infer<typeof formSchema>,
+  locale: string
 ): Promise<ActionResponse> {
   try {
     const locations = await Promise.all(
@@ -100,6 +101,7 @@ export async function getRouteAndLandmarks(
     const landmarkData = await suggestNearbyLandmarks({
       city1: values.stops[0].value,
       city2: values.stops[values.stops.length - 1].value,
+      language: locale,
     });
     
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
@@ -146,5 +148,3 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
-
-    

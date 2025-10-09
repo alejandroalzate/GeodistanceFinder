@@ -14,6 +14,7 @@ import {z} from 'genkit';
 const SuggestNearbyLandmarksInputSchema = z.object({
   city1: z.string().describe('The name of the first city.'),
   city2: z.string().describe('The name of the second city.'),
+  language: z.string().describe('The language for the response (e.g., "en", "es").'),
 });
 
 export type SuggestNearbyLandmarksInput = z.infer<
@@ -50,6 +51,8 @@ const prompt = ai.definePrompt({
   prompt: `You are a travel assistant. A user is traveling between two cities and wants to discover potential travel destinations or stops along the route.
 
   Suggest points of interest (POI) near these cities that the user might want to visit.
+  
+  The response must be in the following language: {{{language}}}.
 
   City 1: {{{city1}}}
   City 2: {{{city2}}}
