@@ -224,7 +224,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
@@ -328,8 +328,8 @@ export default function GeoDistanceFinderPage() {
             // Fallback to <trkpt> if no <wpt> are found
             const trackpoints = Array.from(xmlDoc.getElementsByTagName("trkpt"));
             if (trackpoints.length >= 2) {
-                // Sample up to 5 points from the track
-                const maxStops = 5;
+                // Sample up to 10 points from the track
+                const maxStops = 10;
                 if (trackpoints.length <= maxStops) {
                     pointsToGeocode = trackpoints.map(pt => ({ lat: parseFloat(pt.getAttribute("lat")!), lng: parseFloat(pt.getAttribute("lon")!) }));
                 } else {
@@ -838,5 +838,3 @@ export default function GeoDistanceFinderPage() {
   );
 }
 
-
-    
