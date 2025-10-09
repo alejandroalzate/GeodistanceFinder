@@ -1,3 +1,4 @@
+
 "use client";
 
 import "leaflet/dist/leaflet.css";
@@ -65,12 +66,32 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
 
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
-      // Initialize the map only once
-      const map = L.map(mapRef.current, { zoomControl: false }).setView(defaultCenter, 3); // Disable default zoom
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }).addTo(map);
+      const standardLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      });
+      
+      const darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 20
+      });
+
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+      });
+      
+      const baseMaps = {
+        "Standard": standardLayer,
+        "Dark": darkLayer,
+        "Satellite": satelliteLayer,
+      };
+
+      const map = L.map(mapRef.current, { 
+        zoomControl: false,
+        layers: [standardLayer] 
+      }).setView(defaultCenter, 3);
+      
+      L.control.layers(baseMaps).addTo(map);
 
       // Add zoom control to top-left
       L.control.zoom({ position: 'topleft' }).addTo(map);
@@ -137,8 +158,10 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     });
 
     // Ensure selected route is always on top of hovered
-    if (selectedRoute !== null && routeLayersRef.current[selectedRoute]) {
-        routeLayersRef.current[selectedRoute].bringToFront();
+    if (selectedRoute !== null && hoveredRoute !== null && selectedRoute !== hoveredRoute && routeLayersRef.current[selectedRoute]) {
+      routeLayersRef.current[selectedRoute].bringToFront();
+    } else if (hoveredRoute === null && selectedRoute !== null && routeLayersRef.current[selectedRoute]) {
+       routeLayersRef.current[selectedRoute].bringToFront();
     }
 
 
@@ -246,3 +269,5 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
+
+    
