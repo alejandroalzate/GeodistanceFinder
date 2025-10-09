@@ -35,7 +35,8 @@
     "clearButton": "Limpiar Ruta",
     "exportGpxButton": "Exportar GPX",
     "invertRouteButton": "Invertir ruta",
-    "routeCalculationError": "Fallo en el cálculo de la ruta"
+    "routeCalculationError": "Fallo en el cálculo de la ruta",
+    "minCharsError": "El nombre de la ciudad debe tener al menos 2 caracteres."
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",

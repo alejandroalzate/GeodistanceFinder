@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
-import type { RouteData, Point, Step } from "@/lib/types";
+import type { RouteData, Point, Step, Leg } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -76,9 +76,8 @@ const GeoMap = dynamic(() => import('@/components/geo-map'), {
   loading: () => <div className="w-full h-full bg-muted flex items-center justify-center"><Loader2 className="animate-spin" /></div>
 });
 
-
-const formSchema = z.object({
-  stops: z.array(z.object({ value: z.string().min(2, "City name must be at least 2 characters.") })),
+const getFormSchema = (t: (key: string) => string) => z.object({
+  stops: z.array(z.object({ value: z.string().min(2, t('minCharsError')) })),
   units: z.enum(["km", "miles"]),
   vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
 });
@@ -98,6 +97,8 @@ export default function GeoDistanceFinderPage() {
   const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
   const locale = useLocale();
+
+  const formSchema = getFormSchema(t);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -245,7 +246,7 @@ export default function GeoDistanceFinderPage() {
       form.setValue(`stops.${stops.length - 1}.value`, startValue);
   }
 
-  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
+  const allSteps = result?.routes[selectedRoute]?.legs.flatMap((leg: Leg) => leg.steps) || [];
 
   return (
     <div className="grid grid-cols-[450px_1fr] h-screen">

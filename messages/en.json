@@ -35,7 +35,8 @@
     "clearButton": "Clear Route",
     "exportGpxButton": "Export GPX",
     "invertRouteButton": "Invert Route",
-    "routeCalculationError": "Route Calculation Failed"
+    "routeCalculationError": "Route Calculation Failed",
+    "minCharsError": "City name must be at least 2 characters."
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
