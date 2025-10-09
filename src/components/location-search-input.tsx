@@ -12,17 +12,19 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { LocationSearchResult } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-interface LocationSearchInputProps {
+interface LocationSearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: string;
   onValueChange: (value: string) => void;
-  placeholder?: string;
 }
 
 export default function LocationSearchInput({
   value,
   onValueChange,
   placeholder,
+  className,
+  ...props
 }: LocationSearchInputProps) {
   const [searchQuery, setSearchQuery] = useState(value);
   const [results, setResults] = useState<LocationSearchResult[]>([]);
@@ -30,6 +32,7 @@ export default function LocationSearchInput({
   const [isSearching, startSearchTransition] = useTransition();
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSearchQuery(value);
@@ -63,13 +66,13 @@ export default function LocationSearchInput({
   // Use a ref to get the width of the trigger element
   const [triggerWidth, setTriggerWidth] = useState(0);
   useEffect(() => {
-    if (triggerRef.current) {
+    if (inputRef.current) {
         const resizeObserver = new ResizeObserver(entries => {
             for (let entry of entries) {
                 setTriggerWidth(entry.contentRect.width);
             }
         });
-        resizeObserver.observe(triggerRef.current);
+        resizeObserver.observe(inputRef.current);
         return () => resizeObserver.disconnect();
     }
   }, []);
@@ -77,17 +80,19 @@ export default function LocationSearchInput({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild ref={triggerRef} className="w-full">
-        <div className="relative">
+        <div className="relative w-full">
           <Input
             type="text"
             placeholder={placeholder}
             value={searchQuery}
             onChange={handleInputChange}
-            className="pr-10"
+            className={cn("pr-10 w-full", className)}
             autoComplete="off"
+            ref={inputRef}
+            {...props}
           />
-          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-            {isSearching ? <Loader2 className="animate-spin" /> : <Search />}
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none z-10">
+            {isSearching ? <Loader2 className="animate-spin text-muted-foreground" /> : <Search className="text-muted-foreground" />}
           </div>
         </div>
       </PopoverTrigger>

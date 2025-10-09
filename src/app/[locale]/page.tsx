@@ -221,7 +221,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
@@ -434,6 +434,8 @@ export default function GeoDistanceFinderPage() {
                   if (index === 0) label = t('startLabel');
                   else if (index === fields.length - 1) label = t('destinationLabel');
                   
+                  const hasMultipleButtons = fields.length > 2 && index !== 0 && index !== fields.length - 1;
+
                   return (
                     <div key={field.id} className="space-y-2">
                       <FormField
@@ -442,14 +444,19 @@ export default function GeoDistanceFinderPage() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>{label}</FormLabel>
-                            <div className="flex items-center gap-2">
+                            <div className="relative flex items-center">
                               <FormControl>
                                 <LocationSearchInput
                                   value={field.value}
                                   onValueChange={field.onChange}
                                   placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                                  className={cn(
+                                      {"pr-10": index === 0},
+                                      {"pr-20": hasMultipleButtons}
+                                  )}
                                 />
                               </FormControl>
+                              <div className="absolute right-0 top-0 flex h-full items-center pr-1">
                                {index === 0 && (
                                 <TooltipProvider>
                                   <Tooltip>
@@ -469,6 +476,7 @@ export default function GeoDistanceFinderPage() {
                                   <XCircle className="text-destructive" />
                                 </Button>
                               )}
+                              </div>
                             </div>
                             <FormMessage />
                           </FormItem>
