@@ -123,7 +123,7 @@ export default function GeoDistanceFinderPage() {
   const allSteps: Step[] = useMemo(() => {
     if (!result || !result.routes[selectedRoute]) return [];
     
-    return result.routes[selectedRoute].legs.flatMap((leg, legIndex) => 
+    return result.routes[selectedRoute].legs.flatMap((leg: Leg, legIndex) => 
         leg.steps.map((step, stepIndex) => ({
             ...step,
             id: `leg-${legIndex}-step-${stepIndex}`
@@ -612,16 +612,16 @@ export default function GeoDistanceFinderPage() {
               <div className="mt-8 space-y-6 animate-in fade-in duration-500">
                 <Separator />
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
                       <Route className="text-primary" /> {t('resultsTitle')}
                     </h3>
-                    <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={handleExportGPX} className="w-full sm:w-auto">
                         <Download className="mr-2 h-4 w-4" />
                         {t('exportGpxButton')}
                       </Button>
-                      <Button size="sm" onClick={handleStartNavigation} className="bg-accent hover:bg-accent/90">
+                      <Button size="sm" onClick={handleStartNavigation} className="bg-accent hover:bg-accent/90 w-full sm:w-auto">
                         <Play className="mr-2 h-4 w-4" />
                         {t('startNavigationButton')}
                       </Button>
