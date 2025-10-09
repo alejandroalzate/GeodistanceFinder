@@ -91,7 +91,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
         layers: [standardLayer, darkLayer, satelliteLayer] 
       }).setView(defaultCenter, 3);
       
-      L.control.layers(baseMaps).addTo(map);
+      L.control.layers(baseMaps, { position: 'bottomleft' }).addTo(map);
 
       // Add zoom control to top-left
       L.control.zoom({ position: 'topleft' }).addTo(map);
