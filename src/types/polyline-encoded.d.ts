@@ -1,1 +1,3 @@
-declare module 'polyline-encoded';
+declare module 'polyline-encoded' {
+  function decode(polyline: string): number[][];
+}

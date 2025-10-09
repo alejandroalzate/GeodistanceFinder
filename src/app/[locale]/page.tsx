@@ -22,7 +22,7 @@ import {
   AlertTriangle,
   Bike,
 } from "lucide-react";
-import type polyline from 'polyline-encoded';
+import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
 import type { RouteData, Point, Step } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -196,7 +196,7 @@ export default function GeoDistanceFinderPage() {
     if (!result || !result.routes[selectedRoute]) return;
 
     const route = result.routes[selectedRoute];
-    const points = (polyline as any).decode(route.geometry);
+    const points = polyline.decode(route.geometry);
 
     const gpxPoints = points.map((p: number[]) => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
     
