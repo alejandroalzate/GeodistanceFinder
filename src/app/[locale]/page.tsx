@@ -118,7 +118,7 @@ export default function GeoDistanceFinderPage() {
     defaultValues: defaultFormValues,
   });
 
-  const { fields, append, remove, insert } = useFieldArray({
+  const { fields, append, remove, insert, replace } = useFieldArray({
     control: form.control,
     name: "stops",
   });
@@ -314,48 +314,62 @@ export default function GeoDistanceFinderPage() {
         try {
           const parser = new DOMParser();
           const xmlDoc = parser.parseFromString(gpxContent, "text/xml");
-          const trackpoints = xmlDoc.getElementsByTagName("trkpt");
-
-          if (trackpoints.length < 2) {
-            toast({ variant: "destructive", title: "Error", description: "GPX file must contain at least two trackpoints." });
-            return;
-          }
-
-          const startPoint = trackpoints[0];
-          const endPoint = trackpoints[trackpoints.length - 1];
-
-          const startLat = parseFloat(startPoint.getAttribute("lat")!);
-          const startLng = parseFloat(startPoint.getAttribute("lon")!);
-          const endLat = parseFloat(endPoint.getAttribute("lat")!);
-          const endLng = parseFloat(endPoint.getAttribute("lon")!);
-
-          const [startLocation, endLocation] = await Promise.all([
-            reverseGeocode({ lat: startLat, lng: startLng }),
-            reverseGeocode({ lat: endLat, lng: endLng })
-          ]);
-
-          if (startLocation.error || endLocation.error) {
-            toast({ variant: "destructive", title: "Error", description: "Could not geocode GPX points." });
-            return;
-          }
           
-          form.setValue('stops.0.value', startLocation.name || '', { shouldValidate: true });
-          
-          // Ensure there are at least two stops before setting the second one
-          if(fields.length < 2) {
-            append({value: endLocation.name || ''});
+          let pointsToGeocode: { lat: number; lng: number }[] = [];
+
+          // Prefer <wpt> for explicit waypoints
+          let waypoints = Array.from(xmlDoc.getElementsByTagName("wpt"));
+          if (waypoints.length > 0) {
+            pointsToGeocode = waypoints.map(pt => ({
+              lat: parseFloat(pt.getAttribute("lat")!),
+              lng: parseFloat(pt.getAttribute("lon")!),
+            }));
           } else {
-            form.setValue(`stops.${fields.length-1}.value`, endLocation.name || '', { shouldValidate: true });
-          }
-
-          // remove any stops in between
-          if(fields.length > 2) {
-            for (let i = fields.length - 2; i > 0; i--) {
-                remove(i);
+            // Fallback to <trkpt> if no <wpt> are found
+            const trackpoints = Array.from(xmlDoc.getElementsByTagName("trkpt"));
+            if (trackpoints.length >= 2) {
+                // Sample up to 5 points from the track
+                const maxStops = 5;
+                if (trackpoints.length <= maxStops) {
+                    pointsToGeocode = trackpoints.map(pt => ({ lat: parseFloat(pt.getAttribute("lat")!), lng: parseFloat(pt.getAttribute("lon")!) }));
+                } else {
+                    const step = Math.floor((trackpoints.length -1) / (maxStops - 1));
+                    for (let i = 0; i < maxStops; i++) {
+                        const index = Math.min(i * step, trackpoints.length - 1);
+                        const pt = trackpoints[index];
+                        pointsToGeocode.push({ lat: parseFloat(pt.getAttribute("lat")!), lng: parseFloat(pt.getAttribute("lon")!) });
+                    }
+                     // Always include the very last point
+                    if (pointsToGeocode[pointsToGeocode.length - 1] !== trackpoints[trackpoints.length - 1]) {
+                        const lastPt = trackpoints[trackpoints.length - 1];
+                        pointsToGeocode[pointsToGeocode.length - 1] = { lat: parseFloat(lastPt.getAttribute("lat")!), lng: parseFloat(lastPt.getAttribute("lon")!) };
+                    }
+                }
             }
           }
           
-          toast({ title: "GPX Imported", description: "Route start and end points have been set." });
+          if (pointsToGeocode.length < 2) {
+            toast({ variant: "destructive", title: "Error", description: "GPX file must contain at least two points." });
+            return;
+          }
+
+          const locationNames = await Promise.all(
+            pointsToGeocode.map(point => reverseGeocode({ lat: point.lat, lng: point.lng }))
+          );
+
+          const validStops = locationNames
+            .map(loc => loc.name)
+            .filter((name): name is string => !!name)
+            .map(name => ({ value: name }));
+
+          if (validStops.length < 2) {
+            toast({ variant: "destructive", title: "Error", description: "Could not determine location names from GPX points." });
+            return;
+          }
+
+          replace(validStops);
+          
+          toast({ title: "GPX Imported", description: `${validStops.length} stops have been added to your route.` });
 
         } catch (error) {
           toast({ variant: "destructive", title: "Error", description: "Failed to parse GPX file." });
@@ -364,7 +378,6 @@ export default function GeoDistanceFinderPage() {
       });
     };
     reader.readAsText(file);
-     // Reset file input to allow importing the same file again
     if(event.target) event.target.value = '';
   };
 
@@ -523,35 +536,30 @@ export default function GeoDistanceFinderPage() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>{label}</FormLabel>
-                            <div className="flex items-center gap-1">
-                                <div className="relative w-full flex-grow">
-                                  <LocationSearchInput
-                                    value={field.value}
-                                    onValueChange={field.onChange}
-                                    placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
-                                    className={cn(index === 0 && "pr-12")}
-                                  />
-                                  <div className="absolute right-1 top-0 flex h-full items-center">
-                                      {index === 0 ? (
-                                        <TooltipProvider>
-                                          <Tooltip>
-                                            <TooltipTrigger asChild>
-                                              <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
-                                                <LocateFixed className="text-muted-foreground" />
-                                              </Button>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                              <p>{t('myLocationButton')}</p>
-                                            </TooltipContent>
-                                          </Tooltip>
-                                        </TooltipProvider>
-                                      ) : hasMultipleButtons && (
-                                        <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                          <XCircle className="text-destructive" />
-                                        </Button>
-                                      )}
-                                  </div>
-                                </div>
+                            <div className="flex items-center gap-2">
+                              <LocationSearchInput
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                              />
+                              {index === 0 ? (
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
+                                        <LocateFixed className="text-muted-foreground" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>{t('myLocationButton')}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+                              ) : hasMultipleButtons ? (
+                                <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                  <XCircle className="text-destructive" />
+                                </Button>
+                              ) : <div className="w-10"/>}
                             </div>
                             <FormMessage />
                           </FormItem>
@@ -653,15 +661,15 @@ export default function GeoDistanceFinderPage() {
                             variant="outline"
                             onClick={() => fileInputRef.current?.click()}
                         >
-                            <Upload/>
-                            Importar GPX
+                            <Upload className="mr-2"/>
+                            {t('exportGpxButton').replace('Export', 'Import')}
                         </Button>
                         <Button
                             type="button"
                             variant="outline"
                             onClick={handleClear}
                         >
-                            <Trash2 />
+                            <Trash2 className="mr-2"/>
                             {t('clearButton')}
                         </Button>
                     </div>
@@ -830,3 +838,5 @@ export default function GeoDistanceFinderPage() {
   );
 }
 
+
+    

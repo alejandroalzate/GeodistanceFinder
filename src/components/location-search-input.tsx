@@ -80,7 +80,7 @@ export default function LocationSearchInput({
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild ref={triggerRef} className="w-full">
-        <div className="relative w-full">
+        <div className="relative w-full flex-grow">
           <Input
             type="text"
             placeholder={placeholder}
@@ -91,7 +91,7 @@ export default function LocationSearchInput({
             ref={inputRef}
             {...props}
           />
-          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none z-10">
+          <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none z-10">
             {isSearching ? <Loader2 className="animate-spin text-muted-foreground" /> : <Search className="text-muted-foreground" />}
           </div>
         </div>
@@ -118,3 +118,5 @@ export default function LocationSearchInput({
     </Popover>
   );
 }
+
+    
