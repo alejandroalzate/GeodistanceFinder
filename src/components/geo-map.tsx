@@ -15,7 +15,7 @@ import L, {
 import polyline from "polyline-encoded";
 import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
-import type { Point, RouteInfo } from "@/lib/types";
+import type { Point, RouteInfo, Step } from "@/lib/types";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,7 @@ type GeoMapProps = {
   selectedRoute?: number;
   hoveredRoute?: number | null;
   onMapClick?: (coords: Point) => void;
+  currentStepId?: string;
 };
 
 // SVG for a standard map pin
@@ -53,12 +54,14 @@ const redIcon = new L.DivIcon({
 
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
   const markerLayersRef = useRef<LeafletMarker[]>([]);
   const userLocationMarkerRef = useRef<LeafletMarker | null>(null);
+  const currentStepLayerRef = useRef<LeafletPolyline | null>(null);
+
 
   const { toast } = useToast();
 
@@ -115,6 +118,10 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     routeLayersRef.current = [];
     markerLayersRef.current.forEach(marker => map.removeLayer(marker));
     markerLayersRef.current = [];
+    if (currentStepLayerRef.current) {
+        map.removeLayer(currentStepLayerRef.current);
+        currentStepLayerRef.current = null;
+    }
     
     // Default view when there is no route
     if (!routes || routes.length === 0 || !waypoints || waypoints.length === 0) {
@@ -147,6 +154,12 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
             weight = 5;
             opacity = 0.8;
         }
+        
+        if (currentStepId) { // Dim route in navigation mode
+          color = "hsl(var(--border))";
+          weight = 5;
+          opacity = 0.5;
+        }
 
         const routeLine = L.polyline(routePositions, { color, weight, opacity }).addTo(map);
 
@@ -158,9 +171,9 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     });
 
     // Ensure selected route is always on top of hovered
-    if (selectedRoute !== null && hoveredRoute !== null && selectedRoute !== hoveredRoute && routeLayersRef.current[selectedRoute]) {
+    if (selectedRoute !== null && hoveredRoute !== null && selectedRoute !== hoveredRoute && routeLayersRef.current[selectedRoute] && !currentStepId) {
       routeLayersRef.current[selectedRoute].bringToFront();
-    } else if (hoveredRoute === null && selectedRoute !== null && routeLayersRef.current[selectedRoute]) {
+    } else if (hoveredRoute === null && selectedRoute !== null && routeLayersRef.current[selectedRoute] && !currentStepId) {
        routeLayersRef.current[selectedRoute].bringToFront();
     }
 
@@ -177,14 +190,35 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
         .bindPopup(`Stop ${index + 1}`);
       markerLayersRef.current.push(marker);
     });
-      
-    if (allPositions.length > 0) {
+    
+    // Highlight current step in navigation mode
+    if (currentStepId && routes[selectedRoute]) {
+        const allSteps = routes[selectedRoute].legs.flatMap((leg, legIndex) => leg.steps.map((step, stepIndex) => ({...step, id: `leg-${legIndex}-step-${stepIndex}`})));
+        const currentStep = allSteps.find(step => step.id === currentStepId);
+
+        if (currentStep) {
+            const stepPositions: LatLngExpression[] = polyline
+                .decode(currentStep.geometry)
+                .map((p: number[]) => [p[0], p[1]]);
+            
+            if (stepPositions.length > 0) {
+              const stepLine = L.polyline(stepPositions, {
+                  color: 'hsl(var(--primary))',
+                  weight: 8,
+                  opacity: 1,
+              }).addTo(map);
+              stepLine.bringToFront();
+              currentStepLayerRef.current = stepLine;
+              map.fitBounds(stepLine.getBounds(), { padding: [80, 80], maxZoom: 16 });
+            }
+        }
+    } else if (allPositions.length > 0) {
         const bounds = L.latLngBounds(allPositions);
         if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [50, 50] });
         }
     }
-  }, [routes, waypoints, selectedRoute, hoveredRoute, defaultCenter]);
+  }, [routes, waypoints, selectedRoute, hoveredRoute, defaultCenter, currentStepId]);
 
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;
@@ -246,26 +280,30 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
   return (
     <div className="relative w-full h-full">
         <div ref={mapRef} className="w-full h-full" />
+        
+        {!currentStepId && (
+            <>
+                <div className="absolute top-4 right-4 flex flex-col items-center gap-1 z-[1000]">
+                <Button size="icon" onClick={() => handlePan('up')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Up"><ArrowUp className="h-5 w-5"/></Button>
+                <div className="flex gap-1">
+                    <Button size="icon" onClick={() => handlePan('left')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Left"><ArrowLeft className="h-5 w-5"/></Button>
+                    <Button size="icon" onClick={() => handlePan('down')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Down"><ArrowDown className="h-5 w-5"/></Button>
+                    <Button size="icon" onClick={() => handlePan('right')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Right"><ArrowRight className="h-5 w-5"/></Button>
+                </div>
+                </div>
 
-        <div className="absolute top-4 right-4 flex flex-col items-center gap-1 z-[1000]">
-          <Button size="icon" onClick={() => handlePan('up')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Up"><ArrowUp className="h-5 w-5"/></Button>
-          <div className="flex gap-1">
-            <Button size="icon" onClick={() => handlePan('left')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Left"><ArrowLeft className="h-5 w-5"/></Button>
-            <Button size="icon" onClick={() => handlePan('down')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Down"><ArrowDown className="h-5 w-5"/></Button>
-            <Button size="icon" onClick={() => handlePan('right')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Right"><ArrowRight className="h-5 w-5"/></Button>
-          </div>
-        </div>
-
-        <Button
-            size="icon"
-            onClick={handleGeolocate}
-            className={cn(
-                "absolute bottom-4 right-4 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm z-[1000]",
-            )}
-            aria-label="Geolocate"
-        >
-            <Crosshair className="h-5 w-5" />
-        </Button>
+                <Button
+                    size="icon"
+                    onClick={handleGeolocate}
+                    className={cn(
+                        "absolute bottom-4 right-4 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm z-[1000]",
+                    )}
+                    aria-label="Geolocate"
+                >
+                    <Crosshair className="h-5 w-5" />
+                </Button>
+            </>
+        )}
     </div>
   )
 }

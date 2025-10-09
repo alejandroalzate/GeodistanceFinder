@@ -13,6 +13,7 @@ export type Maneuver = {
 };
 
 export type Step = {
+  id?: string;
   geometry: string;
   maneuver: Maneuver;
   mode: string;
@@ -56,3 +57,5 @@ export type LocationSearchResult = {
   id: number;
   name: string;
 };
+
+    

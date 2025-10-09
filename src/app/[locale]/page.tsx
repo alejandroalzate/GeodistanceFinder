@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useMemo, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -23,6 +23,11 @@ import {
   Bike,
   CaseSensitive,
   LocateFixed,
+  Play,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  RouteIcon,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -71,6 +76,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import LocationSearchInput from "@/components/location-search-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import FontSizeSwitcher from "@/components/font-size-switcher";
+import { Progress } from "@/components/ui/progress";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -99,6 +105,9 @@ export default function GeoDistanceFinderPage() {
   const t = useTranslations('GeoDistanceFinderPage');
   const locale = useLocale();
 
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
   const formSchema = getFormSchema(t);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -110,6 +119,17 @@ export default function GeoDistanceFinderPage() {
     control: form.control,
     name: "stops",
   });
+  
+  const allSteps: Step[] = useMemo(() => {
+    if (!result || !result.routes[selectedRoute]) return [];
+    
+    return result.routes[selectedRoute].legs.flatMap((leg, legIndex) => 
+        leg.steps.map((step, stepIndex) => ({
+            ...step,
+            id: `leg-${legIndex}-step-${stepIndex}`
+        }))
+    );
+  }, [result, selectedRoute]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     if (values.stops.length < 2) {
@@ -142,6 +162,23 @@ export default function GeoDistanceFinderPage() {
     }
     return (meters / 1000).toFixed(2);
   }
+  
+  function getDistanceString(meters: number, precision = 1) {
+    const units = form.getValues("units");
+    if (units === "miles") {
+        const miles = meters * 0.000621371;
+        if (miles < 0.1) {
+            const feet = miles * 5280;
+            return `${feet.toFixed(0)} ${t('feetUnit')}`;
+        }
+        return `${miles.toFixed(precision)} ${t('miOption')}`;
+    } else { // Kilometers
+        if (meters < 1000) {
+            return `${meters.toFixed(0)} ${t('metersUnit')}`;
+        }
+        return `${(meters / 1000).toFixed(precision)} ${t('kmOption')}`;
+    }
+}
 
   function formatDuration(seconds: number) {
     if (seconds < 60) return `${Math.round(seconds)}s`;
@@ -153,22 +190,7 @@ export default function GeoDistanceFinderPage() {
   }
   
   function getStepInfo(step: Step) {
-    const units = form.getValues("units");
-    let distanceStr = '';
-    if (units === "miles") {
-      const feet = step.distance * 3.28084;
-      if (feet < 528) { // 0.1 miles
-        distanceStr = `${feet.toFixed(0)} ft`;
-      } else {
-        distanceStr = `${(step.distance * 0.000621371).toFixed(1)} mi`;
-      }
-    } else { // Kilometers
-      if (step.distance < 100) {
-        distanceStr = `${step.distance.toFixed(0)} m`;
-      } else {
-        distanceStr = `${(step.distance / 1000).toFixed(1)} km`;
-      }
-    }
+    const distanceStr = getDistanceString(step.distance, 1);
     const durationStr = formatDuration(step.duration);
     return `${distanceStr} - ${durationStr}`;
   }
@@ -284,11 +306,101 @@ export default function GeoDistanceFinderPage() {
       form.setValue(`stops.0.value`, endValue);
       form.setValue(`stops.${stops.length - 1}.value`, startValue);
   }
+  
+  const handleStartNavigation = () => {
+    setCurrentStepIndex(0);
+    setIsNavigating(true);
+  };
 
-  const allSteps = result?.routes?.[selectedRoute]?.legs.flatMap((leg: Leg) => leg.steps) || [];
+  const handleExitNavigation = () => {
+    setIsNavigating(false);
+  };
+  
+  const handleNavNext = () => {
+    setCurrentStepIndex(prev => Math.min(prev + 1, allSteps.length - 1));
+  };
+
+  const handleNavPrev = () => {
+    setCurrentStepIndex(prev => Math.max(prev - 1, 0));
+  };
+  
+  const currentStep = allSteps[currentStepIndex];
+  const totalDistance = result?.routes[selectedRoute]?.distance || 0;
+  
+  const distanceTraveled = useMemo(() => {
+    if (currentStepIndex === 0) return 0;
+    return allSteps.slice(0, currentStepIndex).reduce((acc, step) => acc + step.distance, 0);
+  }, [allSteps, currentStepIndex]);
+  
+  const remainingDistance = totalDistance - distanceTraveled;
+
+  if (isNavigating) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_350px] h-screen bg-background text-foreground">
+        <main className="h-screen w-full relative order-last md:order-first">
+          <GeoMap
+            waypoints={result?.waypoints}
+            routes={result?.routes}
+            selectedRoute={selectedRoute}
+            currentStepId={currentStep?.id}
+          />
+           <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="absolute top-4 left-4 z-[1000] bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+            <X />
+            <span className="sr-only">{t('exitNavigationButton')}</span>
+          </Button>
+        </main>
+        <div className="flex flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto order-first md:order-last">
+            <div className="flex items-center gap-3 mb-6">
+                 <RouteIcon className="w-8 h-8 text-primary"/>
+                 <div>
+                    <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
+                    <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
+                 </div>
+            </div>
+
+          {currentStep ? (
+            <div className="flex-grow flex flex-col justify-between">
+              <div className="space-y-6">
+                <div className="text-center space-y-2">
+                    <p className="text-lg font-semibold text-muted-foreground">{t('upNext')}</p>
+                    <p className="text-5xl font-bold text-primary">{getDistanceString(currentStep.distance, 1)}</p>
+                </div>
+                <div className="bg-muted p-6 rounded-lg text-center">
+                    <p className="text-2xl font-semibold leading-tight">{currentStep.maneuver.instruction}</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Progress value={(currentStepIndex + 1) / allSteps.length * 100} />
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                        <span>{t('stepProgress', { current: currentStepIndex + 1, total: allSteps.length })}</span>
+                        <span>{t('remainingDistance')}: {getDistanceString(remainingDistance, 2)}</span>
+                    </div>
+                  </div>
+                 <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" onClick={handleNavPrev} disabled={currentStepIndex === 0}>
+                        <ChevronLeft/>{t('prevButton')}
+                    </Button>
+                    <Button onClick={handleNavNext} disabled={currentStepIndex === allSteps.length - 1}>
+                        {t('nextButton')}<ChevronRight/>
+                    </Button>
+                </div>
+              </div>
+
+            </div>
+          ) : (
+             <div className="flex flex-col items-center justify-center h-full text-center">
+                <p>{t('noDirections')}</p>
+             </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid grid-cols-[450px_1fr] h-screen">
+    <div className="grid grid-cols-1 md:grid-cols-[450px_1fr] h-screen">
       <Card className="rounded-none border-0 border-r flex flex-col h-full overflow-y-auto">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -504,10 +616,16 @@ export default function GeoDistanceFinderPage() {
                     <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
                       <Route className="text-primary" /> {t('resultsTitle')}
                     </h3>
-                    <Button variant="outline" size="sm" onClick={handleExportGPX}>
-                      <Download className="mr-2" />
-                      {t('exportGpxButton')}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                        <Download className="mr-2 h-4 w-4" />
+                        {t('exportGpxButton')}
+                      </Button>
+                      <Button size="sm" onClick={handleStartNavigation} className="bg-accent hover:bg-accent/90">
+                        <Play className="mr-2 h-4 w-4" />
+                        {t('startNavigationButton')}
+                      </Button>
+                    </div>
                   </div>
                   <div className="flex flex-col space-y-2">
                     {result.routes.map((route, index) => (
@@ -526,12 +644,17 @@ export default function GeoDistanceFinderPage() {
                         <span className={cn("text-sm", selectedRoute !== index && "text-muted-foreground")}>
                             {index === 0 ? t('fastestRouteLabel') : t('alternativeRouteLabel', {index})}
                         </span>
-                        <p className="text-xl font-bold">
-                          {getDistance(route.distance)}{" "}
-                          <span className="text-base font-medium">
-                            {form.watch("units")}
-                          </span>
-                        </p>
+                        <div className="text-right">
+                          <p className="text-xl font-bold">
+                            {getDistance(route.distance)}{" "}
+                            <span className="text-base font-medium">
+                              {form.watch("units")}
+                            </span>
+                          </p>
+                           <p className={cn("text-xs", selectedRoute === index ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                              {formatDuration(route.duration)}
+                           </p>
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -600,7 +723,7 @@ export default function GeoDistanceFinderPage() {
           </p>
         </CardFooter>
       </Card>
-      <main className="h-screen w-full">
+      <main className="h-screen w-full hidden md:block">
         <GeoMap
           waypoints={result?.waypoints}
           routes={result?.routes}
@@ -612,3 +735,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    

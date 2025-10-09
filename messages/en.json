@@ -38,7 +38,18 @@
     "routeCalculationError": "Route Calculation Failed",
     "minCharsError": "City name must be at least 2 characters.",
     "myLocationButton": "My Location",
-    "geolocationErrorToast": "Could not get your location. Please check your browser permissions."
+    "geolocationErrorToast": "Could not get your location. Please check your browser permissions.",
+    "startNavigationButton": "Start Navigation",
+    "exitNavigationButton": "Exit Navigation",
+    "navigationModeTitle": "Navigation Mode",
+    "navigationModeDescription": "Follow the turn-by-turn directions.",
+    "upNext": "Up next",
+    "feetUnit": "ft",
+    "metersUnit": "m",
+    "stepProgress": "Step {current} of {total}",
+    "remainingDistance": "Remaining",
+    "prevButton": "Previous",
+    "nextButton": "Next"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

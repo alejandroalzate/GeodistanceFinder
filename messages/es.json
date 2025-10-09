@@ -38,7 +38,18 @@
     "routeCalculationError": "Fallo en el cálculo de la ruta",
     "minCharsError": "El nombre de la ciudad debe tener al menos 2 caracteres.",
     "myLocationButton": "Mi Posición",
-    "geolocationErrorToast": "No se pudo obtener tu ubicación. Por favor, revisa los permisos de tu navegador."
+    "geolocationErrorToast": "No se pudo obtener tu ubicación. Por favor, revisa los permisos de tu navegador.",
+    "startNavigationButton": "Iniciar Navegación",
+    "exitNavigationButton": "Salir de Navegación",
+    "navigationModeTitle": "Modo Navegación",
+    "navigationModeDescription": "Sigue las indicaciones paso a paso.",
+    "upNext": "A continuación",
+    "feetUnit": "pies",
+    "metersUnit": "m",
+    "stepProgress": "Paso {current} de {total}",
+    "remainingDistance": "Restante",
+    "prevButton": "Anterior",
+    "nextButton": "Siguiente"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
