@@ -1,7 +1,7 @@
 {
   "GeoDistanceFinderPage": {
     "title": "Buscador de Distancias Geo",
-    "description": "Calcula distancias y descubre lugares",
+    "description": "Calcula distancias, planifica tus rutas y descubre lugares",
     "startLabel": "Inicio",
     "destinationLabel": "Destino",
     "stopLabel": "Parada {number}",
@@ -39,6 +39,6 @@
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
-    "pageDescription": "Calcula la distancia entre ciudades y descubre puntos de interés"
+    "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }

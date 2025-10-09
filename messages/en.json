@@ -1,7 +1,7 @@
 {
   "GeoDistanceFinderPage": {
     "title": "GeoDistance Finder",
-    "description": "Calculate distances and discover places",
+    "description": "Calculate distances, plan your routes and discover places",
     "startLabel": "Start",
     "destinationLabel": "Destination",
     "stopLabel": "Stop {number}",
@@ -39,6 +39,6 @@
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
-    "pageDescription": "Calculate distance between cities and discover landmarks"
+    "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
