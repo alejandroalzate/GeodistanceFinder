@@ -205,7 +205,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
     <div className="relative w-full h-full">
         <div ref={mapRef} className="w-full h-full" />
 
-        <div className="absolute top-4 right-4 flex flex-col items-center gap-1">
+        <div className="absolute top-4 right-4 flex flex-col items-center gap-1 z-[1000]">
           <Button size="icon" onClick={() => handlePan('up')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Up"><ArrowUp className="h-5 w-5"/></Button>
           <div className="flex gap-1">
             <Button size="icon" onClick={() => handlePan('left')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Left"><ArrowLeft className="h-5 w-5"/></Button>
@@ -218,7 +218,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, onMapClic
             size="icon"
             onClick={handleGeolocate}
             className={cn(
-                "absolute bottom-4 right-4 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm",
+                "absolute bottom-4 right-4 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm z-[1000]",
             )}
             aria-label="Geolocate"
         >
