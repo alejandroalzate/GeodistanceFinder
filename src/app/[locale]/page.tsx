@@ -221,7 +221,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
