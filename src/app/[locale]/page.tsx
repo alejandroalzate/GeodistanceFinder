@@ -221,7 +221,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
@@ -452,11 +452,11 @@ export default function GeoDistanceFinderPage() {
                                   placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
                                   className={cn(
                                       {"pr-10": index === 0},
-                                      {"pr-20": hasMultipleButtons}
+                                      {"pr-10": hasMultipleButtons}
                                   )}
                                 />
                               </FormControl>
-                              <div className="absolute right-0 top-0 flex h-full items-center pr-1">
+                              <div className="absolute right-0 top-0 flex h-full items-center">
                                {index === 0 && (
                                 <TooltipProvider>
                                   <Tooltip>
@@ -471,7 +471,7 @@ export default function GeoDistanceFinderPage() {
                                   </Tooltip>
                                 </TooltipProvider>
                               )}
-                              {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
+                              {hasMultipleButtons && (
                                 <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
                                   <XCircle className="text-destructive" />
                                 </Button>
