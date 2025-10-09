@@ -249,7 +249,7 @@ export default function GeoDistanceFinderPage() {
       form.setValue(`stops.${stops.length - 1}.value`, startValue);
   }
 
-  const allSteps = result?.routes[selectedRoute]?.legs.flatMap((leg: Leg) => leg.steps) || [];
+  const allSteps = result?.routes?.[selectedRoute]?.legs.flatMap((leg: Leg) => leg.steps) || [];
 
   return (
     <div className="grid grid-cols-[450px_1fr] h-screen">
@@ -562,5 +562,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    

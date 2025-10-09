@@ -56,5 +56,3 @@ export type LocationSearchResult = {
   id: number;
   name: string;
 };
-
-    
