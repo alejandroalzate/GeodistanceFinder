@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages} from 'next-intl/server';
 import { ThemeProvider } from "@/components/theme-provider"
+import { FontSizeProvider } from '@/components/font-size-provider';
 
 export const metadata: Metadata = {
   title: 'GeoDistance Finder',
@@ -33,10 +34,12 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <NextIntlClientProvider messages={messages}>
-            {children}
-            <Toaster />
-          </NextIntlClientProvider>
+          <FontSizeProvider>
+            <NextIntlClientProvider messages={messages}>
+              {children}
+              <Toaster />
+            </NextIntlClientProvider>
+          </FontSizeProvider>
         </ThemeProvider>
       </body>
     </html>

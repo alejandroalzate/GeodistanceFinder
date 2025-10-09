@@ -21,6 +21,7 @@ import {
   ArrowRightLeft,
   AlertTriangle,
   Bike,
+  CaseSensitive,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -68,6 +69,7 @@ import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import LocationSearchInput from "@/components/location-search-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import FontSizeSwitcher from "@/components/font-size-switcher";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -160,8 +162,6 @@ export default function GeoDistanceFinderPage() {
     setRouteError(null);
     setSelectedRoute(0);
   }
-
-  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
   
   const handleMapClick = async (coords: Point) => {
     startTransition(async () => {
@@ -203,7 +203,7 @@ export default function GeoDistanceFinderPage() {
     const gpxPoints = points.map((p: number[]) => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
     
     const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="GeoDistance Finder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+<gpx version="1.1" creator="GeoDistance Finder" xmlns="http="www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
 <trk>
 <name>Exported Route</name>
 <trkseg>
@@ -232,6 +232,8 @@ export default function GeoDistanceFinderPage() {
       form.setValue(`stops.${stops.length - 1}.value`, startValue);
   }
 
+  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
+
   return (
     <div className="grid grid-cols-[450px_1fr] h-screen">
       <Card className="rounded-none border-0 border-r flex flex-col h-full overflow-y-auto">
@@ -249,6 +251,7 @@ export default function GeoDistanceFinderPage() {
               </div>
             </div>
             <div className="flex items-center gap-1">
+              <FontSizeSwitcher />
               <LanguageSwitcher />
               <ThemeSwitcher />
             </div>
