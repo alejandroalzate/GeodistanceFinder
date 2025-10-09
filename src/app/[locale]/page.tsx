@@ -152,7 +152,6 @@ export default function GeoDistanceFinderPage() {
     }
     return `${(meters / 1000).toFixed(2)} km`;
   }
-  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
 
   function handleClear() {
     form.reset(defaultFormValues);
@@ -161,6 +160,8 @@ export default function GeoDistanceFinderPage() {
     setSelectedRoute(0);
   }
 
+  const allSteps = result?.routes[selectedRoute]?.legs.flatMap(leg => leg.steps) || [];
+  
   const handleMapClick = async (coords: Point) => {
     startTransition(async () => {
       const { name, error } = await reverseGeocode(coords);
@@ -402,7 +403,7 @@ export default function GeoDistanceFinderPage() {
                   </Button>
                 </div>
             </form>
-
+          </Form>
             {isPending && (
                 <div className="mt-8 space-y-6">
                     <Separator />
