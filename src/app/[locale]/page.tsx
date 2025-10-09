@@ -10,7 +10,6 @@ import {
   MapIcon,
   Route,
   Search,
-  Bike,
   Car,
   Footprints,
   PlusCircle,
@@ -21,6 +20,7 @@ import {
   Download,
   ArrowRightLeft,
   AlertTriangle,
+  Bike,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
