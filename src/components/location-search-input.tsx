@@ -86,12 +86,12 @@ export default function LocationSearchInput({
             placeholder={placeholder}
             value={searchQuery}
             onChange={handleInputChange}
-            className={cn("pr-12 w-full", className)}
+            className={cn("pr-10 w-full", className)}
             autoComplete="off"
             ref={inputRef}
             {...props}
           />
-          <div className="absolute inset-y-0 right-2 flex items-center pr-3 pointer-events-none z-10">
+          <div className="absolute inset-y-0 right-2 flex items-center pr-1 pointer-events-none z-10">
             {isSearching ? <Loader2 className="animate-spin text-muted-foreground" /> : <Search className="text-muted-foreground" />}
           </div>
         </div>
