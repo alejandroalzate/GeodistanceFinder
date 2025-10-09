@@ -3,23 +3,42 @@ export type Point = {
   lng: number;
 };
 
+export type Maneuver = {
+  bearing_after: number;
+  bearing_before: number;
+  location: [number, number];
+  type: string;
+  modifier?: string;
+  instruction: string;
+};
+
 export type Step = {
-  maneuver: {
-    instruction: string;
-  };
+  geometry: string;
+  maneuver: Maneuver;
+  mode: string;
+  driving_side: string;
+  name: string;
+  intersections: any[];
+  weight: number;
+  duration: number;
   distance: number;
-  duration: number; // in seconds
 };
 
 export type Leg = {
   steps: Step[];
+  summary: string;
+  weight: number;
+  duration: number;
+  distance: number;
 };
 
 export type RouteInfo = {
   geometry: string; // Encoded polyline
-  distance: number; // in meters
-  duration: number; // in seconds
   legs: Leg[];
+  weight_name: string;
+  weight: number;
+  duration: number;
+  distance: number;
 };
 
 export type Landmark = {
@@ -37,3 +56,5 @@ export type LocationSearchResult = {
   id: number;
   name: string;
 };
+
+    

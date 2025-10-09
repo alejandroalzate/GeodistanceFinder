@@ -145,7 +145,10 @@ export default function GeoDistanceFinderPage() {
   function formatDuration(seconds: number) {
     if (seconds < 60) return `${Math.round(seconds)}s`;
     const minutes = Math.floor(seconds / 60);
-    return `${minutes} min`;
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    return `${hours}h ${remainingMinutes}min`;
   }
   
   function getStepInfo(step: Step) {
@@ -520,7 +523,7 @@ export default function GeoDistanceFinderPage() {
                      {allSteps.length > 0 ? (
                        <ScrollArea className="h-72 w-full rounded-lg border">
                         <ol className="relative border-l border-border ml-4 my-4">                  
-                          {allSteps.map((step: Step, index: number) => (
+                          {allSteps.map((step, index) => (
                             <li key={index} className="mb-6 ml-6">            
                                 <span className="absolute flex items-center justify-center w-6 h-6 bg-primary rounded-full -left-3 ring-4 ring-background">
                                     <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
@@ -559,3 +562,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    

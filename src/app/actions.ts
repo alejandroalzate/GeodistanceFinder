@@ -121,24 +121,9 @@ export async function getRouteAndLandmarks(
       return { error: directionsData.message || "Could not find a route between the specified cities." };
     }
 
-    const routes: RouteInfo[] = directionsData.routes.map((route: any) => ({
-        geometry: route.geometry,
-        distance: route.distance, // distance in meters
-        duration: route.duration, // duration in seconds
-        legs: route.legs.map((leg: any): Leg => ({
-          steps: leg.steps.map((step: any): Step => ({
-            maneuver: {
-              instruction: step.maneuver.instruction,
-            },
-            distance: step.distance,
-            duration: step.duration,
-          }))
-        }))
-    }));
-
     const data: RouteData = {
-      waypoints: locations,
-      routes: routes,
+      waypoints: directionsData.waypoints.map((waypoint: any) => ({ lat: waypoint.location[1], lng: waypoint.location[0] })),
+      routes: directionsData.routes,
       landmarks: landmarkData.landmarks || [],
     };
 
@@ -150,3 +135,5 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
+
+    
