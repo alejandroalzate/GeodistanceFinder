@@ -13,9 +13,9 @@ import L, {
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
-import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
+import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Star } from "lucide-react";
 
-import type { Point, RouteInfo, Step } from "@/lib/types";
+import type { Point, RouteInfo, Step, Landmark } from "@/lib/types";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -27,12 +27,19 @@ type GeoMapProps = {
   hoveredRoute?: number | null;
   onMapClick?: (coords: Point) => void;
   currentStepId?: string;
+  landmarks?: Landmark[];
 };
 
 // SVG for a standard map pin
 const pinSVG = (color: string) => `
   <svg viewBox="0 0 24 24" width="32" height="32" fill="${color}" xmlns="http://www.w3.org/2000/svg">
     <path d="M12 0C7.589 0 4 3.589 4 8c0 4.411 8 16 8 16s8-11.589 8-16c0-4.411-3.589-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+  </svg>
+`;
+
+const starSVG = (color: string) => `
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="${color}" stroke="hsl(var(--background))" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
   </svg>
 `;
 
@@ -52,13 +59,22 @@ const redIcon = new L.DivIcon({
   popupAnchor: [0, -32]
 });
 
+const landmarkIcon = new L.DivIcon({
+  html: starSVG('hsl(var(--primary))'),
+  className: '',
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  popupAnchor: [0, -14]
+});
+
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
   const markerLayersRef = useRef<LeafletMarker[]>([]);
+  const landmarkLayersRef = useRef<LeafletMarker[]>([]);
   const userLocationMarkerRef = useRef<LeafletMarker | null>(null);
   const currentStepLayerRef = useRef<LeafletPolyline | null>(null);
 
@@ -118,6 +134,8 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     routeLayersRef.current = [];
     markerLayersRef.current.forEach(marker => map.removeLayer(marker));
     markerLayersRef.current = [];
+    landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
+    landmarkLayersRef.current = [];
     if (currentStepLayerRef.current) {
         map.removeLayer(currentStepLayerRef.current);
         currentStepLayerRef.current = null;
@@ -125,7 +143,9 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     
     // Default view when there is no route
     if (!routes || routes.length === 0 || !waypoints || waypoints.length === 0) {
-        map.setView(defaultCenter, 3);
+        if (!landmarks || landmarks.length === 0) {
+            map.setView(defaultCenter, 3);
+        }
         return;
     }
 
@@ -220,6 +240,37 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     }
   }, [routes, waypoints, selectedRoute, hoveredRoute, defaultCenter, currentStepId]);
 
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map || !landmarks) return;
+
+    landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
+    landmarkLayersRef.current = [];
+
+    let allLandmarkPositions: LatLngExpression[] = [];
+
+    landmarks.forEach(landmark => {
+      if (landmark.lat && landmark.lng) {
+        const landmarkPosition: LatLngExpression = [landmark.lat, landmark.lng];
+        allLandmarkPositions.push(landmarkPosition);
+
+        const marker = L.marker(landmarkPosition, { icon: landmarkIcon })
+          .addTo(map)
+          .bindPopup(`<b>${landmark.name}</b><br>${landmark.description}`);
+        landmarkLayersRef.current.push(marker);
+      }
+    });
+    
+    // If there are no routes, fit map to landmarks
+    if ((!routes || routes.length === 0) && allLandmarkPositions.length > 0) {
+        const bounds = L.latLngBounds(allLandmarkPositions);
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }
+
+  }, [landmarks, routes]);
+
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -307,5 +358,3 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
-
-    

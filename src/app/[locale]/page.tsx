@@ -445,7 +445,7 @@ export default function GeoDistanceFinderPage() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>{label}</FormLabel>
-                            <div className="relative flex items-center">
+                            <div className="flex items-center gap-1">
                               <FormControl>
                                 <div className="relative w-full flex items-center">
                                   <LocationSearchInput
@@ -456,20 +456,6 @@ export default function GeoDistanceFinderPage() {
                                         {"pr-10": hasMultipleButtons}
                                     )}
                                   />
-                                   {index === 0 && (
-                                    <TooltipProvider>
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation} className="ml-1">
-                                            <LocateFixed className="text-muted-foreground" />
-                                          </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                          <p>{t('myLocationButton')}</p>
-                                        </TooltipContent>
-                                      </Tooltip>
-                                    </TooltipProvider>
-                                  )}
                                   {hasMultipleButtons && (
                                     <div className="absolute right-1 top-0 flex h-full items-center">
                                         <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
@@ -479,6 +465,20 @@ export default function GeoDistanceFinderPage() {
                                   )}
                                 </div>
                               </FormControl>
+                              {index === 0 && (
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
+                                        <LocateFixed className="text-muted-foreground" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>{t('myLocationButton')}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+                              )}
                             </div>
                             <FormMessage />
                           </FormItem>
@@ -740,6 +740,7 @@ export default function GeoDistanceFinderPage() {
           selectedRoute={selectedRoute}
           hoveredRoute={hoveredRoute}
           onMapClick={handleMapClick}
+          landmarks={result?.landmarks}
         />
       </main>
     </div>

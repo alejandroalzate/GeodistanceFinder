@@ -26,12 +26,14 @@ const LandmarkSchema = z.object({
   description: z
     .string()
     .describe('A brief, interesting description of the point of interest.'),
+  lat: z.number().describe('The latitude of the point of interest.'),
+  lng: z.number().describe('The longitude of the point of interest.'),
 });
 
 const SuggestNearbyLandmarksOutputSchema = z.object({
   landmarks: z
     .array(LandmarkSchema)
-    .describe('An array of nearby points of interest, each with a name and description.'),
+    .describe('An array of nearby points of interest, each with a name, description, and coordinates.'),
 });
 
 export type SuggestNearbyLandmarksOutput = z.infer<
@@ -57,7 +59,7 @@ const prompt = ai.definePrompt({
   City 1: {{{city1}}}
   City 2: {{{city2}}}
 
-  Respond with a list of interesting places to visit between these cities. For each place, provide a name and a brief, compelling description.`,
+  Respond with a list of interesting places to visit between these cities. For each place, provide a name, a brief, compelling description, and its precise latitude and longitude coordinates.`,
 });
 
 const suggestNearbyLandmarksFlow = ai.defineFlow(

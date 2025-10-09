@@ -45,6 +45,8 @@ export type RouteInfo = {
 export type Landmark = {
   name: string;
   description: string;
+  lat: number;
+  lng: number;
 };
 
 export type RouteData = {
@@ -57,5 +59,3 @@ export type LocationSearchResult = {
   id: number;
   name: string;
 };
-
-    
