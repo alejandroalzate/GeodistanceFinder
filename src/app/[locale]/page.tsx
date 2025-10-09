@@ -697,7 +697,7 @@ export default function GeoDistanceFinderPage() {
                        <ScrollArea className="h-72 w-full rounded-lg border">
                         <ol className="relative border-l border-border ml-4 my-4">                  
                           {allSteps.map((step, index) => (
-                            <li key={index} className="mb-6 ml-6">            
+                            <li key={step.id} className="mb-6 ml-6">            
                                 <span className="absolute flex items-center justify-center w-6 h-6 bg-primary rounded-full -left-3 ring-4 ring-background">
                                     <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
                                 </span>
