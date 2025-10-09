@@ -91,7 +91,7 @@ export default function LocationSearchInput({
             ref={inputRef}
             {...props}
           />
-          <div className="absolute inset-y-0 right-2 flex items-center pr-1 pointer-events-none z-10">
+          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none z-10">
             {isSearching ? <Loader2 className="animate-spin text-muted-foreground" /> : <Search className="text-muted-foreground" />}
           </div>
         </div>

@@ -500,6 +500,13 @@ export default function GeoDistanceFinderPage() {
               onSubmit={form.handleSubmit(onSubmit)}
               className="space-y-6"
             >
+               <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept=".gpx"
+                onChange={handleImportGPX}
+              />
               <div className="space-y-2">
                 {fields.map((field, index) => {
                   let label = t('stopLabel', {number: index + 1});
@@ -522,29 +529,29 @@ export default function GeoDistanceFinderPage() {
                                     value={field.value}
                                     onValueChange={field.onChange}
                                     placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                                    className={cn(index === 0 && "pr-12")}
                                   />
-                                  {hasMultipleButtons && (
-                                    <div className="absolute right-1 top-0 flex h-full items-center">
+                                  <div className="absolute right-1 top-0 flex h-full items-center">
+                                      {index === 0 ? (
+                                        <TooltipProvider>
+                                          <Tooltip>
+                                            <TooltipTrigger asChild>
+                                              <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
+                                                <LocateFixed className="text-muted-foreground" />
+                                              </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                              <p>{t('myLocationButton')}</p>
+                                            </TooltipContent>
+                                          </Tooltip>
+                                        </TooltipProvider>
+                                      ) : hasMultipleButtons && (
                                         <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                        <XCircle className="text-destructive" />
+                                          <XCircle className="text-destructive" />
                                         </Button>
-                                    </div>
-                                  )}
+                                      )}
+                                  </div>
                                 </div>
-                              {index === 0 && (
-                                <TooltipProvider>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
-                                        <LocateFixed className="text-muted-foreground" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                      <p>{t('myLocationButton')}</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
-                              )}
                             </div>
                             <FormMessage />
                           </FormItem>
@@ -639,27 +646,37 @@ export default function GeoDistanceFinderPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleClear}
-                  >
-                    <Trash2 />
-                    {t('clearButton')}
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="bg-accent hover:bg-accent/90"
-                  >
-                    {isPending ? (
-                      <Loader2 className="animate-spin" />
-                    ) : (
-                      <Search />
-                    )}
-                    {isPending ? t('calculatingButton') : t('calculateButton')}
-                  </Button>
+                <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                         <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            <Upload/>
+                            Importar GPX
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleClear}
+                        >
+                            <Trash2 />
+                            {t('clearButton')}
+                        </Button>
+                    </div>
+                     <Button
+                        type="submit"
+                        disabled={isPending}
+                        className="bg-accent hover:bg-accent/90 w-full"
+                    >
+                        {isPending ? (
+                        <Loader2 className="animate-spin" />
+                        ) : (
+                        <Search />
+                        )}
+                        {isPending ? t('calculatingButton') : t('calculateButton')}
+                    </Button>
                 </div>
             </form>
           </Form>
@@ -693,17 +710,6 @@ export default function GeoDistanceFinderPage() {
                       <Route className="text-primary" /> {t('resultsTitle')}
                     </h3>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept=".gpx"
-                        onChange={handleImportGPX}
-                      />
-                      <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} className="w-full sm:w-auto">
-                        <Upload className="mr-2 h-4 w-4" />
-                        Importar GPX
-                      </Button>
                       <Button variant="outline" size="sm" onClick={handleExportGPX} className="w-full sm:w-auto">
                         <Download className="mr-2 h-4 w-4" />
                         {t('exportGpxButton')}
