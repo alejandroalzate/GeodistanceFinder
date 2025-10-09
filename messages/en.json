@@ -36,10 +36,14 @@
     "exportGpxButton": "Export GPX",
     "invertRouteButton": "Invert Route",
     "routeCalculationError": "Route Calculation Failed",
-    "minCharsError": "City name must be at least 2 characters."
+    "minCharsError": "City name must be at least 2 characters.",
+    "myLocationButton": "My Location",
+    "geolocationErrorToast": "Could not get your location. Please check your browser permissions."
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
+
+    

@@ -22,6 +22,7 @@ import {
   AlertTriangle,
   Bike,
   CaseSensitive,
+  LocateFixed,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -211,6 +212,41 @@ export default function GeoDistanceFinderPage() {
     });
   };
 
+  const handleUseMyLocation = () => {
+    startTransition(() => {
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                const { name, error } = await reverseGeocode({ lat: latitude, lng: longitude });
+
+                if (error) {
+                    toast({
+                        variant: "destructive",
+                        title: t('errorTitle'),
+                        description: t('reverseGeocodeErrorToast'),
+                    });
+                    return;
+                }
+
+                if (name) {
+                    form.setValue('stops.0.value', name, { shouldValidate: true });
+                    toast({
+                        title: t('locationAddedToast'),
+                        description: t('stopSetToast', {number: 1, name}),
+                    });
+                }
+            },
+            () => {
+                toast({
+                    variant: "destructive",
+                    title: t('errorTitle'),
+                    description: t('geolocationErrorToast'),
+                });
+            }
+        );
+    });
+  };
+
   function handleExportGPX() {
     if (!result || !result.routes[selectedRoute]) return;
 
@@ -302,6 +338,20 @@ export default function GeoDistanceFinderPage() {
                                   placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
                                 />
                               </FormControl>
+                               {index === 0 && (
+                                <TooltipProvider>
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button variant="ghost" size="icon" type="button" onClick={handleUseMyLocation}>
+                                        <LocateFixed className="text-muted-foreground" />
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>{t('myLocationButton')}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+                                </TooltipProvider>
+                              )}
                               {fields.length > 2 && index !== 0 && index !== fields.length -1 && (
                                 <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
                                   <XCircle className="text-destructive" />
@@ -562,3 +612,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    

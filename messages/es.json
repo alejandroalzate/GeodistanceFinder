@@ -36,10 +36,14 @@
     "exportGpxButton": "Exportar GPX",
     "invertRouteButton": "Invertir ruta",
     "routeCalculationError": "Fallo en el cálculo de la ruta",
-    "minCharsError": "El nombre de la ciudad debe tener al menos 2 caracteres."
+    "minCharsError": "El nombre de la ciudad debe tener al menos 2 caracteres.",
+    "myLocationButton": "Mi Posición",
+    "geolocationErrorToast": "No se pudo obtener tu ubicación. Por favor, revisa los permisos de tu navegador."
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }
+
+    
