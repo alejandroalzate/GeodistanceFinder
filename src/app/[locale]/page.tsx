@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef } from "react";
@@ -30,6 +31,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RouteIcon,
+  Building2,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -804,7 +806,10 @@ export default function GeoDistanceFinderPage() {
                                     <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
                                 </span>
                                 <div className="ml-2">
-                                    <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
+                                    <div className="flex items-center gap-2">
+                                      {step.name.includes("Tunnel") && <Building2 className="h-4 w-4 text-muted-foreground" />}
+                                      <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
+                                    </div>
                                     <p className="text-xs text-muted-foreground">{getStepInfo(step)}</p>
                                 </div>
                             </li>
