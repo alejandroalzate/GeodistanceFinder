@@ -916,7 +916,7 @@ export default function GeoDistanceFinderPage() {
             <SheetTrigger asChild>
               <Button
                 variant="outline"
-                className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg", isSheetOpen && "hidden", "z-[1000]")}
+                className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000]", isSheetOpen && "hidden")}
               >
                 <PanelTopOpen className="mr-2" />
                 Show Controls
@@ -924,22 +924,20 @@ export default function GeoDistanceFinderPage() {
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="h-[90dvh] flex flex-col p-0"
+              className="h-[90dvh] flex flex-col p-0 z-[2000]"
               onInteractOutside={(e) => {
                 e.preventDefault();
               }}
             >
-               <SheetHeader className="p-4 border-b">
-                 <SheetTitle className="sr-only">Route Controls</SheetTitle>
-                 <SheetDescription className="sr-only">Plan and view your route details.</SheetDescription>
-                 <div className="flex justify-end">
-                    <SheetClose asChild>
-                        <Button variant="ghost" size="icon">
-                            <X className="h-4 w-4" />
-                            <span className="sr-only">Close</span>
-                        </Button>
-                    </SheetClose>
-                 </div>
+              <SheetTitle className="sr-only">Route Controls</SheetTitle>
+              <SheetDescription className="sr-only">Plan and view your route details.</SheetDescription>
+              <SheetHeader className="p-4 border-b flex-row justify-end">
+                  <SheetClose asChild>
+                      <Button variant="ghost" size="icon">
+                          <X className="h-4 w-4" />
+                          <span className="sr-only">Close</span>
+                      </Button>
+                  </SheetClose>
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
@@ -972,4 +970,5 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
