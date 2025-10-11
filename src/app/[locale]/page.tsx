@@ -921,6 +921,8 @@ export default function GeoDistanceFinderPage() {
               side="bottom" 
               className="h-[85%] flex flex-col"
             >
+              <SheetTitle className="sr-only">{t('title')}</SheetTitle>
+              <SheetDescription className="sr-only">{t('description')}</SheetDescription>
               <FormAndResultsContent {...formAndResultsProps} />
             </SheetContent>
           </Sheet>
