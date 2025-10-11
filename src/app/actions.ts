@@ -111,12 +111,12 @@ export async function getRouteAndLandmarks(
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
     const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
     
-    const exclusions: string[] = [];
-    if (values.excludeHighways || values.vehicle === 'motorcycle') exclusions.push('motorway');
-    if (values.excludeTolls) exclusions.push('toll');
+    const exclusions = new Set<string>();
+    if (values.excludeHighways || values.vehicle === 'motorcycle') exclusions.add('motorway');
+    if (values.excludeTolls) exclusions.add('toll');
     // Note: OSRM does not have a simple 'unpaved' exclusion. 
     // This is a placeholder and might not work as expected without a custom profile.
-    if (values.excludeUnpaved) exclusions.push('ferry');
+    if (values.excludeUnpaved) exclusions.add('ferry');
 
 
     const queryParams = new URLSearchParams({
@@ -126,8 +126,9 @@ export async function getRouteAndLandmarks(
       steps: 'true',
     });
     
-    if (exclusions.length > 0) {
-      queryParams.append('exclude', exclusions.join(','));
+    const exclusionList = Array.from(exclusions);
+    if (exclusionList.length > 0) {
+      queryParams.append('exclude', exclusionList.join(','));
     }
 
     const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
