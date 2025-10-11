@@ -490,6 +490,7 @@ export default function GeoDistanceFinderPage() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isNavSheetOpen, setIsNavSheetOpen] = useState(true);
 
   const formSchema = getFormSchema(t);
 
@@ -783,6 +784,10 @@ export default function GeoDistanceFinderPage() {
   const handleStartNavigation = () => {
     setCurrentStepIndex(0);
     setIsNavigating(true);
+    if (isMobileView) {
+      setIsSheetOpen(false);
+      setIsNavSheetOpen(true);
+    }
   };
 
   const handleExitNavigation = () => {
@@ -835,9 +840,120 @@ export default function GeoDistanceFinderPage() {
   };
 
   if (isNavigating) {
+    // Desktop Navigation View
+    const desktopNavPanel = (
+      <div className="flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto hidden md:flex">
+          <div className="flex items-center gap-3 mb-6">
+               <RouteIcon className="w-8 h-8 text-primary"/>
+               <div>
+                  <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
+                  <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
+               </div>
+          </div>
+
+        {currentStep ? (
+          <div className="flex-grow flex flex-col justify-between">
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                  <p className="text-lg font-semibold text-muted-foreground">{t('upNext')}</p>
+                  <p className="text-5xl font-bold text-primary">{getDistanceString(currentStep.distance, 1)}</p>
+              </div>
+              <div className="bg-muted p-6 rounded-lg text-center">
+                  <p className="text-2xl font-semibold leading-tight">{currentStep.maneuver.instruction}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+                <div className="space-y-2">
+                  <Progress value={(currentStepIndex + 1) / allSteps.length * 100} />
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{t('stepProgress', { current: currentStepIndex + 1, total: allSteps.length })}</span>
+                      <span>{t('remainingDistance')}: {getDistanceString(remainingDistance, 2)}</span>
+                  </div>
+                </div>
+               <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" onClick={handleNavPrev} disabled={currentStepIndex === 0}>
+                      <ChevronLeft/>{t('prevButton')}
+                  </Button>
+                  <Button onClick={handleNavNext} disabled={currentStepIndex === allSteps.length - 1}>
+                      {t('nextButton')}<ChevronRight/>
+                  </Button>
+              </div>
+            </div>
+
+          </div>
+        ) : (
+           <div className="flex flex-col items-center justify-center h-full text-center">
+              <p>{t('noDirections')}</p>
+           </div>
+        )}
+      </div>
+    );
+
+    // Mobile Navigation View
+    const mobileNavPanel = (
+       <Sheet open={isNavSheetOpen} onOpenChange={setIsNavSheetOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000] md:hidden", isNavSheetOpen && "hidden")}
+            >
+              <PanelTopOpen className="mr-2" />
+              Show Directions
+            </Button>
+          </SheetTrigger>
+          <SheetContent 
+            side="bottom" 
+            className="h-[60dvh] flex flex-col p-0 z-[2000]"
+            onInteractOutside={(e) => e.preventDefault()}
+          >
+            <SheetHeader className="p-4 border-b">
+                <SheetTitle className="text-lg">{t('navigationModeTitle')}</SheetTitle>
+                <SheetDescription>{t('navigationModeDescription')}</SheetDescription>
+            </SheetHeader>
+             {currentStep ? (
+              <div className="flex-grow flex flex-col justify-between p-4">
+                <div className="space-y-4">
+                  <div className="text-center space-y-1">
+                      <p className="text-base font-semibold text-muted-foreground">{t('upNext')}</p>
+                      <p className="text-4xl font-bold text-primary">{getDistanceString(currentStep.distance, 1)}</p>
+                  </div>
+                  <div className="bg-muted p-4 rounded-lg text-center">
+                      <p className="text-xl font-semibold leading-tight">{currentStep.maneuver.instruction}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Progress value={(currentStepIndex + 1) / allSteps.length * 100} />
+                      <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>{t('stepProgress', { current: currentStepIndex + 1, total: allSteps.length })}</span>
+                          <span>{t('remainingDistance')}: {getDistanceString(remainingDistance, 2)}</span>
+                      </div>
+                    </div>
+                  <div className="grid grid-cols-2 gap-2">
+                      <Button variant="outline" onClick={handleNavPrev} disabled={currentStepIndex === 0}>
+                          <ChevronLeft/>{t('prevButton')}
+                      </Button>
+                      <Button onClick={handleNavNext} disabled={currentStepIndex === allSteps.length - 1}>
+                          {t('nextButton')}<ChevronRight/>
+                      </Button>
+                  </div>
+                </div>
+
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                  <p>{t('noDirections')}</p>
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
+    )
+
     return (
       <div className="grid grid-cols-1 md:grid-cols-[1fr_350px] h-screen bg-background text-foreground">
-        <main className="h-screen w-full relative order-last md:order-first">
+        <main className="h-screen w-full relative">
           <GeoMap
             waypoints={result?.waypoints}
             routes={result?.routes}
@@ -849,53 +965,9 @@ export default function GeoDistanceFinderPage() {
             <X />
             <span className="sr-only">{t('exitNavigationButton')}</span>
           </Button>
+          {isMobileView && mobileNavPanel}
         </main>
-        <div className="flex flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto order-first md:order-last">
-            <div className="flex items-center gap-3 mb-6">
-                 <RouteIcon className="w-8 h-8 text-primary"/>
-                 <div>
-                    <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
-                    <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
-                 </div>
-            </div>
-
-          {currentStep ? (
-            <div className="flex-grow flex flex-col justify-between">
-              <div className="space-y-6">
-                <div className="text-center space-y-2">
-                    <p className="text-lg font-semibold text-muted-foreground">{t('upNext')}</p>
-                    <p className="text-5xl font-bold text-primary">{getDistanceString(currentStep.distance, 1)}</p>
-                </div>
-                <div className="bg-muted p-6 rounded-lg text-center">
-                    <p className="text-2xl font-semibold leading-tight">{currentStep.maneuver.instruction}</p>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Progress value={(currentStepIndex + 1) / allSteps.length * 100} />
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>{t('stepProgress', { current: currentStepIndex + 1, total: allSteps.length })}</span>
-                        <span>{t('remainingDistance')}: {getDistanceString(remainingDistance, 2)}</span>
-                    </div>
-                  </div>
-                 <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" onClick={handleNavPrev} disabled={currentStepIndex === 0}>
-                        <ChevronLeft/>{t('prevButton')}
-                    </Button>
-                    <Button onClick={handleNavNext} disabled={currentStepIndex === allSteps.length - 1}>
-                        {t('nextButton')}<ChevronRight/>
-                    </Button>
-                </div>
-              </div>
-
-            </div>
-          ) : (
-             <div className="flex flex-col items-center justify-center h-full text-center">
-                <p>{t('noDirections')}</p>
-             </div>
-          )}
-        </div>
+        {!isMobileView && desktopNavPanel}
       </div>
     );
   }
@@ -929,15 +1001,14 @@ export default function GeoDistanceFinderPage() {
                 e.preventDefault();
               }}
             >
-              <SheetTitle className="sr-only">Route Controls</SheetTitle>
-              <SheetDescription className="sr-only">Plan and view your route details.</SheetDescription>
-              <SheetHeader className="p-4 border-b flex-row justify-end">
-                  <SheetClose asChild>
-                      <Button variant="ghost" size="icon">
-                          <X className="h-4 w-4" />
-                          <span className="sr-only">Close</span>
-                      </Button>
-                  </SheetClose>
+              <SheetHeader className="p-4 border-b flex-row items-center justify-between">
+                <SheetTitle>Controls</SheetTitle>
+                <SheetClose asChild>
+                    <Button variant="ghost" size="icon">
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Close</span>
+                    </Button>
+                </SheetClose>
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
@@ -970,5 +1041,6 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
