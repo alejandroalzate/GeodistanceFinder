@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useLocale } from "next-intl";
@@ -35,7 +36,7 @@ export default function LanguageSwitcher() {
           {isPending ? <Loader2 className="animate-spin" /> : <Languages />}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="z-[2100]">
         <DropdownMenuItem
           onClick={() => onSelectChange("en")}
           disabled={locale === "en"}

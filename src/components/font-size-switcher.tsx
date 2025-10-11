@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -21,7 +22,7 @@ export default function FontSizeSwitcher() {
           <CaseSensitive />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="z-[2100]">
         <DropdownMenuRadioGroup
           value={fontSize}
           onValueChange={(value) => setFontSize(value as any)}
