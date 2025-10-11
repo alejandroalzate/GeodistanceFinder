@@ -490,7 +490,6 @@ export default function GeoDistanceFinderPage() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [isNavSheetOpen, setIsNavSheetOpen] = useState(true);
 
   const formSchema = getFormSchema(t);
 
@@ -782,12 +781,9 @@ export default function GeoDistanceFinderPage() {
   }
   
   const handleStartNavigation = () => {
+    if (isMobileView) setIsSheetOpen(false);
     setCurrentStepIndex(0);
     setIsNavigating(true);
-    if (isMobileView) {
-      setIsSheetOpen(false);
-      setIsNavSheetOpen(true);
-    }
   };
 
   const handleExitNavigation = () => {
@@ -842,7 +838,7 @@ export default function GeoDistanceFinderPage() {
   if (isNavigating) {
     // Desktop Navigation View
     const desktopNavPanel = (
-      <div className="flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto hidden md:flex">
+      <div className="flex flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto">
           <div className="flex items-center gap-3 mb-6">
                <RouteIcon className="w-8 h-8 text-primary"/>
                <div>
@@ -892,16 +888,7 @@ export default function GeoDistanceFinderPage() {
 
     // Mobile Navigation View
     const mobileNavPanel = (
-       <Sheet open={isNavSheetOpen} onOpenChange={setIsNavSheetOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000] md:hidden", isNavSheetOpen && "hidden")}
-            >
-              <PanelTopOpen className="mr-2" />
-              Show Directions
-            </Button>
-          </SheetTrigger>
+       <Sheet open={isNavigating && isMobileView}>
           <SheetContent 
             side="bottom" 
             className="h-[60dvh] flex flex-col p-0 z-[2000]"
@@ -965,9 +952,9 @@ export default function GeoDistanceFinderPage() {
             <X />
             <span className="sr-only">{t('exitNavigationButton')}</span>
           </Button>
-          {isMobileView && mobileNavPanel}
+          {isMobileView ? mobileNavPanel : null}
         </main>
-        {!isMobileView && desktopNavPanel}
+        {isMobileView ? null : desktopNavPanel}
       </div>
     );
   }
@@ -1003,7 +990,7 @@ export default function GeoDistanceFinderPage() {
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
                 <SheetTitle>Controls</SheetTitle>
-                <SheetClose asChild>
+                 <SheetClose asChild>
                     <Button variant="ghost" size="icon">
                         <X className="h-4 w-4" />
                         <span className="sr-only">Close</span>
@@ -1041,6 +1028,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
