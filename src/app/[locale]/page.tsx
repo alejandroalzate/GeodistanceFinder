@@ -80,7 +80,6 @@ import LocationSearchInput from "@/components/location-search-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import FontSizeSwitcher from "@/components/font-size-switcher";
 import { Progress } from "@/components/ui/progress";
-import { Checkbox } from "@/components/ui/checkbox";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -91,18 +90,12 @@ const getFormSchema = (t: (key: string) => string) => z.object({
   stops: z.array(z.object({ value: z.string().min(2, t('minCharsError')) })),
   units: z.enum(["km", "miles"]),
   vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
-  excludeHighways: z.boolean(),
-  excludeTolls: z.boolean(),
-  excludeUnpaved: z.boolean(),
 });
 
 const defaultFormValues = {
   stops: [{ value: "" }, { value: "" }],
   units: "km" as const,
-  vehicle: "motorcycle" as const,
-  excludeHighways: false,
-  excludeTolls: false,
-  excludeUnpaved: false,
+  vehicle: "driving" as const,
 };
 
 export default function GeoDistanceFinderPage() {
@@ -662,100 +655,38 @@ export default function GeoDistanceFinderPage() {
                 />
               </div>
 
-              <div className="space-y-4">
-                <FormLabel>{t('routeOptionsLabel')}</FormLabel>
-                <FormField
-                  control={form.control}
-                  name="excludeHighways"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>
-                          {t('avoidHighwaysLabel')}
-                        </FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="excludeTolls"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>
-                          {t('avoidTollsLabel')}
-                        </FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="excludeUnpaved"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>
-                          {t('avoidUnpavedLabel')}
-                        </FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
+              <div className="space-y-2 pt-4">
+                  <div className="grid grid-cols-2 gap-2">
+                       <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                      >
+                          <Upload className="mr-2"/>
+                          {t('exportGpxButton').replace('Export', 'Import')}
+                      </Button>
+                      <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handleClear}
+                      >
+                          <Trash2 className="mr-2"/>
+                          {t('clearButton')}
+                      </Button>
+                  </div>
+                   <Button
+                      type="submit"
+                      disabled={isPending}
+                      className="bg-accent hover:bg-accent/90 w-full"
+                  >
+                      {isPending ? (
+                      <Loader2 className="animate-spin" />
+                      ) : (
+                      <Search />
+                      )}
+                      {isPending ? t('calculatingButton') : t('calculateButton')}
+                  </Button>
               </div>
-
-
-                <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
-                         <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => fileInputRef.current?.click()}
-                        >
-                            <Upload className="mr-2"/>
-                            {t('exportGpxButton').replace('Export', 'Import')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handleClear}
-                        >
-                            <Trash2 className="mr-2"/>
-                            {t('clearButton')}
-                        </Button>
-                    </div>
-                     <Button
-                        type="submit"
-                        disabled={isPending}
-                        className="bg-accent hover:bg-accent/90 w-full"
-                    >
-                        {isPending ? (
-                        <Loader2 className="animate-spin" />
-                        ) : (
-                        <Search />
-                        )}
-                        {isPending ? t('calculatingButton') : t('calculateButton')}
-                    </Button>
-                </div>
             </form>
           </Form>
             {isPending && (
@@ -907,4 +838,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-

@@ -49,11 +49,7 @@
     "stepProgress": "Step {current} of {total}",
     "remainingDistance": "Remaining",
     "prevButton": "Previous",
-    "nextButton": "Next",
-    "routeOptionsLabel": "Route Options",
-    "avoidHighwaysLabel": "Avoid highways",
-    "avoidTollsLabel": "Avoid tolls",
-    "avoidUnpavedLabel": "Avoid unpaved roads"
+    "nextButton": "Next"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

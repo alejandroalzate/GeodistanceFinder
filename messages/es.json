@@ -49,11 +49,7 @@
     "stepProgress": "Paso {current} de {total}",
     "remainingDistance": "Restante",
     "prevButton": "Anterior",
-    "nextButton": "Siguiente",
-    "routeOptionsLabel": "Opciones de Ruta",
-    "avoidHighwaysLabel": "Evitar autopistas",
-    "avoidTollsLabel": "Evitar peajes",
-    "avoidUnpavedLabel": "Evitar caminos no asfaltados"
+    "nextButton": "Siguiente"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
