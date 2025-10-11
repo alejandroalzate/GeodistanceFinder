@@ -470,7 +470,6 @@ export default function GeoDistanceFinderPage() {
   const t = useTranslations('GeoDistanceFinderPage');
   const locale = useLocale();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isSheetOpen, setIsSheetOpen] = useState(true);
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -883,53 +882,20 @@ export default function GeoDistanceFinderPage() {
 
 
   return (
-    <>
-      {/* Desktop Layout */}
-      <div className="hidden md:grid grid-cols-[450px_1fr] h-screen">
-        <Card className="rounded-none border-0 border-r flex flex-col h-full">
-          <FormAndResultsContent {...formAndResultsProps} />
-        </Card>
-        <main className="h-screen w-full">
-          <GeoMap
-            waypoints={result?.waypoints}
-            routes={result?.routes}
-            selectedRoute={selectedRoute}
-            hoveredRoute={hoveredRoute}
-            onMapClick={handleMapClick}
-            landmarks={result?.landmarks}
-          />
-        </main>
-      </div>
-
-      {/* Mobile Layout */}
-      <div className="md:hidden h-screen w-screen flex flex-col">
-        <div className="flex-grow relative">
-           <GeoMap
-            waypoints={result?.waypoints}
-            routes={result?.routes}
-            selectedRoute={selectedRoute}
-            hoveredRoute={hoveredRoute}
-            onMapClick={handleMapClick}
-            landmarks={result?.landmarks}
-          />
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-               <Button variant="secondary" className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] shadow-lg">
-                  <PanelTopOpen className="mr-2" />
-                  {t('title')}
-               </Button>
-            </SheetTrigger>
-            <SheetContent 
-              side="bottom" 
-              className="h-[85%] flex flex-col"
-            >
-              <SheetTitle className="sr-only">{t('title')}</SheetTitle>
-              <SheetDescription className="sr-only">{t('description')}</SheetDescription>
-              <FormAndResultsContent {...formAndResultsProps} />
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </>
+    <div className="grid grid-cols-[450px_1fr] h-screen">
+      <Card className="rounded-none border-0 border-r flex flex-col h-full">
+        <FormAndResultsContent {...formAndResultsProps} />
+      </Card>
+      <main className="h-screen w-full">
+        <GeoMap
+          waypoints={result?.waypoints}
+          routes={result?.routes}
+          selectedRoute={selectedRoute}
+          hoveredRoute={hoveredRoute}
+          onMapClick={handleMapClick}
+          landmarks={result?.landmarks}
+        />
+      </main>
+    </div>
   );
 }
