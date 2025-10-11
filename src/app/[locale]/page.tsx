@@ -913,26 +913,23 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
           />
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            {!isSheetOpen && (
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
-                >
-                  <PanelTopOpen className="mr-2" />
-                  Show Controls
-                </Button>
-              </SheetTrigger>
-            )}
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
+              >
+                <PanelTopOpen className="mr-2" />
+                Show Controls
+              </Button>
+            </SheetTrigger>
             <SheetContent
               side="bottom"
               className="h-[90dvh] flex flex-col p-0"
               onInteractOutside={(e) => {
                 e.preventDefault();
-                setIsSheetOpen(false);
               }}
             >
-              <SheetHeader className="p-4 border-b">
+               <SheetHeader className="p-4 border-b">
                  <SheetTitle className="sr-only">Controls</SheetTitle>
                  <SheetDescription className="sr-only">Route planning controls and results</SheetDescription>
                  <div className="flex justify-end">
@@ -975,3 +972,4 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
