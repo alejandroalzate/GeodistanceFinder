@@ -1,5 +1,6 @@
 
 
+
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef } from "react";
@@ -33,6 +34,8 @@ import {
   RouteIcon,
   Building2,
   PanelTopOpen,
+  Smartphone,
+  PanelRightOpen,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -53,6 +56,7 @@ import {
   SheetTitle,
   SheetDescription,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 import {
   Form,
@@ -109,7 +113,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -128,13 +132,25 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
             </div>
           </div>
           <div className="flex items-center gap-1">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" onClick={() => setIsMobileView(!isMobileView)}>
+                    <Smartphone />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isMobileView ? "Desktop View" : "Mobile View"}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <FontSizeSwitcher />
             <LanguageSwitcher />
             <ThemeSwitcher />
           </div>
         </div>
       </CardHeader>
-      <div className="flex-grow overflow-y-auto">
+      <ScrollArea className="flex-grow">
         <CardContent>
           <Form {...form}>
             <form
@@ -449,7 +465,7 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
               </div>
             )}
         </CardContent>
-      </div>
+      </ScrollArea>
       <CardFooter>
         <div className="text-xs text-muted-foreground text-center w-full">
           <p>{t('footer')}</p>
@@ -473,6 +489,8 @@ export default function GeoDistanceFinderPage() {
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [isMobileView, setIsMobileView] = useState(false);
+  const [isSheetOpen, setIsSheetOpen] = useState(true);
 
   const formSchema = getFormSchema(t);
 
@@ -789,6 +807,33 @@ export default function GeoDistanceFinderPage() {
   
   const remainingDistance = totalDistance - distanceTraveled;
 
+  const formAndResultsProps = {
+    form,
+    fields,
+    remove,
+    insert,
+    handleSwapStops,
+    handleImportGPX,
+    handleClear,
+    fileInputRef,
+    result,
+    selectedRoute,
+    setSelectedRoute,
+    hoveredRoute,
+    setHoveredRoute,
+    getDistance,
+    formatDuration,
+    handleStartNavigation,
+    handleExportGPX,
+    allSteps,
+    getStepInfo,
+    isPending,
+    routeError,
+    onSubmit: form.handleSubmit(onSubmit),
+    isMobileView,
+    setIsMobileView
+  };
+
   if (isNavigating) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-[1fr_350px] h-screen bg-background text-foreground">
@@ -855,32 +900,47 @@ export default function GeoDistanceFinderPage() {
     );
   }
   
-  const formAndResultsProps = {
-    form,
-    fields,
-    remove,
-    insert,
-    handleSwapStops,
-    handleImportGPX,
-    handleClear,
-    fileInputRef,
-    result,
-    selectedRoute,
-    setSelectedRoute,
-    hoveredRoute,
-    setHoveredRoute,
-    getDistance,
-    formatDuration,
-    handleStartNavigation,
-    handleExportGPX,
-    allSteps,
-    getStepInfo,
-    isPending,
-    routeError,
-    onSubmit: form.handleSubmit(onSubmit)
-  };
-
-
+  if (isMobileView) {
+    return (
+      <div className="h-screen w-screen flex flex-col">
+        <main className="flex-grow relative">
+          <GeoMap
+            waypoints={result?.waypoints}
+            routes={result?.routes}
+            selectedRoute={selectedRoute}
+            hoveredRoute={hoveredRoute}
+            onMapClick={handleMapClick}
+            landmarks={result?.landmarks}
+          />
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
+              >
+                <PanelTopOpen className="mr-2" />
+                Show Controls
+              </Button>
+            </SheetTrigger>
+            <SheetContent
+              side="bottom"
+              className="h-[90vh] flex flex-col p-0"
+              onInteractOutside={(e) => e.preventDefault()}
+            >
+              <SheetHeader className="sr-only">
+                <SheetTitle>Controls</SheetTitle>
+                <SheetDescription>Route planning controls and results</SheetDescription>
+              </SheetHeader>
+              <div className="flex-grow min-h-0">
+                <FormAndResultsContent {...formAndResultsProps} />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </main>
+      </div>
+    );
+  }
+  
   return (
     <div className="grid grid-cols-[450px_1fr] h-screen">
       <Card className="rounded-none border-0 border-r flex flex-col h-full">
@@ -899,3 +959,6 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+
+    
