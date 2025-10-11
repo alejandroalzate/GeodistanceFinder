@@ -825,9 +825,10 @@ export default function GeoDistanceFinderPage() {
             )}
         </CardContent>
         <CardFooter>
-          <p className="text-xs text-muted-foreground text-center w-full">
-            {t('footer')}
-          </p>
+          <div className="text-xs text-muted-foreground text-center w-full">
+            <p>{t('footer')}</p>
+            <p>{t('footerBy')}</p>
+          </div>
         </CardFooter>
       </Card>
       <main className="h-screen w-full hidden md:block">

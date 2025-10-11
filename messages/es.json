@@ -26,6 +26,7 @@
     "noLandmarks": "No se sugirieron puntos de interés.",
     "noDirections": "No hay direcciones disponibles.",
     "footer": "Desarrollado con Genkit AI y Datos cartográficos de Open Street Maps.",
+    "footerBy": "por Alejandro Alzate Calad",
     "errorTitle": "Error",
     "minStopsError": "Por favor, proporciona al menos dos paradas.",
     "locationAddedToast": "Ubicación Añadida",
