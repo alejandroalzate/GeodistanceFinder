@@ -978,7 +978,7 @@ export default function GeoDistanceFinderPage() {
                 className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000]", isSheetOpen && "hidden")}
               >
                 <PanelTopOpen className="mr-2" />
-                Show Controls
+                {t('showControlsButton')}
               </Button>
             </SheetTrigger>
             <SheetContent
@@ -1028,6 +1028,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 

@@ -50,7 +50,8 @@
     "stepProgress": "Step {current} of {total}",
     "remainingDistance": "Remaining",
     "prevButton": "Previous",
-    "nextButton": "Next"
+    "nextButton": "Next",
+    "showControlsButton": "Show Controls"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

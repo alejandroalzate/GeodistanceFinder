@@ -50,7 +50,8 @@
     "stepProgress": "Paso {current} de {total}",
     "remainingDistance": "Restante",
     "prevButton": "Anterior",
-    "nextButton": "Siguiente"
+    "nextButton": "Siguiente",
+    "showControlsButton": "Mostrar Controles"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
