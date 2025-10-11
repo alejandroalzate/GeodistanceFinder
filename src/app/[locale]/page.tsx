@@ -1,6 +1,5 @@
 
 
-
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef } from "react";
@@ -490,7 +489,7 @@ export default function GeoDistanceFinderPage() {
   const [isNavigating, setIsNavigating] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [isSheetOpen, setIsSheetOpen] = useState(true);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const formSchema = getFormSchema(t);
 
@@ -515,7 +514,7 @@ export default function GeoDistanceFinderPage() {
     );
   }, [result, selectedRoute]);
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
+  const onSubmit = form.handleSubmit((values: z.infer<typeof formSchema>) => {
     if (values.stops.length < 2) {
       toast({
         variant: "destructive",
@@ -536,9 +535,10 @@ export default function GeoDistanceFinderPage() {
       } else {
         setResult(response.data || null);
         setRouteError(null);
+        if(isMobileView) setIsSheetOpen(true);
       }
     });
-  }
+  });
 
   function getDistance(meters: number) {
     if (form.getValues("units") === "miles") {
@@ -829,7 +829,7 @@ export default function GeoDistanceFinderPage() {
     getStepInfo,
     isPending,
     routeError,
-    onSubmit: form.handleSubmit(onSubmit),
+    onSubmit,
     isMobileView,
     setIsMobileView
   };
@@ -902,7 +902,7 @@ export default function GeoDistanceFinderPage() {
   
   if (isMobileView) {
     return (
-      <div className="h-screen w-screen flex flex-col">
+      <div className="h-[100dvh] w-screen flex flex-col">
         <main className="flex-grow relative">
           <GeoMap
             waypoints={result?.waypoints}
@@ -913,23 +913,36 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
           />
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
-              >
-                <PanelTopOpen className="mr-2" />
-                Show Controls
-              </Button>
-            </SheetTrigger>
+            {!isSheetOpen && (
+              <SheetTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
+                >
+                  <PanelTopOpen className="mr-2" />
+                  Show Controls
+                </Button>
+              </SheetTrigger>
+            )}
             <SheetContent
               side="bottom"
-              className="h-[90vh] flex flex-col p-0"
-              onInteractOutside={(e) => e.preventDefault()}
+              className="h-[90dvh] flex flex-col p-0"
+              onInteractOutside={(e) => {
+                e.preventDefault();
+                setIsSheetOpen(false);
+              }}
             >
-              <SheetHeader className="sr-only">
-                <SheetTitle>Controls</SheetTitle>
-                <SheetDescription>Route planning controls and results</SheetDescription>
+              <SheetHeader className="p-4 border-b">
+                 <SheetTitle className="sr-only">Controls</SheetTitle>
+                 <SheetDescription className="sr-only">Route planning controls and results</SheetDescription>
+                 <div className="flex justify-end">
+                    <SheetClose asChild>
+                        <Button variant="ghost" size="icon">
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Close</span>
+                        </Button>
+                    </SheetClose>
+                 </div>
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
