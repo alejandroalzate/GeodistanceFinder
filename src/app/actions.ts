@@ -90,6 +90,30 @@ export async function reverseGeocode(coords: Point): Promise<{ name?: string, er
   }
 }
 
+async function fetchRouteFromOSRM(profile: string, coordinates: string, exclude?: string) {
+  const queryParams = new URLSearchParams({
+    overview: 'full',
+    geometries: 'polyline',
+    alternatives: '3',
+    steps: 'true',
+  });
+
+  if (exclude) {
+    queryParams.set('exclude', exclude);
+  }
+
+  const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
+  const response = await fetch(directionsUrl);
+
+  if (!response.ok) {
+      const errorText = await response.text();
+      console.error("OSRM API Error:", errorText);
+      throw new Error(`Could not get route from API. Status: ${response.status}`);
+  }
+  return response.json();
+}
+
+
 export async function getRouteAndLandmarks(
   values: z.infer<typeof formSchema>,
   locale: string
@@ -98,37 +122,37 @@ export async function getRouteAndLandmarks(
     const locations = await Promise.all(
       values.stops.map(stop => geocodeCity(stop.value))
     );
+    
+    const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
+    const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
 
+    let directionsData = await fetchRouteFromOSRM(profile, coordinates);
+
+    // Special handling for motorcycles to avoid specific tunnels
+    if (values.vehicle === 'motorcycle' && directionsData.routes.length > 0) {
+      const forbiddenTunnel = "Gotthard-Strassentunnel";
+      const routeGoesThroughTunnel = directionsData.routes[0].legs.some((leg: Leg) => 
+        leg.steps.some((step: Step) => step.name.includes(forbiddenTunnel))
+      );
+
+      if (routeGoesThroughTunnel) {
+        // If the fastest route goes through the tunnel, recalculate excluding motorways
+        // to force it over the pass.
+        directionsData = await fetchRouteFromOSRM(profile, coordinates, 'motorway');
+      }
+    }
+
+
+    if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
+      return { error: directionsData.message || "Could not find a route between the specified cities." };
+    }
+
+    // This needs to be after the final route calculation
     const landmarkData = await suggestNearbyLandmarks({
       city1: values.stops[0].value,
       city2: values.stops[values.stops.length - 1].value,
       language: locale,
     });
-    
-    const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
-    const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
-
-    const queryParams = new URLSearchParams({
-      overview: 'full',
-      geometries: 'polyline',
-      alternatives: '3',
-      steps: 'true',
-    });
-
-    const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
-
-    const directionsResponse = await fetch(directionsUrl);
-
-     if (!directionsResponse.ok) {
-        const errorText = await directionsResponse.text();
-        console.error("OSRM API Error:", errorText);
-        return { error: `Could not get route from API. Status: ${directionsResponse.status}` };
-    }
-    const directionsData = await directionsResponse.json();
-
-    if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
-      return { error: directionsData.message || "Could not find a route between the specified cities." };
-    }
 
     const data: RouteData = {
       waypoints: directionsData.waypoints.map((waypoint: any) => ({ lat: waypoint.location[1], lng: waypoint.location[0] })),
