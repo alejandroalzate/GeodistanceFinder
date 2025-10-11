@@ -916,7 +916,7 @@ export default function GeoDistanceFinderPage() {
             <SheetTrigger asChild>
               <Button
                 variant="outline"
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-background/80 backdrop-blur-sm shadow-lg"
+                className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg", isSheetOpen && "hidden", "z-[1000]")}
               >
                 <PanelTopOpen className="mr-2" />
                 Show Controls
@@ -930,8 +930,8 @@ export default function GeoDistanceFinderPage() {
               }}
             >
                <SheetHeader className="p-4 border-b">
-                 <SheetTitle className="sr-only">Controls</SheetTitle>
-                 <SheetDescription className="sr-only">Route planning controls and results</SheetDescription>
+                 <SheetTitle className="sr-only">Route Controls</SheetTitle>
+                 <SheetDescription className="sr-only">Plan and view your route details.</SheetDescription>
                  <div className="flex justify-end">
                     <SheetClose asChild>
                         <Button variant="ghost" size="icon">
