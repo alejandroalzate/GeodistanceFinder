@@ -431,7 +431,7 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                               </span>
                               <div className="ml-2">
                                   <div className="flex items-center gap-2">
-                                    {step.name.includes("Tunnel") && <Building2 className="h-4 w-4 text-muted-foreground" />}
+                                    {step.name.includes("Túnel") && <Building2 className="h-4 w-4 text-muted-foreground" />}
                                     <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
                                   </div>
                                   <p className="text-xs text-muted-foreground">{getStepInfo(step)}</p>
@@ -922,9 +922,13 @@ export default function GeoDistanceFinderPage() {
               className="h-[85%] flex flex-col"
               onOpenAutoFocus={(e) => e.preventDefault()}
             >
-                <div className="flex-grow min-h-0">
-                  <FormAndResultsContent {...formAndResultsProps} />
-                </div>
+              <SheetHeader className="sr-only">
+                <SheetTitle>{t('title')}</SheetTitle>
+                <SheetDescription>{t('description')}</SheetDescription>
+              </SheetHeader>
+              <div className="flex-grow min-h-0">
+                <FormAndResultsContent {...formAndResultsProps} />
+              </div>
             </SheetContent>
           </Sheet>
         </div>
