@@ -130,7 +130,7 @@ export async function getRouteAndLandmarks(
 
     // Special handling for motorcycles to avoid specific tunnels
     if (values.vehicle === 'motorcycle' && directionsData.routes.length > 0) {
-      const forbiddenTunnel = "Gotthard-Strassentunnel";
+      const forbiddenTunnel = "Túnel de Oriente";
       const routeGoesThroughTunnel = directionsData.routes[0].legs.some((leg: Leg) => 
         leg.steps.some((step: Step) => step.name.includes(forbiddenTunnel))
       );
