@@ -90,17 +90,13 @@ export async function reverseGeocode(coords: Point): Promise<{ name?: string, er
   }
 }
 
-async function fetchRouteFromOSRM(profile: string, coordinates: string, exclude?: string) {
+async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   const queryParams = new URLSearchParams({
     overview: 'full',
     geometries: 'polyline',
     alternatives: '3',
     steps: 'true',
   });
-
-  if (exclude) {
-    queryParams.set('exclude', exclude);
-  }
 
   const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
   const response = await fetch(directionsUrl);
@@ -126,22 +122,7 @@ export async function getRouteAndLandmarks(
     const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
     const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
 
-    let directionsData = await fetchRouteFromOSRM(profile, coordinates);
-
-    // Special handling for motorcycles to avoid specific tunnels
-    if (values.vehicle === 'motorcycle' && directionsData.routes.length > 0) {
-      const forbiddenTunnel = "Túnel de Oriente";
-      const routeGoesThroughTunnel = directionsData.routes[0].legs.some((leg: Leg) => 
-        leg.steps.some((step: Step) => step.name.includes(forbiddenTunnel))
-      );
-
-      if (routeGoesThroughTunnel) {
-        // If the fastest route goes through the tunnel, recalculate excluding motorways
-        // to force it over the pass.
-        directionsData = await fetchRouteFromOSRM(profile, coordinates, 'motorway');
-      }
-    }
-
+    const directionsData = await fetchRouteFromOSRM(profile, coordinates);
 
     if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
       return { error: directionsData.message || "Could not find a route between the specified cities." };
