@@ -49,12 +49,14 @@
     "stepProgress": "Step {current} of {total}",
     "remainingDistance": "Remaining",
     "prevButton": "Previous",
-    "nextButton": "Next"
+    "nextButton": "Next",
+    "routeOptionsLabel": "Route Options",
+    "avoidHighwaysLabel": "Avoid highways",
+    "avoidTollsLabel": "Avoid tolls",
+    "avoidUnpavedLabel": "Avoid unpaved roads"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
-
-    

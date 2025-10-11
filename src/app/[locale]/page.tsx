@@ -46,6 +46,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -79,6 +80,7 @@ import LocationSearchInput from "@/components/location-search-input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import FontSizeSwitcher from "@/components/font-size-switcher";
 import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -89,12 +91,18 @@ const getFormSchema = (t: (key: string) => string) => z.object({
   stops: z.array(z.object({ value: z.string().min(2, t('minCharsError')) })),
   units: z.enum(["km", "miles"]),
   vehicle: z.enum(["driving", "bike", "foot", "motorcycle"]),
+  excludeHighways: z.boolean(),
+  excludeTolls: z.boolean(),
+  excludeUnpaved: z.boolean(),
 });
 
 const defaultFormValues = {
   stops: [{ value: "" }, { value: "" }],
   units: "km" as const,
   vehicle: "motorcycle" as const,
+  excludeHighways: false,
+  excludeTolls: false,
+  excludeUnpaved: false,
 };
 
 export default function GeoDistanceFinderPage() {
@@ -224,7 +232,7 @@ export default function GeoDistanceFinderPage() {
         let toastDescription = '';
         if (emptyStopIndex !== -1) {
           form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStop_index + 1, name});
+          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
         } else {
           insert(stops.length - 1, { value: name });
           toastDescription = t('newStopToast', {name});
@@ -653,6 +661,68 @@ export default function GeoDistanceFinderPage() {
                   )}
                 />
               </div>
+
+              <div className="space-y-4">
+                <FormLabel>{t('routeOptionsLabel')}</FormLabel>
+                <FormField
+                  control={form.control}
+                  name="excludeHighways"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          {t('avoidHighwaysLabel')}
+                        </FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="excludeTolls"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          {t('avoidTollsLabel')}
+                        </FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="excludeUnpaved"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 shadow-sm">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>
+                          {t('avoidUnpavedLabel')}
+                        </FormLabel>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
 
                 <div className="space-y-2">
                     <div className="grid grid-cols-2 gap-2">

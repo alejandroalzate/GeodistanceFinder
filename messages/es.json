@@ -49,12 +49,14 @@
     "stepProgress": "Paso {current} de {total}",
     "remainingDistance": "Restante",
     "prevButton": "Anterior",
-    "nextButton": "Siguiente"
+    "nextButton": "Siguiente",
+    "routeOptionsLabel": "Opciones de Ruta",
+    "avoidHighwaysLabel": "Evitar autopistas",
+    "avoidTollsLabel": "Evitar peajes",
+    "avoidUnpavedLabel": "Evitar caminos no asfaltados"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }
-
-    
