@@ -920,15 +920,8 @@ export default function GeoDistanceFinderPage() {
             <SheetContent 
               side="bottom" 
               className="h-[85%] flex flex-col"
-              onOpenAutoFocus={(e) => e.preventDefault()}
             >
-              <SheetHeader className="sr-only">
-                <SheetTitle>{t('title')}</SheetTitle>
-                <SheetDescription>{t('description')}</SheetDescription>
-              </SheetHeader>
-              <div className="flex-grow min-h-0">
-                <FormAndResultsContent {...formAndResultsProps} />
-              </div>
+              <FormAndResultsContent {...formAndResultsProps} />
             </SheetContent>
           </Sheet>
         </div>
@@ -936,4 +929,3 @@ export default function GeoDistanceFinderPage() {
     </>
   );
 }
-
