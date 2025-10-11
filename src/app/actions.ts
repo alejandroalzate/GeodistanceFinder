@@ -112,7 +112,7 @@ export async function getRouteAndLandmarks(
     const profile = values.vehicle === 'motorcycle' ? 'driving' : values.vehicle;
     
     const exclusions: string[] = [];
-    if (values.excludeHighways) exclusions.push('motorway');
+    if (values.excludeHighways || values.vehicle === 'motorcycle') exclusions.push('motorway');
     if (values.excludeTolls) exclusions.push('toll');
     // Note: OSRM does not have a simple 'unpaved' exclusion. 
     // This is a placeholder and might not work as expected without a custom profile.
