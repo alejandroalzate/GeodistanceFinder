@@ -96,7 +96,7 @@ export default function LocationSearchInput({
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent className="p-0" style={{width: `${triggerWidth}px`}} onOpenAutoFocus={(e) => e.preventDefault()}>
+      <PopoverContent className="p-0 z-[2100]" style={{width: `${triggerWidth}px`}} onOpenAutoFocus={(e) => e.preventDefault()}>
         {results.length > 0 ? (
           <div className="flex flex-col">
             {results.map((result) => (
