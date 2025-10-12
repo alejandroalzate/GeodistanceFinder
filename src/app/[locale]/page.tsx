@@ -38,6 +38,8 @@ import {
   Minimize,
   FastForward,
   Pause,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -495,6 +497,9 @@ export default function GeoDistanceFinderPage() {
   const [simulationPointIndex, setSimulationPointIndex] = useState(0);
 
   const [showNavControls, setShowNavControls] = useState(true);
+  
+  const wakeLockSentinelRef = useRef<any>(null);
+  const [isWakeLockActive, setIsWakeLockActive] = useState(false);
 
 
   const formSchema = getFormSchema(t);
@@ -791,12 +796,21 @@ export default function GeoDistanceFinderPage() {
     setCurrentStepIndex(0);
     setIsNavigating(true);
   };
+  
+    const releaseWakeLock = async () => {
+        if (wakeLockSentinelRef.current) {
+            await wakeLockSentinelRef.current.release();
+            wakeLockSentinelRef.current = null;
+            setIsWakeLockActive(false);
+        }
+    };
 
   const handleExitNavigation = () => {
     setIsNavigating(false);
     setUserLocation(null);
     setIsSimulating(false);
     setSimulationPointIndex(0);
+    releaseWakeLock();
   };
 
   const handleToggleSimulation = () => {
@@ -825,6 +839,63 @@ export default function GeoDistanceFinderPage() {
         }
     }
   };
+
+    const handleToggleWakeLock = async () => {
+        if (!('wakeLock' in navigator)) {
+            toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: 'Screen Wake Lock API is not supported in this browser.',
+            });
+            return;
+        }
+
+        if (wakeLockSentinelRef.current) {
+            await releaseWakeLock();
+            toast({ title: 'Screen lock enabled', description: 'Your screen can now turn off automatically.' });
+
+        } else {
+            try {
+                wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
+                setIsWakeLockActive(true);
+                toast({ title: 'Screen lock disabled', description: 'Your screen will stay on during navigation.' });
+
+                wakeLockSentinelRef.current.addEventListener('release', () => {
+                    // This can happen if the user switches tabs, minimizes the browser, etc.
+                    setIsWakeLockActive(false);
+                    wakeLockSentinelRef.current = null;
+                });
+            } catch (err: any) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Wake Lock Error',
+                    description: `Could not acquire wake lock: ${err.message}`,
+                });
+            }
+        }
+    };
+    
+    // Add visibility change listener to re-acquire wake lock if needed
+    useEffect(() => {
+        const handleVisibilityChange = async () => {
+            if (wakeLockSentinelRef.current !== null && document.visibilityState === 'visible') {
+                try {
+                     wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
+                     setIsWakeLockActive(true);
+                } catch(e) {
+                    // ignore
+                }
+            }
+        };
+
+        if (isNavigating) {
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [isNavigating]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -1078,7 +1149,7 @@ export default function GeoDistanceFinderPage() {
 
   if (isNavigating) {
     const desktopNavPanel = (
-      <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 pointer-events-auto overflow-y-auto">
+      <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 overflow-y-auto pointer-events-auto">
         <div className="flex items-center gap-3 mb-6">
           <RouteIcon className="w-8 h-8 text-primary" />
           <div>
@@ -1121,7 +1192,7 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
             userLocation={userLocation}
           />
-           <div className="absolute top-4 left-4 z-[2100] flex flex-col gap-2">
+           <div className="absolute top-4 left-4 z-[2100] flex flex-col gap-2 pointer-events-auto">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1150,6 +1221,18 @@ export default function GeoDistanceFinderPage() {
                   </TooltipTrigger>
                   <TooltipContent side="right"><p>{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</p></TooltipContent>
               </Tooltip>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button onClick={handleToggleWakeLock} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                          {isWakeLockActive ? <EyeOff /> : <Eye />}
+                          <span className="sr-only">{isWakeLockActive ? 'Allow screen to sleep' : 'Keep screen awake'}</span>
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                      <p>{isWakeLockActive ? 'Allow screen sleep' : 'Keep screen awake'}</p>
+                  </TooltipContent>
+              </Tooltip>
+
               {isMobileView && (
                  <Tooltip>
                  <TooltipTrigger asChild>
@@ -1164,8 +1247,10 @@ export default function GeoDistanceFinderPage() {
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : (
-            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000]">
-              {desktopNavPanel}
+            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000] pointer-events-none">
+              <div className="h-full w-full relative">
+                  {desktopNavPanel}
+              </div>
             </div>
           )}
         </main>
@@ -1253,6 +1338,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
