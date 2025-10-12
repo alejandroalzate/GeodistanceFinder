@@ -1096,7 +1096,11 @@ export default function GeoDistanceFinderPage() {
     );
   
     const mobileNavPanel = (
-      <Sheet open={isNavigating && isMobileView}>
+      <Sheet open={isNavigating && isMobileView} onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          handleExitNavigation();
+        }
+      }}>
         <SheetContent
           side="bottom"
           className="h-[80dvh] flex flex-col p-0 z-[2000]"
@@ -1187,7 +1191,6 @@ export default function GeoDistanceFinderPage() {
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
                 <SheetTitle>{t('title')}</SheetTitle>
-                <SheetClose />
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
@@ -1217,3 +1220,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
