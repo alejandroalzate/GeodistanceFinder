@@ -34,6 +34,8 @@ import {
   Building2,
   PanelTopOpen,
   Smartphone,
+  Maximize,
+  Minimize,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -494,6 +496,8 @@ export default function GeoDistanceFinderPage() {
   
   const [userLocation, setUserLocation] = useState<Point | null>(null);
   const watchIdRef = useRef<number | null>(null);
+  
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
 
   const formSchema = getFormSchema(t);
@@ -803,6 +807,26 @@ export default function GeoDistanceFinderPage() {
   const handleNavPrev = () => {
     setCurrentStepIndex(prev => Math.max(prev - 1, 0));
   };
+
+  const handleToggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        setIsFullscreen(true);
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+            setIsFullscreen(false);
+        }
+    }
+  };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+        setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
   
     // Real-time navigation logic
   useEffect(() => {
@@ -1038,10 +1062,28 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
             userLocation={userLocation}
           />
-           <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="absolute top-4 left-4 z-[1000] bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-            <X />
-            <span className="sr-only">{t('exitNavigationButton')}</span>
-          </Button>
+           <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                    <X />
+                    <span className="sr-only">{t('exitNavigationButton')}</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right"><p>{t('exitNavigationButton')}</p></TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button onClick={handleToggleFullscreen} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                    {isFullscreen ? <Minimize /> : <Maximize />}
+                    <span className="sr-only">{t('fullscreenButton')}</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right"><p>{t('fullscreenButton')}</p></TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
           {isMobileView ? mobileNavPanel : null}
         </main>
         {isMobileView ? null : desktopNavPanel}
@@ -1115,7 +1157,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
 
     

@@ -51,10 +51,13 @@
     "remainingDistance": "Remaining",
     "prevButton": "Previous",
     "nextButton": "Next",
-    "showControlsButton": "Show Controls"
+    "showControlsButton": "Show Controls",
+    "fullscreenButton": "Toggle Fullscreen"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
+
+    
