@@ -37,6 +37,7 @@ import {
   Maximize,
   Minimize,
   FastForward,
+  Pause,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -806,11 +807,14 @@ export default function GeoDistanceFinderPage() {
     setSimulationPointIndex(0);
   };
 
-  const handleStartSimulation = () => {
-    if (isSimulating) return;
-    setCurrentStepIndex(0);
-    setSimulationPointIndex(0);
-    setIsSimulating(true);
+  const handleToggleSimulation = () => {
+    if (!isSimulating) {
+      // If simulation is starting for the first time or after being fully stopped
+      if (simulationPointIndex === 0) {
+        setCurrentStepIndex(0);
+      }
+    }
+    setIsSimulating(prev => !prev);
   };
   
   const handleNavNext = () => {
@@ -1138,17 +1142,15 @@ export default function GeoDistanceFinderPage() {
                 </TooltipTrigger>
                 <TooltipContent side="right"><p>{t('fullscreenButton')}</p></TooltipContent>
               </Tooltip>
-              {!isSimulating && (
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                    <Button onClick={handleStartSimulation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                        <FastForward />
-                        <span className="sr-only">{t('simulateRouteButton')}</span>
-                    </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right"><p>{t('simulateRouteButton')}</p></TooltipContent>
-                </Tooltip>
-              )}
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                  <Button onClick={handleToggleSimulation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                      {isSimulating ? <Pause /> : <FastForward />}
+                      <span className="sr-only">{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</span>
+                  </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="right"><p>{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</p></TooltipContent>
+              </Tooltip>
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : null}
@@ -1225,5 +1227,3 @@ export default function GeoDistanceFinderPage() {
   );
 }
 
-
-    
