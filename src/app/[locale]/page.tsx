@@ -36,6 +36,7 @@ import {
   Smartphone,
   Maximize,
   Minimize,
+  FastForward,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -499,6 +500,9 @@ export default function GeoDistanceFinderPage() {
   
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  const [isSimulating, setIsSimulating] = useState(false);
+  const [simulationPointIndex, setSimulationPointIndex] = useState(0);
+
 
   const formSchema = getFormSchema(t);
 
@@ -798,6 +802,15 @@ export default function GeoDistanceFinderPage() {
   const handleExitNavigation = () => {
     setIsNavigating(false);
     setUserLocation(null);
+    setIsSimulating(false);
+    setSimulationPointIndex(0);
+  };
+
+  const handleStartSimulation = () => {
+    if (isSimulating) return;
+    setCurrentStepIndex(0);
+    setSimulationPointIndex(0);
+    setIsSimulating(true);
   };
   
   const handleNavNext = () => {
@@ -830,7 +843,7 @@ export default function GeoDistanceFinderPage() {
   
     // Real-time navigation logic
   useEffect(() => {
-    if (isNavigating) {
+    if (isNavigating && !isSimulating) {
       watchIdRef.current = navigator.geolocation.watchPosition(
         (position) => {
           const newLocation = {
@@ -877,7 +890,50 @@ export default function GeoDistanceFinderPage() {
         watchIdRef.current = null;
       }
     };
-  }, [isNavigating, allSteps, currentStepIndex, t, toast]);
+  }, [isNavigating, isSimulating, allSteps, currentStepIndex, t, toast]);
+
+    // Route simulation logic
+    const fullRoutePolyline = useMemo(() => {
+        if (!result?.routes[selectedRoute]) return [];
+        const decoded = polyline.decode(result.routes[selectedRoute].geometry);
+        return decoded.map(p => ({ lat: p[0], lng: p[1] }));
+    }, [result, selectedRoute]);
+    
+    useEffect(() => {
+        if (!isSimulating) return;
+    
+        const simulationInterval = setInterval(() => {
+            setSimulationPointIndex(prevIndex => {
+                const nextIndex = prevIndex + 1; // Speed of simulation
+    
+                if (nextIndex >= fullRoutePolyline.length) {
+                    setIsSimulating(false);
+                    return prevIndex;
+                }
+    
+                const currentSimPoint = fullRoutePolyline[nextIndex];
+                setUserLocation(currentSimPoint);
+    
+                // Check if we need to advance the step
+                if (currentStepIndex < allSteps.length - 1) {
+                    const nextStep = allSteps[currentStepIndex + 1];
+                    const nextStepPolyline = polyline.decode(nextStep.geometry).map(p => ({ lat: p[0], lng: p[1] }));
+                    
+                    // Simple check if the current sim point is close to the start of the next step's geometry
+                    if (nextStepPolyline.length > 0) {
+                        const distanceToNextStepStart = haversineDistance(currentSimPoint, nextStepPolyline[0]);
+                        if (distanceToNextStepStart < 10) { // 10 meters threshold
+                            setCurrentStepIndex(i => i + 1);
+                        }
+                    }
+                }
+    
+                return nextIndex;
+            });
+        }, 50); // Update every 50ms
+    
+        return () => clearInterval(simulationInterval);
+    }, [isSimulating, fullRoutePolyline, allSteps, currentStepIndex]);
   
   const currentStep = allSteps[currentStepIndex];
   
@@ -1082,6 +1138,17 @@ export default function GeoDistanceFinderPage() {
                 </TooltipTrigger>
                 <TooltipContent side="right"><p>{t('fullscreenButton')}</p></TooltipContent>
               </Tooltip>
+              {!isSimulating && (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                    <Button onClick={handleStartSimulation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                        <FastForward />
+                        <span className="sr-only">{t('simulateRouteButton')}</span>
+                    </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>{t('simulateRouteButton')}</p></TooltipContent>
+                </Tooltip>
+              )}
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : null}
@@ -1157,3 +1224,6 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+
+    

@@ -52,10 +52,13 @@
     "prevButton": "Anterior",
     "nextButton": "Siguiente",
     "showControlsButton": "Mostrar Controles",
-    "fullscreenButton": "Activar/Desactivar Pantalla Completa"
+    "fullscreenButton": "Activar/Desactivar Pantalla Completa",
+    "simulateRouteButton": "Simular Ruta"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }
+
+    
