@@ -1104,13 +1104,14 @@ export default function GeoDistanceFinderPage() {
       }}>
         <SheetContent
           side="bottom"
+          showOverlay={false}
           className={cn(
-            "h-[35dvh] flex flex-col p-0 z-[2000] bg-transparent border-0 shadow-none",
+            "h-[35dvh] flex flex-col p-0 z-[50] bg-transparent border-0 shadow-none pointer-events-none",
             "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r"
           )}
           onInteractOutside={(e) => e.preventDefault()}
         >
-          <div className="bg-background rounded-2xl mx-2 mb-2 p-4 flex-grow flex flex-col shadow-2xl landscape:m-0 landscape:rounded-none">
+          <div className="bg-background rounded-t-2xl mx-2 mt-auto p-4 flex-grow flex flex-col shadow-2xl pointer-events-auto landscape:m-0 landscape:rounded-none">
             <NavigationPanelContent isMobile={true} />
           </div>
         </SheetContent>
@@ -1128,7 +1129,7 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
             userLocation={userLocation}
           />
-           <div className="absolute top-4 left-4 z-[2100] flex flex-col gap-2">
+           <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1239,6 +1240,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
