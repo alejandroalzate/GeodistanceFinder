@@ -269,6 +269,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
 
     if (userLocation) {
       const userLatLng: LatLngExpression = [userLocation.lat, userLocation.lng];
+      const isFirstUpdate = userLocationMarkerRef.current === null;
       
       if (userLocationMarkerRef.current) {
         userLocationMarkerRef.current.setLatLng(userLatLng);
@@ -282,8 +283,12 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
           .bindPopup("Your Location");
       }
       
-      // Pan the map to follow the user
-      map.panTo(userLatLng, { animate: true, duration: 1 });
+      // Animate map to user's location
+      if (isFirstUpdate) {
+        map.flyTo(userLatLng, 16, { animate: true, duration: 1.5 });
+      } else {
+        map.panTo(userLatLng, { animate: true, duration: 1 });
+      }
 
     } else {
       if (userLocationMarkerRef.current) {
@@ -381,7 +386,3 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
-
-    
-
-    
