@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef } from "react";
@@ -58,7 +57,6 @@ import {
   SheetTitle,
   SheetDescription,
   SheetTrigger,
-  SheetClose,
 } from "@/components/ui/sheet";
 import {
   Form,
@@ -1188,12 +1186,6 @@ export default function GeoDistanceFinderPage() {
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
                 <SheetTitle>{t('showControlsButton')}</SheetTitle>
-                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon">
-                        <X className="h-4 w-4" />
-                        <span className="sr-only">Close</span>
-                    </Button>
-                </SheetClose>
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
@@ -1223,5 +1215,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-
