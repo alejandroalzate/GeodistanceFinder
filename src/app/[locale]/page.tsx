@@ -57,6 +57,7 @@ import {
   SheetTitle,
   SheetDescription,
   SheetTrigger,
+  SheetClose,
 } from "@/components/ui/sheet";
 import {
   Form,
@@ -1186,6 +1187,7 @@ export default function GeoDistanceFinderPage() {
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
                 <SheetTitle>{t('showControlsButton')}</SheetTitle>
+                <SheetClose />
               </SheetHeader>
               <div className="flex-grow min-h-0">
                 <FormAndResultsContent {...formAndResultsProps} />
@@ -1215,3 +1217,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
