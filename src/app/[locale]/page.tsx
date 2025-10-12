@@ -504,6 +504,8 @@ export default function GeoDistanceFinderPage() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationPointIndex, setSimulationPointIndex] = useState(0);
 
+  const [showNavControls, setShowNavControls] = useState(true);
+
 
   const formSchema = getFormSchema(t);
 
@@ -798,6 +800,7 @@ export default function GeoDistanceFinderPage() {
     if (isMobileView) setIsSheetOpen(false);
     setCurrentStepIndex(0);
     setIsNavigating(true);
+    setShowNavControls(true);
   };
 
   const handleExitNavigation = () => {
@@ -1021,10 +1024,10 @@ export default function GeoDistanceFinderPage() {
     return (
       <>
         {isMobile && (
-          <SheetHeader className="p-4 border-b">
-            <SheetTitle className="text-lg">{t('navigationModeTitle')}</SheetTitle>
-            <SheetDescription>{t('navigationModeDescription')}</SheetDescription>
-          </SheetHeader>
+          <div className="p-4 border-b">
+            <h3 className="text-lg font-semibold">{t('navigationModeTitle')}</h3>
+            <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
+          </div>
         )}
         <div className={cn("flex-grow flex flex-col justify-between", isMobile ? "p-4" : "p-0")}>
           {/* Main instruction panel */}
@@ -1097,25 +1100,23 @@ export default function GeoDistanceFinderPage() {
     );
   
     const mobileNavPanel = (
-      <Sheet open={isNavigating && isMobileView} onOpenChange={(isOpen) => {
-        if (!isOpen) {
-          handleExitNavigation();
-        }
-      }}>
-        <SheetContent
-          side="bottom"
-          showOverlay={false}
+      <div
+        className={cn(
+          "fixed bottom-0 left-0 right-0 z-[1000] pointer-events-none p-2",
+          "landscape:top-0 landscape:bottom-auto landscape:w-[40vw] landscape:h-full landscape:p-2"
+        )}
+      >
+        <div
           className={cn(
-            "h-[35dvh] flex flex-col p-0 z-[50] bg-transparent border-0 shadow-none pointer-events-none",
-            "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r"
+            "bg-background/95 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300 ease-in-out",
+            "h-[35dvh] portrait:w-full",
+            "landscape:h-full landscape:w-full",
+            !showNavControls && "translate-y-full landscape:translate-y-0 landscape:-translate-x-full"
           )}
-          onInteractOutside={(e) => e.preventDefault()}
         >
-          <div className="bg-background rounded-t-2xl mx-2 mt-auto p-4 flex-grow flex flex-col shadow-2xl pointer-events-auto landscape:m-0 landscape:rounded-none">
-            <NavigationPanelContent isMobile={true} />
-          </div>
-        </SheetContent>
-      </Sheet>
+          <NavigationPanelContent isMobile={true} />
+        </div>
+      </div>
     );
 
     return (
@@ -1129,7 +1130,7 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
             userLocation={userLocation}
           />
-           <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
+           <div className="absolute top-4 left-4 z-[1100] flex flex-col gap-2">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1158,6 +1159,17 @@ export default function GeoDistanceFinderPage() {
                   </TooltipTrigger>
                   <TooltipContent side="right"><p>{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</p></TooltipContent>
               </Tooltip>
+              {isMobileView && (
+                 <Tooltip>
+                 <TooltipTrigger asChild>
+                   <Button onClick={() => setShowNavControls(prev => !prev)} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
+                     <PanelTopOpen className={cn("transition-transform", showNavControls && "rotate-180")} />
+                     <span className="sr-only">{t('showControlsButton')}</span>
+                   </Button>
+                 </TooltipTrigger>
+                 <TooltipContent side="right"><p>{t('showControlsButton')}</p></TooltipContent>
+               </Tooltip>
+              )}
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : null}
@@ -1240,6 +1252,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
