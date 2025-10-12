@@ -108,7 +108,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, showControls, setShowControls }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -485,7 +485,6 @@ export default function GeoDistanceFinderPage() {
   const [isNavigating, setIsNavigating] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isMobileView, setIsMobileView] = useState(false);
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
   
   const [userLocation, setUserLocation] = useState<Point | null>(null);
   const watchIdRef = useRef<number | null>(null);
@@ -999,7 +998,9 @@ export default function GeoDistanceFinderPage() {
     routeError,
     onSubmit,
     isMobileView,
-    setIsMobileView
+    setIsMobileView,
+    showControls: showNavControls,
+    setShowControls: setShowNavControls,
   };
 
   const NavigationPanelContent = ({ isMobile = false }) => {
@@ -1092,7 +1093,7 @@ export default function GeoDistanceFinderPage() {
     const mobileNavPanel = (
         <div
             className={cn(
-            "fixed bottom-0 left-0 right-0 z-[1000] pointer-events-none p-2",
+            "fixed bottom-0 left-0 right-0 z-[2000] pointer-events-none p-2",
             "landscape:top-0 landscape:bottom-auto landscape:left-auto landscape:right-0 landscape:w-[40vw] landscape:h-full landscape:p-2"
             )}
         >
@@ -1163,7 +1164,7 @@ export default function GeoDistanceFinderPage() {
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : (
-            <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-auto z-[1000]">
+            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000]">
               {desktopNavPanel}
             </div>
           )}
@@ -1184,40 +1185,43 @@ export default function GeoDistanceFinderPage() {
             onMapClick={handleMapClick}
             landmarks={result?.landmarks}
           />
-          {!result && (
-              <Button
-                  variant="outline"
-                  onClick={() => setShowNavControls(prev => !prev)}
-                  className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000]")}
-              >
-                  <PanelTopOpen className="mr-2" />
-                  {t('showControlsButton')}
-              </Button>
-          )}
-
-          <div
-            className={cn(
-              "absolute bottom-0 left-0 right-0 bg-background border-t rounded-t-lg shadow-2xl transition-transform duration-300 ease-in-out z-[1001] pointer-events-auto",
-              showNavControls ? "translate-y-0" : "translate-y-full",
-              "portrait:h-[90dvh]",
-              "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none"
+          <div className={cn("absolute z-[1001] inset-0 pointer-events-none", isMobileView && "flex flex-col")}>
+            {result && (
+              <div className="flex-grow" onClick={() => showNavControls && setShowNavControls(false)} />
             )}
-          >
-            <div className="p-4 border-b flex-row items-center justify-between hidden landscape:flex">
-              <div>
-                <h3 className="text-lg font-semibold">{t('title')}</h3>
-                <p className="text-sm text-muted-foreground">{t('description')}</p>
+            {!result && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-auto">
+                <Button variant="outline" onClick={() => setShowNavControls(prev => !prev)} className="bg-background/80 backdrop-blur-sm shadow-lg">
+                  <PanelTopOpen className="mr-2" />
+                  {showNavControls ? "Hide Controls" : t('showControlsButton')}
+                </Button>
               </div>
-               <Button variant="ghost" size="icon" onClick={() => setShowNavControls(false)}>
-                  <X />
-              </Button>
-            </div>
+            )}
             <div
-              className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-12 bg-muted-foreground/20 rounded-full cursor-pointer landscape:hidden"
-              onClick={() => setShowNavControls(false)}
-            />
-            <div className="pt-8 flex-grow min-h-0">
-                <FormAndResultsContent {...formAndResultsProps} />
+              className={cn(
+                "bg-background border-t rounded-t-lg shadow-2xl transition-transform duration-300 ease-in-out pointer-events-auto",
+                showNavControls ? "translate-y-0" : "translate-y-full",
+                "portrait:h-[90dvh]",
+                "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none",
+                showNavControls ? "landscape:translate-x-0" : "landscape:-translate-x-full"
+              )}
+            >
+              <div className="p-4 border-b items-center justify-between hidden landscape:flex">
+                <div>
+                  <h3 className="text-lg font-semibold">{t('title')}</h3>
+                  <p className="text-sm text-muted-foreground">{t('description')}</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setShowNavControls(false)}>
+                  <X />
+                </Button>
+              </div>
+              <div
+                className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-12 bg-muted-foreground/20 rounded-full cursor-pointer landscape:hidden"
+                onClick={() => setShowNavControls(false)}
+              />
+              <div className={cn("flex-grow min-h-0", "landscape:pt-0 pt-8")}>
+                  <FormAndResultsContent {...formAndResultsProps} />
+              </div>
             </div>
           </div>
         </main>
@@ -1249,6 +1253,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
