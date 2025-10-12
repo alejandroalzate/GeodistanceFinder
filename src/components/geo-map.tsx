@@ -13,7 +13,7 @@ import L, {
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
-import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 import type { Point, RouteInfo, Step, Landmark } from "@/lib/types";
 import { Button } from "./ui/button";
@@ -28,6 +28,7 @@ type GeoMapProps = {
   onMapClick?: (coords: Point) => void;
   currentStepId?: string;
   landmarks?: Landmark[];
+  userLocation?: Point | null;
 };
 
 // SVG for a standard map pin
@@ -69,7 +70,7 @@ const landmarkIcon = new L.DivIcon({
 
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -230,7 +231,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
               }).addTo(map);
               stepLine.bringToFront();
               currentStepLayerRef.current = stepLine;
-              map.fitBounds(stepLine.getBounds(), { padding: [80, 80], maxZoom: 16 });
+              // Don't fit bounds here, let user location drive the view
             }
         }
     } else if (allPositions.length > 0) {
@@ -261,6 +262,37 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     });
 
   }, [landmarks]);
+
+    useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (userLocation) {
+      const userLatLng: LatLngExpression = [userLocation.lat, userLocation.lng];
+      
+      if (userLocationMarkerRef.current) {
+        userLocationMarkerRef.current.setLatLng(userLatLng);
+      } else {
+        const userIcon = L.divIcon({
+          html: `<span class="relative flex h-4 w-4"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-4 w-4 bg-primary/90 border-white border-2"></span></span>`,
+          className: 'bg-transparent border-0',
+          iconSize: [16, 16],
+        });
+        userLocationMarkerRef.current = L.marker(userLatLng, { icon: userIcon, zIndexOffset: 1000 }).addTo(map)
+          .bindPopup("Your Location");
+      }
+      
+      // Pan the map to follow the user
+      map.panTo(userLatLng, { animate: true, duration: 1 });
+
+    } else {
+      if (userLocationMarkerRef.current) {
+        map.removeLayer(userLocationMarkerRef.current);
+        userLocationMarkerRef.current = null;
+      }
+    }
+
+  }, [userLocation]);
 
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;
@@ -349,3 +381,5 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
+
+    

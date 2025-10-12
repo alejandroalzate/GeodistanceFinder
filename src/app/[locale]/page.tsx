@@ -34,7 +34,6 @@ import {
   Building2,
   PanelTopOpen,
   Smartphone,
-  PanelRightOpen,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -95,6 +94,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import FontSizeSwitcher from "@/components/font-size-switcher";
 import { Progress } from "@/components/ui/progress";
 import { getManeuverIcon } from "@/lib/maneuver-icons";
+import { haversineDistance } from "@/lib/geo";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -491,6 +491,10 @@ export default function GeoDistanceFinderPage() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isMobileView, setIsMobileView] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  
+  const [userLocation, setUserLocation] = useState<Point | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+
 
   const formSchema = getFormSchema(t);
 
@@ -789,6 +793,7 @@ export default function GeoDistanceFinderPage() {
 
   const handleExitNavigation = () => {
     setIsNavigating(false);
+    setUserLocation(null);
   };
   
   const handleNavNext = () => {
@@ -799,14 +804,100 @@ export default function GeoDistanceFinderPage() {
     setCurrentStepIndex(prev => Math.max(prev - 1, 0));
   };
   
+    // Real-time navigation logic
+  useEffect(() => {
+    if (isNavigating) {
+      watchIdRef.current = navigator.geolocation.watchPosition(
+        (position) => {
+          const newLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+          setUserLocation(newLocation);
+
+          if (allSteps.length > 0 && currentStepIndex < allSteps.length - 1) {
+            const nextStep = allSteps[currentStepIndex + 1];
+            const nextManeuverPoint = {
+              lat: nextStep.maneuver.location[1],
+              lng: nextStep.maneuver.location[0],
+            };
+            
+            const distanceToManeuver = haversineDistance(newLocation, nextManeuverPoint);
+
+            // If user is within 20 meters of the next maneuver, advance to it
+            if (distanceToManeuver < 20) {
+              setCurrentStepIndex(i => i + 1);
+            }
+          }
+        },
+        (error) => {
+          console.error("Geolocation watch error:", error);
+          toast({
+            variant: "destructive",
+            title: t('errorTitle'),
+            description: t('geolocationErrorToast'),
+          });
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } else {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    }
+
+    return () => {
+      if (watchIdRef.current !== null) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
+  }, [isNavigating, allSteps, currentStepIndex, t, toast]);
+  
   const currentStep = allSteps[currentStepIndex];
+  
+  const distanceToNextManeuver = useMemo(() => {
+    if (!userLocation || !currentStep) return currentStep?.distance || 0;
+    
+    // Find the closest point on the current step's geometry to the user's location
+    const stepPolyline = polyline.decode(currentStep.geometry).map(p => ({ lat: p[0], lng: p[1] }));
+    
+    let minDist = Infinity;
+    let closestPointIndex = -1;
+
+    for (let i = 0; i < stepPolyline.length; i++) {
+        const dist = haversineDistance(userLocation, stepPolyline[i]);
+        if (dist < minDist) {
+            minDist = dist;
+            closestPointIndex = i;
+        }
+    }
+    
+    if (closestPointIndex === -1) return currentStep.distance;
+
+    // Calculate distance from the closest point on the polyline to the end of the step
+    let remainingStepDistance = 0;
+    for (let i = closestPointIndex; i < stepPolyline.length - 1; i++) {
+        remainingStepDistance += haversineDistance(stepPolyline[i], stepPolyline[i + 1]);
+    }
+    
+    return remainingStepDistance;
+  }, [userLocation, currentStep]);
+
+
   const nextSteps = allSteps.slice(currentStepIndex + 1, currentStepIndex + 4);
   const totalDistance = result?.routes[selectedRoute]?.distance || 0;
   
   const distanceTraveled = useMemo(() => {
     if (currentStepIndex === 0) return 0;
-    return allSteps.slice(0, currentStepIndex).reduce((acc, step) => acc + step.distance, 0);
-  }, [allSteps, currentStepIndex]);
+    // Distance of all completed steps
+    const completedStepsDistance = allSteps.slice(0, currentStepIndex).reduce((acc, step) => acc + step.distance, 0);
+    // Distance covered in the current step
+    const coveredDistanceInCurrentStep = (currentStep?.distance || 0) - distanceToNextManeuver;
+
+    return completedStepsDistance + coveredDistanceInCurrentStep;
+  }, [allSteps, currentStepIndex, currentStep, distanceToNextManeuver]);
   
   const remainingDistance = totalDistance - distanceTraveled;
 
@@ -859,7 +950,7 @@ export default function GeoDistanceFinderPage() {
           <div className="bg-primary text-primary-foreground rounded-lg p-4 flex items-start gap-4">
             <ManeuverIcon className="w-12 h-12 md:w-16 md:h-16 shrink-0" />
             <div className="space-y-1 overflow-hidden">
-              <p className="text-3xl md:text-4xl font-bold">{getDistanceString(currentStep.distance, 1)}</p>
+              <p className="text-3xl md:text-4xl font-bold">{getDistanceString(distanceToNextManeuver, 1)}</p>
               <p className="text-lg md:text-xl font-semibold truncate">{currentStep.maneuver.instruction}</p>
             </div>
           </div>
@@ -945,6 +1036,7 @@ export default function GeoDistanceFinderPage() {
             selectedRoute={selectedRoute}
             currentStepId={currentStep?.id}
             landmarks={result?.landmarks}
+            userLocation={userLocation}
           />
            <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="absolute top-4 left-4 z-[1000] bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
             <X />
@@ -1023,3 +1115,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
+    
