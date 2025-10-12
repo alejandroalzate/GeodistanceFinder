@@ -808,11 +808,8 @@ export default function GeoDistanceFinderPage() {
   };
 
   const handleToggleSimulation = () => {
-    if (!isSimulating) {
-      // If simulation is starting for the first time or after being fully stopped
-      if (simulationPointIndex === 0) {
-        setCurrentStepIndex(0);
-      }
+    if (!isSimulating && simulationPointIndex === 0) {
+      setCurrentStepIndex(0);
     }
     setIsSimulating(prev => !prev);
   };
@@ -1226,4 +1223,5 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
+
 
