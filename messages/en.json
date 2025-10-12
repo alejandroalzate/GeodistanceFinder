@@ -54,7 +54,15 @@
     "showControlsButton": "Show Controls",
     "fullscreenButton": "Toggle Fullscreen",
     "simulateRouteButton": "Simulate Route",
-    "pauseSimulationButton": "Pause Simulation"
+    "pauseSimulationButton": "Pause Simulation",
+    "wakeLockNotSupportedToast": "Screen Wake Lock API is not supported in this browser.",
+    "wakeLockAcquiredToastTitle": "Screen lock disabled",
+    "wakeLockAcquiredToastDescription": "Your screen will stay on during navigation.",
+    "wakeLockReleasedToastTitle": "Screen lock enabled",
+    "wakeLockReleasedToastDescription": "Your screen can now turn off automatically.",
+    "wakeLockErrorToast": "Could not acquire wake lock",
+    "wakeLockAcquireTooltip": "Keep screen awake",
+    "wakeLockReleaseTooltip": "Allow screen sleep"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

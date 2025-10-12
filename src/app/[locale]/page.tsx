@@ -844,21 +844,21 @@ export default function GeoDistanceFinderPage() {
         if (!('wakeLock' in navigator)) {
             toast({
                 variant: 'destructive',
-                title: 'Error',
-                description: 'Screen Wake Lock API is not supported in this browser.',
+                title: t('errorTitle'),
+                description: t('wakeLockNotSupportedToast'),
             });
             return;
         }
 
         if (wakeLockSentinelRef.current) {
             await releaseWakeLock();
-            toast({ title: 'Screen lock enabled', description: 'Your screen can now turn off automatically.' });
+            toast({ title: t('wakeLockReleasedToastTitle'), description: t('wakeLockReleasedToastDescription') });
 
         } else {
             try {
                 wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
                 setIsWakeLockActive(true);
-                toast({ title: 'Screen lock disabled', description: 'Your screen will stay on during navigation.' });
+                toast({ title: t('wakeLockAcquiredToastTitle'), description: t('wakeLockAcquiredToastDescription') });
 
                 wakeLockSentinelRef.current.addEventListener('release', () => {
                     // This can happen if the user switches tabs, minimizes the browser, etc.
@@ -868,8 +868,8 @@ export default function GeoDistanceFinderPage() {
             } catch (err: any) {
                 toast({
                     variant: 'destructive',
-                    title: 'Wake Lock Error',
-                    description: `Could not acquire wake lock: ${err.message}`,
+                    title: t('errorTitle'),
+                    description: `${t('wakeLockErrorToast')}: ${err.message}`,
                 });
             }
         }
@@ -1225,11 +1225,11 @@ export default function GeoDistanceFinderPage() {
                   <TooltipTrigger asChild>
                       <Button onClick={handleToggleWakeLock} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
                           {isWakeLockActive ? <EyeOff /> : <Eye />}
-                          <span className="sr-only">{isWakeLockActive ? 'Allow screen to sleep' : 'Keep screen awake'}</span>
+                          <span className="sr-only">{isWakeLockActive ? t('wakeLockReleasedToastTitle') : t('wakeLockAcquiredToastTitle')}</span>
                       </Button>
                   </TooltipTrigger>
                   <TooltipContent side="right">
-                      <p>{isWakeLockActive ? 'Allow screen sleep' : 'Keep screen awake'}</p>
+                      <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
                   </TooltipContent>
               </Tooltip>
 
@@ -1247,7 +1247,7 @@ export default function GeoDistanceFinderPage() {
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : (
-            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000] pointer-events-none">
+            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000] pointer-events-auto">
               <div className="h-full w-full relative">
                   {desktopNavPanel}
               </div>
@@ -1338,6 +1338,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 

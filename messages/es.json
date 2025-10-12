@@ -54,7 +54,15 @@
     "showControlsButton": "Mostrar Controles",
     "fullscreenButton": "Activar/Desactivar Pantalla Completa",
     "simulateRouteButton": "Simular Ruta",
-    "pauseSimulationButton": "Pausar Simulación"
+    "pauseSimulationButton": "Pausar Simulación",
+    "wakeLockNotSupportedToast": "La API Screen Wake Lock no es compatible con este navegador.",
+    "wakeLockAcquiredToastTitle": "Bloqueo de pantalla desactivado",
+    "wakeLockAcquiredToastDescription": "Tu pantalla permanecerá encendida durante la navegación.",
+    "wakeLockReleasedToastTitle": "Bloqueo de pantalla activado",
+    "wakeLockReleasedToastDescription": "Tu pantalla ahora puede apagarse automáticamente.",
+    "wakeLockErrorToast": "No se pudo adquirir el bloqueo de pantalla",
+    "wakeLockAcquireTooltip": "Mantener la pantalla despierta",
+    "wakeLockReleaseTooltip": "Permitir que la pantalla se apague"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
