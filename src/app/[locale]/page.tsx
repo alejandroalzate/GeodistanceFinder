@@ -1121,7 +1121,7 @@ export default function GeoDistanceFinderPage() {
               }}
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
-                <SheetTitle>Controls</SheetTitle>
+                <SheetTitle>{t('showControlsButton')}</SheetTitle>
                  <SheetClose asChild>
                     <Button variant="ghost" size="icon">
                         <X className="h-4 w-4" />
@@ -1157,5 +1157,3 @@ export default function GeoDistanceFinderPage() {
     </div>
   );
 }
-
-    
