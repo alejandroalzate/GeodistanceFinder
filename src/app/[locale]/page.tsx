@@ -1187,7 +1187,7 @@ export default function GeoDistanceFinderPage() {
             </SheetTrigger>
             <SheetContent
               side="bottom"
-              className="h-[90dvh] flex flex-col p-0 z-[2000]"
+              className="flex flex-col p-0 z-[2000] portrait:h-[90dvh] landscape:h-full landscape:w-[40vw] landscape:border-r"
               onInteractOutside={(e) => {
                 e.preventDefault();
               }}
@@ -1233,6 +1233,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
