@@ -1087,15 +1087,17 @@ export default function GeoDistanceFinderPage() {
 
   if (isNavigating) {
     const desktopNavPanel = (
-      <div className="flex flex-col h-full bg-background border-l p-4 md:p-6 overflow-y-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <RouteIcon className="w-8 h-8 text-primary" />
-          <div>
-            <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
-            <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
+      <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-none">
+        <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 pointer-events-auto overflow-y-auto">
+          <div className="flex items-center gap-3 mb-6">
+            <RouteIcon className="w-8 h-8 text-primary" />
+            <div>
+              <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
+              <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
+            </div>
           </div>
+          <NavigationPanelContent />
         </div>
-        <NavigationPanelContent />
       </div>
     );
   
@@ -1103,7 +1105,7 @@ export default function GeoDistanceFinderPage() {
       <div
         className={cn(
           "fixed bottom-0 left-0 right-0 z-[1000] pointer-events-none p-2",
-          "landscape:top-0 landscape:bottom-auto landscape:w-[40vw] landscape:h-full landscape:p-2"
+          "landscape:top-0 landscape:bottom-auto landscape:left-auto landscape:right-0 landscape:w-[40vw] landscape:h-full landscape:p-2"
         )}
       >
         <div
@@ -1111,7 +1113,7 @@ export default function GeoDistanceFinderPage() {
             "bg-background/95 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300 ease-in-out",
             "h-[35dvh] portrait:w-full",
             "landscape:h-full landscape:w-full",
-            !showNavControls && "translate-y-full landscape:translate-y-0 landscape:-translate-x-full"
+            !showNavControls && "translate-y-full landscape:translate-y-0 landscape:translate-x-full"
           )}
         >
           <NavigationPanelContent isMobile={true} />
@@ -1120,8 +1122,8 @@ export default function GeoDistanceFinderPage() {
     );
 
     return (
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_400px] h-screen bg-background text-foreground">
-        <main className="h-screen w-full relative">
+      <div className="h-screen w-screen bg-background text-foreground relative">
+        <main className="h-full w-full">
           <GeoMap
             waypoints={result?.waypoints}
             routes={result?.routes}
@@ -1130,7 +1132,7 @@ export default function GeoDistanceFinderPage() {
             landmarks={result?.landmarks}
             userLocation={userLocation}
           />
-           <div className="absolute top-4 left-4 z-[1100] flex flex-col gap-2">
+           <div className="absolute top-4 left-4 z-[2100] flex flex-col gap-2">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1172,9 +1174,8 @@ export default function GeoDistanceFinderPage() {
               )}
             </TooltipProvider>
           </div>
-          {isMobileView ? mobileNavPanel : null}
+          {isMobileView ? mobileNavPanel : desktopNavPanel}
         </main>
-        {isMobileView ? null : desktopNavPanel}
       </div>
     );
   }
@@ -1191,7 +1192,7 @@ export default function GeoDistanceFinderPage() {
             onMapClick={handleMapClick}
             landmarks={result?.landmarks}
           />
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen} >
             <SheetTrigger asChild>
               <Button
                 variant="outline"
@@ -1210,6 +1211,7 @@ export default function GeoDistanceFinderPage() {
               onInteractOutside={(e) => {
                 e.preventDefault();
               }}
+              showOverlay={false}
             >
               <SheetHeader className="p-4 border-b flex-row items-center justify-between">
                 <div>
@@ -1252,6 +1254,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
