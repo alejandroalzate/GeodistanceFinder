@@ -1039,7 +1039,7 @@ export default function GeoDistanceFinderPage() {
           {/* Next steps list */}
           <div className="my-4">
             <p className="text-sm font-semibold text-muted-foreground mb-2 px-2">{t('upNext')}</p>
-            <ScrollArea className={cn(isMobile ? "h-[5.5rem]" : "h-48")}>
+            <ScrollArea className={cn(isMobile ? "h-[4rem]" : "h-48")}>
               <div className="space-y-1">
                 {nextSteps.length > 0 ? nextSteps.map((step, index) => {
                   const NextManeuverIcon = getManeuverIcon(step.maneuver);
@@ -1104,7 +1104,7 @@ export default function GeoDistanceFinderPage() {
       }}>
         <SheetContent
           side="bottom"
-          className="h-[45dvh] flex flex-col p-0 z-[2000] bg-transparent border-0 shadow-none"
+          className="h-[35dvh] flex flex-col p-0 z-[2000] bg-transparent border-0 shadow-none"
           onInteractOutside={(e) => e.preventDefault()}
         >
           <div className="bg-background rounded-2xl mx-2 mb-2 p-4 flex-grow flex flex-col shadow-2xl">
@@ -1233,5 +1233,6 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
