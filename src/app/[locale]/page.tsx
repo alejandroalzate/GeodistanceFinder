@@ -52,15 +52,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetTrigger,
-  SheetClose,
-} from "@/components/ui/sheet";
-import {
   Form,
   FormControl,
   FormDescription,
@@ -551,7 +542,7 @@ export default function GeoDistanceFinderPage() {
       } else {
         setResult(response.data || null);
         setRouteError(null);
-        if(isMobileView) setIsSheetOpen(true);
+        if(isMobileView) setShowNavControls(true);
       }
     });
   });
@@ -797,10 +788,9 @@ export default function GeoDistanceFinderPage() {
   }
   
   const handleStartNavigation = () => {
-    if (isMobileView) setIsSheetOpen(false);
+    if (isMobileView) setShowNavControls(true);
     setCurrentStepIndex(0);
     setIsNavigating(true);
-    setShowNavControls(true);
   };
 
   const handleExitNavigation = () => {
@@ -1100,23 +1090,23 @@ export default function GeoDistanceFinderPage() {
     );
   
     const mobileNavPanel = (
-      <div
-        className={cn(
-          "fixed bottom-0 left-0 right-0 z-[1000] pointer-events-none p-2",
-          "landscape:top-0 landscape:bottom-auto landscape:left-auto landscape:right-0 landscape:w-[40vw] landscape:h-full landscape:p-2"
-        )}
-      >
         <div
-          className={cn(
-            "bg-background/95 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300 ease-in-out",
-            "h-[35dvh] portrait:w-full",
-            "landscape:h-full landscape:w-full",
-            !showNavControls && "translate-y-full landscape:translate-y-0 landscape:translate-x-full"
-          )}
+            className={cn(
+            "fixed bottom-0 left-0 right-0 z-[1000] pointer-events-none p-2",
+            "landscape:top-0 landscape:bottom-auto landscape:left-auto landscape:right-0 landscape:w-[40vw] landscape:h-full landscape:p-2"
+            )}
         >
-          <NavigationPanelContent isMobile={true} />
+            <div
+                className={cn(
+                    "bg-background/95 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300 ease-in-out",
+                    "h-[35dvh] portrait:w-full",
+                    "landscape:h-full landscape:w-full",
+                    !showNavControls && "translate-y-full landscape:translate-y-0 landscape:translate-x-full"
+                )}
+                >
+                <NavigationPanelContent isMobile={true} />
+            </div>
         </div>
-      </div>
     );
 
     return (
@@ -1173,7 +1163,7 @@ export default function GeoDistanceFinderPage() {
             </TooltipProvider>
           </div>
           {isMobileView ? mobileNavPanel : (
-            <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-none z-[1000]">
+            <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-auto z-[1000]">
               {desktopNavPanel}
             </div>
           )}
@@ -1194,39 +1184,42 @@ export default function GeoDistanceFinderPage() {
             onMapClick={handleMapClick}
             landmarks={result?.landmarks}
           />
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen} >
-            <SheetTrigger asChild>
+          {!result && (
               <Button
-                variant="outline"
-                className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000]", isSheetOpen && "hidden")}
+                  variant="outline"
+                  onClick={() => setShowNavControls(prev => !prev)}
+                  className={cn("absolute bottom-4 left-1/2 -translate-x-1/2 bg-background/80 backdrop-blur-sm shadow-lg z-[1000]")}
               >
-                <PanelTopOpen className="mr-2" />
-                {t('showControlsButton')}
+                  <PanelTopOpen className="mr-2" />
+                  {t('showControlsButton')}
               </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="bottom"
-              className={cn(
-                "flex flex-col p-0 z-[2000] portrait:h-[90dvh]",
-                "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r"
-              )}
-              onInteractOutside={(e) => {
-                e.preventDefault();
-              }}
-              showOverlay={false}
-            >
-              <SheetHeader className="p-4 border-b flex-row items-center justify-between">
-                <div>
-                  <SheetTitle>{t('title')}</SheetTitle>
-                  <SheetDescription>{t('description')}</SheetDescription>
-                </div>
-                <SheetClose />
-              </SheetHeader>
-              <div className="flex-grow min-h-0">
-                <FormAndResultsContent {...formAndResultsProps} />
+          )}
+
+          <div
+            className={cn(
+              "absolute bottom-0 left-0 right-0 bg-background border-t rounded-t-lg shadow-2xl transition-transform duration-300 ease-in-out z-[1001] pointer-events-auto",
+              showNavControls ? "translate-y-0" : "translate-y-full",
+              "portrait:h-[90dvh]",
+              "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none"
+            )}
+          >
+            <div className="p-4 border-b flex-row items-center justify-between hidden landscape:flex">
+              <div>
+                <h3 className="text-lg font-semibold">{t('title')}</h3>
+                <p className="text-sm text-muted-foreground">{t('description')}</p>
               </div>
-            </SheetContent>
-          </Sheet>
+               <Button variant="ghost" size="icon" onClick={() => setShowNavControls(false)}>
+                  <X />
+              </Button>
+            </div>
+            <div
+              className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-12 bg-muted-foreground/20 rounded-full cursor-pointer landscape:hidden"
+              onClick={() => setShowNavControls(false)}
+            />
+            <div className="pt-8 flex-grow min-h-0">
+                <FormAndResultsContent {...formAndResultsProps} />
+            </div>
+          </div>
         </main>
       </div>
     );
@@ -1256,6 +1249,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
