@@ -1087,17 +1087,15 @@ export default function GeoDistanceFinderPage() {
 
   if (isNavigating) {
     const desktopNavPanel = (
-      <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-none">
-        <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 pointer-events-auto overflow-y-auto">
-          <div className="flex items-center gap-3 mb-6">
-            <RouteIcon className="w-8 h-8 text-primary" />
-            <div>
-              <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
-              <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
-            </div>
+      <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 pointer-events-auto overflow-y-auto">
+        <div className="flex items-center gap-3 mb-6">
+          <RouteIcon className="w-8 h-8 text-primary" />
+          <div>
+            <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
+            <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
           </div>
-          <NavigationPanelContent />
         </div>
+        <NavigationPanelContent />
       </div>
     );
   
@@ -1174,7 +1172,11 @@ export default function GeoDistanceFinderPage() {
               )}
             </TooltipProvider>
           </div>
-          {isMobileView ? mobileNavPanel : desktopNavPanel}
+          {isMobileView ? mobileNavPanel : (
+            <div className="absolute top-0 right-0 h-full w-[400px] p-4 pointer-events-none z-[1000]">
+              {desktopNavPanel}
+            </div>
+          )}
         </main>
       </div>
     );
@@ -1254,6 +1256,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
