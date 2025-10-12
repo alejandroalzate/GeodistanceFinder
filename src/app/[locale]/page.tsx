@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef } from "react";
@@ -1038,7 +1039,7 @@ export default function GeoDistanceFinderPage() {
           {/* Next steps list */}
           <div className="my-4">
             <p className="text-sm font-semibold text-muted-foreground mb-2 px-2">{t('upNext')}</p>
-            <ScrollArea className={cn(isMobile ? "h-24" : "h-48")}>
+            <ScrollArea className={cn(isMobile ? "h-20" : "h-48")}>
               <div className="space-y-1">
                 {nextSteps.length > 0 ? nextSteps.map((step, index) => {
                   const NextManeuverIcon = getManeuverIcon(step.maneuver);
@@ -1103,7 +1104,7 @@ export default function GeoDistanceFinderPage() {
       }}>
         <SheetContent
           side="bottom"
-          className="h-[80dvh] flex flex-col p-0 z-[2000]"
+          className="h-[60dvh] flex flex-col p-0 z-[2000]"
           onInteractOutside={(e) => e.preventDefault()}
         >
           <NavigationPanelContent isMobile={true} />
@@ -1223,3 +1224,4 @@ export default function GeoDistanceFinderPage() {
 }
 
     
+
