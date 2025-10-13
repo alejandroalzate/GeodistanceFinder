@@ -1046,7 +1046,7 @@ export default function GeoDistanceFinderPage() {
               onMapInteraction={() => setFollowUser(false)}
               userBearing={userBearing}
           />
-          <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
+           <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
             <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm">
                 {showControls ? <EyeOff /> : <Eye />}
             </Button>
@@ -1054,7 +1054,7 @@ export default function GeoDistanceFinderPage() {
           
            <div className={cn(
               "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] transition-transform duration-300",
-              !showControls && "translate-x-full",
+               !showControls && "translate-x-full",
             )}>
               <div className="pointer-events-auto">
                 {desktopNavPanel}
@@ -1130,5 +1130,3 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
-    
