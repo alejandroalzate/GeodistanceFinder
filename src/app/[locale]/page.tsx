@@ -427,7 +427,7 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                                                     const { Icon, distance, instruction } = getStepInfo(step);
                                                     return (
                                                         <div key={step.id} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted">
-                                                            <Icon className="w-5 h-5 mt-1 text-muted-foreground flex-shrink-0" />
+                                                            {Icon && <Icon className="w-5 h-5 mt-1 text-muted-foreground flex-shrink-0" />}
                                                             <div className="flex-grow">
                                                                 <p className="font-medium">{instruction}</p>
                                                                 <p className="text-sm text-muted-foreground">{distance}</p>
@@ -599,7 +599,7 @@ export default function GeoDistanceFinderPage() {
         description: t('stopSetToast', { number: indexToUpdate + 1, name: name || '' }),
       });
       
-    }, () => {
+    }, (error) => {
        toast({
         variant: "destructive",
         title: t('errorTitle'),
@@ -965,63 +965,63 @@ export default function GeoDistanceFinderPage() {
     
     const desktopNavPanel = (
        <Card className="w-full max-w-sm">
-          <CardHeader>
+          <CardHeader className="p-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <CardTitle>{t('navigationModeTitle')}</CardTitle>
-                  <CardDescription>{t('navigationModeDescription')}</CardDescription>
+                  <CardTitle className="text-base">{t('navigationModeTitle')}</CardTitle>
+                  <CardDescription className="text-xs">{t('navigationModeDescription')}</CardDescription>
                 </div>
                 {isRecalculating && <Loader2 className="animate-spin text-primary" />}
               </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-              <div className="bg-muted p-4 rounded-lg">
+          <CardContent className="space-y-2 p-4">
+              <div className="bg-muted p-3 rounded-lg">
                   <div className="flex justify-between items-start gap-2">
                     <div className="flex-shrink-0">
                         {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary" />}
                     </div>
                     <div className="flex-grow">
                       <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
-                      <p className="text-lg font-bold">{currentStep.maneuver.instruction}</p>
+                      <p className="text-md font-bold leading-tight">{currentStep.maneuver.instruction}</p>
                     </div>
-                    <p className="text-3xl font-bold">{getSmallDistance(currentStep.distance)}</p>
+                    <p className="text-xl font-bold">{getSmallDistance(currentStep.distance)}</p>
                   </div>
               </div>
-              <div className="flex items-center gap-4">
-                  <Progress value={progress} className="h-2 flex-grow" />
+              <div className="flex items-center gap-2">
+                  <Progress value={progress} className="h-1.5 flex-grow" />
                   <div className="text-right">
-                      <p className="font-semibold">{getDistance(remainingDistanceInCurrentLeg)}</p>
+                      <p className="font-semibold text-sm">{getDistance(remainingDistanceInCurrentLeg)}</p>
                       <p className="text-xs text-muted-foreground">{t('remainingDistance')}</p>
                   </div>
               </div>
               <p className="text-center text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
           </CardContent>
-          <CardFooter className="flex-col gap-2">
+          <CardFooter className="flex-col gap-2 p-4">
                <div className="grid grid-cols-2 gap-2 w-full">
-                  <Button size="lg" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
+                  <Button size="sm" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
                       <ChevronLeft /> {t('prevButton')}
                   </Button>
-                  <Button size="lg" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                  <Button size="sm" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
                        {t('nextButton')} <ChevronRight />
                   </Button>
                </div>
                 <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                 <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
+                 <Button variant="outline" size="sm" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
                   </Button>
-                  <Button variant="destructive" onClick={handleExitNavigation}>
+                  <Button variant="destructive" size="sm" onClick={handleExitNavigation}>
                       <X /> {t('exitNavigationButton')}
                   </Button>
               </div>
               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                 <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
+                 <Button variant="outline" size="sm" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
                    <Maximize /> {t('fullscreenButton')}
                  </Button>
                   <TooltipProvider>
                      <Tooltip>
                          <TooltipTrigger asChild>
-                             <Button variant="outline" onClick={handleToggleWakeLock}>
+                             <Button variant="outline" size="sm" onClick={handleToggleWakeLock}>
                                  {isWakeLockActive ? <EyeOff /> : <Eye />}
                              </Button>
                          </TooltipTrigger>
@@ -1047,14 +1047,14 @@ export default function GeoDistanceFinderPage() {
               userBearing={userBearing}
           />
           <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
-              <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm">
-                  {showControls ? <EyeOff /> : <Eye />}
-              </Button>
+            <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm">
+                {showControls ? <EyeOff /> : <Eye />}
+            </Button>
           </div>
           
            <div className={cn(
               "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] transition-transform duration-300",
-              (isMobileView || !showControls) && "translate-x-full",
+              !showControls && "translate-x-full",
             )}>
               <div className="pointer-events-auto">
                 {desktopNavPanel}
@@ -1130,6 +1130,5 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
 
     
