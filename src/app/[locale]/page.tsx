@@ -709,7 +709,7 @@ export default function GeoDistanceFinderPage() {
           setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
         },
         (error) => {
-          console.error("Geolocation watch error:", error);
+          console.error(`Geolocation watch error: ${error.message} (code: ${error.code})`);
           toast({ variant: 'destructive', title: t('geolocationErrorToast') });
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -1192,3 +1192,5 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+    
