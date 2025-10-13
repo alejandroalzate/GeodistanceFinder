@@ -961,12 +961,17 @@ export default function GeoDistanceFinderPage() {
     }
     (window as any).lastUserLocation = userLocation;
 
+    let ManeuverIcon: any = null;
+    if (currentStep) {
+      ManeuverIcon = getManeuverIcon(currentStep.maneuver);
+    }
+    
     const mobileNavPanel = (
       <div className="absolute bottom-0 left-0 right-0 z-[1000] p-1 bg-background/80 backdrop-blur-sm rounded-t-lg">
-        <div className="flex flex-col gap-2 p-2 rounded-lg shadow-xl">
+        <div className="flex flex-col gap-1 p-2 rounded-lg shadow-xl">
            <div className="flex justify-between items-start gap-2">
             <div className="flex-shrink-0">
-                {currentStep && getManeuverIcon(currentStep.maneuver)({ className: "w-8 h-8 text-primary"})}
+                {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary"/>}
             </div>
             <div className="flex-grow">
               <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
@@ -978,7 +983,7 @@ export default function GeoDistanceFinderPage() {
            </div>
 
            <div className="flex items-center gap-2">
-              <Progress value={progress} className="h-1.5" />
+              <Progress value={progress} className="h-2" />
               <div className="flex flex-col items-end">
                 <p className="text-xs font-semibold whitespace-nowrap">{getDistance(remainingDistanceInCurrentLeg)}</p>
                 <p className="text-[10px] text-muted-foreground -mt-1">{t('remainingDistance')}</p>
@@ -986,8 +991,8 @@ export default function GeoDistanceFinderPage() {
            </div>
            
            {showControls && (
-             <div className="flex justify-between items-center">
-              <p className="text-[10px] text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
+             <div className="flex justify-between items-center mt-1">
+              <p className="text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
               
               <div className="flex items-center gap-1">
                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={prevStep} disabled={currentStepIndex === 0}>
@@ -998,8 +1003,8 @@ export default function GeoDistanceFinderPage() {
                   <ChevronRight />
                   <span className="sr-only">{t('nextButton')}</span>
                 </Button>
-                <Button variant="destructive" size="sm" onClick={handleExitNavigation}>
-                    <X className="w-4 h-4"/>
+                <Button variant="destructive" size="icon" className="h-8 w-8" onClick={handleExitNavigation}>
+                    <X className="w-5 h-5"/>
                 </Button>
               </div>
              </div>
@@ -1022,7 +1027,10 @@ export default function GeoDistanceFinderPage() {
           <CardContent className="space-y-4">
               <div className="bg-muted p-4 rounded-lg text-center">
                   <p className="text-sm text-muted-foreground">{t('upNext')}</p>
-                  <p className="text-2xl font-bold">{currentStep.maneuver.instruction}</p>
+                   <div className="flex justify-center items-center gap-4">
+                    {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary"/>}
+                    <p className="text-2xl font-bold">{currentStep.maneuver.instruction}</p>
+                  </div>
                   <p className="text-4xl font-bold mt-2">{getSmallDistance(currentStep.distance)}</p>
               </div>
               <div className="flex items-center gap-4">
@@ -1043,7 +1051,7 @@ export default function GeoDistanceFinderPage() {
                        {t('nextButton')} <ChevronRight />
                   </Button>
                </div>
-               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
+                <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
                  <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
@@ -1061,7 +1069,6 @@ export default function GeoDistanceFinderPage() {
                           <TooltipTrigger asChild>
                               <Button variant="outline" onClick={handleToggleWakeLock}>
                                   {isWakeLockActive ? <EyeOff /> : <Eye />}
-                                  {isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}
                               </Button>
                           </TooltipTrigger>
                           <TooltipContent>
