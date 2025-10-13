@@ -494,7 +494,7 @@ export default function GeoDistanceFinderPage() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: defaultFormValues,
   });
 
   const { fields, append, remove, insert, swap } = useFieldArray({
@@ -1064,14 +1064,14 @@ export default function GeoDistanceFinderPage() {
               <p className="text-center text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
           </CardContent>
           <CardFooter className="flex-col gap-2">
-              <div className="flex justify-center w-full gap-2">
+               <div className="grid grid-cols-2 gap-2 w-full">
                   <Button size="icon" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
                       <ChevronLeft />
                   </Button>
                   <Button size="icon" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
                       <ChevronRight />
                   </Button>
-              </div>
+               </div>
               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
                   <Button variant="destructive" onClick={handleExitNavigation}>
                       <X /> {t('exitNavigationButton')}
@@ -1194,5 +1194,7 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+    
 
     
