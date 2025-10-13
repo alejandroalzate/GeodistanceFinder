@@ -736,7 +736,7 @@ export default function GeoDistanceFinderPage() {
 
   const handleToggleWakeLock = useCallback(async () => {
     if (!('wakeLock' in navigator)) {
-        toast({ variant: 'destructive', title: t('wakeLockNotSupportedToast') });
+        toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: t('wakeLockNotSupportedToast') });
         return;
     }
 
@@ -1117,10 +1117,12 @@ export default function GeoDistanceFinderPage() {
           
           {/* Desktop Navigation UI */}
            <div className={cn(
-              "absolute top-0 right-0 h-full p-4 flex items-center justify-end z-[1000]",
-              isMobileView && "hidden"
+              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000]",
+              !isMobileView && "pointer-events-none"
             )}>
-              {desktopNavPanel}
+              <div className="pointer-events-auto">
+                {desktopNavPanel}
+              </div>
           </div>
 
            {/* Common Navigation Controls */}
@@ -1190,7 +1192,3 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
-    
-
-    
