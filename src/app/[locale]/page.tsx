@@ -1,8 +1,7 @@
 
-
 "use client";
 
-import { useState, useTransition, useMemo, useEffect, useRef } from "react";
+import { useState, useTransition, useMemo, useEffect, useRef, useCallback } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -40,10 +39,12 @@ import {
   Pause,
   Eye,
   EyeOff,
+  Crosshair,
+  RefreshCw,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
-import type { RouteData, Point, Step, Leg } from "@/lib/types";
+import type { RouteData, Point, Step, Leg, LocationSearchResult } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -87,11 +88,11 @@ import { useTranslations, useLocale } from 'next-intl';
 import LanguageSwitcher from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import LocationSearchInput from "@/components/location-search-input";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import FontSizeSwitcher from "@/components/font-size-switcher";
 import { Progress } from "@/components/ui/progress";
 import { getManeuverIcon } from "@/lib/maneuver-icons";
-import { haversineDistance } from "@/lib/geo";
+import { haversineDistance, findClosestPointOnPolyline } from "@/lib/geo";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -350,157 +351,144 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
               </div>
             )}
 
-            {result && (
-              <div className="mt-8 space-y-6 animate-in fade-in duration-500">
+            {result && !isPending && (
+              <div className="mt-8 space-y-6">
                 <Separator />
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <h3 className="font-headline text-lg font-semibold flex items-center gap-2">
-                      <Route className="text-primary" /> {t('resultsTitle')}
-                    </h3>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={handleExportGPX} className="w-full sm:w-auto">
-                        <Download className="mr-2 h-4 w-4" />
-                        {t('exportGpxButton')}
-                      </Button>
-                      <Button size="sm" onClick={handleStartNavigation} className="bg-accent hover:bg-accent/90 w-full sm:w-auto">
-                        <Play className="mr-2 h-4 w-4" />
-                        {t('startNavigationButton')}
-                      </Button>
-                    </div>
+                <div>
+                  <div className="flex justify-between items-center mb-4">
+                     <h3 className="text-xl font-semibold">{t('resultsTitle')}</h3>
+                     <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                            <Download /> {t('exportGpxButton')}
+                        </Button>
+                        <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90">
+                           <Navigation /> {t('startNavigationButton')}
+                        </Button>
+                     </div>
                   </div>
-                  <div className="flex flex-col space-y-2">
-                    {result.routes.map((route: RouteData['routes'][0], index: number) => (
-                      <button
-                        key={index}
-                        onClick={() => setSelectedRoute(index)}
-                        onMouseEnter={() => setHoveredRoute(index)}
-                        onMouseLeave={() => setHoveredRoute(null)}
-                        className={cn(
-                          "flex items-baseline justify-between rounded-lg p-4 text-left transition-all",
-                          selectedRoute === index
-                            ? "bg-primary text-primary-foreground shadow-md"
-                            : "bg-muted hover:bg-muted/80"
-                        )}
-                      >
-                        <span className={cn("text-sm", selectedRoute !== index && "text-muted-foreground")}>
-                            {index === 0 ? t('fastestRouteLabel') : t('alternativeRouteLabel', {index})}
-                        </span>
-                        <div className="text-right">
-                          <p className="text-xl font-bold">
-                            {getDistance(route.distance)}{" "}
-                            <span className="text-base font-medium">
-                              {form.watch("units")}
-                            </span>
-                          </p>
-                           <p className={cn("text-xs", selectedRoute === index ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                              {formatDuration(route.duration)}
-                           </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                 
+                  <Accordion type="single" collapsible defaultValue="route-0" className="w-full">
+                     {result.routes.map((route: any, index: number) => {
+                      const isSelected = selectedRoute === index;
+                      const isHovered = hoveredRoute === index;
 
-                <Tabs defaultValue="landmarks" className="w-full">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="landmarks"><Landmark className="mr-2"/>{t('landmarksTab')}</TabsTrigger>
-                    <TabsTrigger value="directions"><Navigation className="mr-2"/>{t('directionsTab')}</TabsTrigger>
-
-                  </TabsList>
-                  <TabsContent value="landmarks">
-                    {result.landmarks.length > 0 ? (
-                      <Accordion
-                        type="single"
-                        collapsible
-                        className="w-full rounded-lg border"
-                      >
-                        {result.landmarks.map((poi: Landmark, index: number) => (
-                          <AccordionItem
-                            key={index}
-                            value={`item-${index}`}
-                            className={index === result.landmarks.length - 1 ? "border-b-0" : ""}
+                      return (
+                          <div 
+                              key={index}
+                              onMouseEnter={() => setHoveredRoute(index)}
+                              onMouseLeave={() => setHoveredRoute(null)}
+                              onClick={() => setSelectedRoute(index)}
+                              className={cn("rounded-lg border transition-all mb-2", {
+                                "border-primary ring-2 ring-primary": isSelected,
+                                "border-accent": isHovered && !isSelected,
+                              })}
                           >
-                            <AccordionTrigger className="px-4 hover:no-underline text-left">
-                              {poi.name}
-                            </AccordionTrigger>
-                            <AccordionContent className="px-4 text-muted-foreground">
-                              {poi.description}
-                            </AccordionContent>
+                          <AccordionItem value={`route-${index}`} className="border-b-0">
+                          <AccordionTrigger className="p-4 hover:no-underline">
+                              <div className="flex items-center gap-4">
+                                  <RouteIcon className="text-primary"/>
+                                  <div>
+                                      <p className="font-semibold text-left">
+                                      {index === 0 ? t('fastestRouteLabel') : t('alternativeRouteLabel', { index })}
+                                      </p>
+                                      <p className="text-sm text-muted-foreground text-left">
+                                      {getDistance(route.distance)} &bull; {formatDuration(route.duration)}
+                                      </p>
+                                  </div>
+                              </div>
+                          </AccordionTrigger>
+                          <AccordionContent className="p-4 pt-0">
+                               <Tabs defaultValue="directions">
+                                  <TabsList className="grid w-full grid-cols-2">
+                                      <TabsTrigger value="directions"><Route /> {t('directionsTab')}</TabsTrigger>
+                                      <TabsTrigger value="landmarks"><Building2 /> {t('landmarksTab')}</TabsTrigger>
+                                  </TabsList>
+                                  <TabsContent value="landmarks">
+                                      <ScrollArea className="h-64">
+                                      {result.landmarks && result.landmarks.length > 0 ? (
+                                          <div className="space-y-4 pt-4">
+                                          {result.landmarks.map((landmark: any, landmarkIndex: number) => (
+                                              <div key={landmarkIndex} className="p-2 rounded-md hover:bg-muted">
+                                              <p className="font-semibold">{landmark.name}</p>
+                                              <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                              </div>
+                                          ))}
+                                          </div>
+                                      ) : (
+                                          <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
+                                      )}
+                                      </ScrollArea>
+                                  </TabsContent>
+                                  <TabsContent value="directions">
+                                    <ScrollArea className="h-64">
+                                        {route.legs.length > 0 ? (
+                                            <div className="space-y-2 pt-4">
+                                                {allSteps.filter((step: Step) => step.legIndex === index).map((step: any) => {
+                                                    const { Icon, distance, instruction } = getStepInfo(step);
+                                                    return (
+                                                        <div key={step.id} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted">
+                                                            <Icon className="w-5 h-5 mt-1 text-muted-foreground flex-shrink-0" />
+                                                            <div className="flex-grow">
+                                                                <p className="font-medium">{instruction}</p>
+                                                                <p className="text-sm text-muted-foreground">{distance}</p>
+                                                            </div>
+                                                        </div>
+                                                    )
+                                                })}
+                                            </div>
+                                        ) : (
+                                            <p className="text-center text-muted-foreground pt-8">{t('noDirections')}</p>
+                                        )}
+                                    </ScrollArea>
+                                  </TabsContent>
+                              </Tabs>
+                          </AccordionContent>
                           </AccordionItem>
-                        ))}
-                      </Accordion>
-                      ) : (
-                        <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">{t('noLandmarks')}</p>
-                      )}
-                  </TabsContent>
-                  <TabsContent value="directions">
-                     {allSteps.length > 0 ? (
-                       <ScrollArea className="h-72 w-full rounded-lg border">
-                        <ol className="relative border-l border-border ml-4 my-4">                  
-                          {allSteps.map((step: Step, index: number) => (
-                            <li key={step.id} className="mb-6 ml-6">            
-                                <span className="absolute flex items-center justify-center w-6 h-6 bg-primary rounded-full -left-3 ring-4 ring-background">
-                                    <span className="text-xs font-bold text-primary-foreground">{index + 1}</span>
-                                </span>
-                                <div className="ml-2">
-                                    <div className="flex items-center gap-2">
-                                      {step.name.includes("Túnel") && <Building2 className="h-4 w-4 text-muted-foreground" />}
-                                      <p className="text-sm font-medium text-foreground">{step.maneuver.instruction}</p>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">{getStepInfo(step)}</p>
-                                </div>
-                            </li>
-                          ))}
-                        </ol>
-                       </ScrollArea>
-                     ) : (
-                      <p className="text-muted-foreground text-sm p-4 text-center bg-muted rounded-lg">{t('noDirections')}</p>
-                     )}
-                  </TabsContent>
-                </Tabs>
+                          </div>
+                      )
+                      })}
+                  </Accordion>
+                </div>
               </div>
             )}
         </CardContent>
       </ScrollArea>
-      <CardFooter>
-        <div className="text-xs text-muted-foreground text-center w-full">
-          <p>{t('footer')}</p>
-          <p>{t('footerBy')}</p>
-        </div>
+      <CardFooter className="flex-col items-start gap-2 pt-6">
+        <p className="text-xs text-muted-foreground">{t('footer')}</p>
+        <p className="text-xs text-muted-foreground">
+          {t('footerBy')}
+        </p>
       </CardFooter>
     </div>
   );
 }
 
 export default function GeoDistanceFinderPage() {
-  const [isPending, startTransition] = useTransition();
-  const [result, setResult] = useState<RouteData | null>(null);
-  const [selectedRoute, setSelectedRoute] = useState(0);
-  const [hoveredRoute, setHoveredRoute] = useState<number | null>(null);
-  const [routeError, setRouteError] = useState<string | null>(null);
-  const { toast } = useToast();
   const t = useTranslations('GeoDistanceFinderPage');
   const locale = useLocale();
+  const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [isNavigating, setIsNavigating] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const [result, setResult] = useState<RouteData | null>(null);
+  const [routeError, setRouteError] = useState<string | null>(null);
+  const [selectedRoute, setSelectedRoute] = useState(0);
+  const [hoveredRoute, setHoveredRoute] = useState<number | null>(null);
+  
+  const [navigationMode, setNavigationMode] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+
   const [isMobileView, setIsMobileView] = useState(false);
-  
+  const [showControls, setShowControls] = useState(true);
+
   const [userLocation, setUserLocation] = useState<Point | null>(null);
-  const watchIdRef = useRef<number | null>(null);
+  const userLocationWatcher = useRef<number | null>(null);
   
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [simulationPointIndex, setSimulationPointIndex] = useState(0);
-
-  const [showNavControls, setShowNavControls] = useState(true);
-  
-  const wakeLockSentinelRef = useRef<any>(null);
   const [isWakeLockActive, setIsWakeLockActive] = useState(false);
+  const wakeLockSentinelRef = useRef<any>(null);
 
+  const [isRecalculating, setIsRecalculating] = useState(false);
+  const [followUser, setFollowUser] = useState(true);
 
   const formSchema = getFormSchema(t);
 
@@ -509,188 +497,319 @@ export default function GeoDistanceFinderPage() {
     defaultValues: defaultFormValues,
   });
 
-  const { fields, append, remove, insert, replace } = useFieldArray({
+  const { fields, append, remove, insert, swap } = useFieldArray({
     control: form.control,
     name: "stops",
   });
-  
-  const allSteps: Step[] = useMemo(() => {
-    if (!result || !result.routes[selectedRoute]) return [];
-    
-    return result.routes[selectedRoute].legs.flatMap((leg: Leg, legIndex) => 
-        leg.steps.map((step, stepIndex) => ({
-            ...step,
-            id: `leg-${legIndex}-step-${stepIndex}`
-        }))
-    );
-  }, [result, selectedRoute]);
 
-  const onSubmit = form.handleSubmit((values: z.infer<typeof formSchema>) => {
+  const onSubmit = form.handleSubmit(async (values) => {
     if (values.stops.length < 2) {
-      toast({
-        variant: "destructive",
-        title: t('errorTitle'),
-        description: t('minStopsError'),
-      });
+      form.setError("stops", { type: "manual", message: t('minStopsError') });
       return;
     }
-
-    setResult(null);
     setRouteError(null);
-    setSelectedRoute(0);
+    setResult(null);
     startTransition(async () => {
       const response = await getRouteAndLandmarks(values, locale);
       if (response.error) {
         setRouteError(response.error);
-        setResult(null);
-      } else {
-        setResult(response.data || null);
-        setRouteError(null);
-        if(isMobileView) setShowNavControls(true);
+        toast({
+          variant: "destructive",
+          title: t('errorTitle'),
+          description: response.error,
+        });
+      } else if (response.data) {
+        setResult(response.data);
+        setSelectedRoute(0); // Reset to fastest route
       }
     });
   });
-
-  function getDistance(meters: number) {
-    if (form.getValues("units") === "miles") {
-      return (meters * 0.000621371).toFixed(2);
-    }
-    return (meters / 1000).toFixed(2);
-  }
   
-  function getDistanceString(meters: number, precision = 1) {
-    const units = form.getValues("units");
+  const handleRecalculateRoute = useCallback(async (startLocation: Point) => {
+    setIsRecalculating(true);
+    try {
+        const currentValues = form.getValues();
+        const remainingStops = currentValues.stops.slice(1);
+
+        const startPointName = await reverseGeocode(startLocation);
+        if (startPointName.error) {
+          throw new Error(startPointName.error);
+        }
+
+        const newStops = [{ value: startPointName.name! }, ...remainingStops];
+
+        const response = await getRouteAndLandmarks({
+            stops: newStops,
+            units: currentValues.units,
+            vehicle: currentValues.vehicle,
+        }, locale);
+
+        if (response.error) {
+            throw new Error(response.error);
+        }
+
+        if (response.data) {
+            setResult(response.data);
+            form.reset({ ...currentValues, stops: newStops });
+            setSelectedRoute(0);
+            setCurrentStepIndex(0); // Reset navigation to the start of the new route
+        }
+    } catch (error) {
+        console.error("Recalculation failed:", error);
+        toast({
+            variant: "destructive",
+            title: t('routeCalculationError'),
+            description: error instanceof Error ? error.message : String(error),
+        });
+    } finally {
+        setIsRecalculating(false);
+    }
+  }, [form, locale, toast, t]);
+
+
+  useEffect(() => {
+    if (navigationMode && userLocation && result) {
+      const routePolyline = polyline.decode(result.routes[selectedRoute].geometry).map(p => ({ lat: p[0], lng: p[1] }));
+      const { distance } = findClosestPointOnPolyline(userLocation, routePolyline);
+
+      const REROUTE_THRESHOLD = 50; // meters
+      if (distance > REROUTE_THRESHOLD && !isRecalculating) {
+        toast({ title: "Rerouting...", description: "You've strayed from the path." });
+        handleRecalculateRoute(userLocation);
+      }
+    }
+  }, [userLocation, navigationMode, result, selectedRoute, isRecalculating, handleRecalculateRoute, toast]);
+
+  const handleUseMyLocation = async (indexToUpdate: number) => {
+    navigator.geolocation.getCurrentPosition(async (position) => {
+      const { latitude, longitude } = position.coords;
+      const { name, error } = await reverseGeocode({ lat: latitude, lng: longitude });
+
+      if (error) {
+        toast({ variant: "destructive", title: t('errorTitle'), description: t('reverseGeocodeErrorToast') });
+        return;
+      }
+      
+      const currentStops = form.getValues('stops');
+      currentStops[indexToUpdate].value = name || `${latitude}, ${longitude}`;
+      form.setValue('stops', currentStops, { shouldValidate: true });
+
+      toast({
+        title: t('locationAddedToast'),
+        description: t('stopSetToast', { number: indexToUpdate + 1, name: name || '' }),
+      });
+      
+    }, () => {
+       toast({
+        variant: "destructive",
+        title: t('errorTitle'),
+        description: t('geolocationErrorToast'),
+      });
+    });
+  };
+
+  useEffect(() => {
+    (window as any).handleUseMyLocation = () => handleUseMyLocation(0);
+    return () => {
+      delete (window as any).handleUseMyLocation;
+    }
+  }, []);
+
+  const handleMapClick = async (coords: Point) => {
+     if (isPending || navigationMode) return;
+
+     const { name, error } = await reverseGeocode(coords);
+      if (error) {
+        toast({ variant: "destructive", title: t('errorTitle'), description: t('reverseGeocodeErrorToast') });
+        return;
+      }
+      
+      const currentStops = form.getValues('stops');
+      // Find first empty stop or add a new one
+      const emptyIndex = currentStops.findIndex(s => !s.value);
+      if (emptyIndex !== -1) {
+         currentStops[emptyIndex].value = name || `${coords.lat}, ${coords.lng}`;
+         form.setValue('stops', currentStops, { shouldValidate: true });
+         toast({ title: t('locationAddedToast'), description: t('stopSetToast', { number: emptyIndex + 1, name: name || '' }) });
+      } else {
+         append({ value: name || `${coords.lat}, ${coords.lng}`});
+         toast({ title: t('locationAddedToast'), description: t('newStopToast', { name: name || '' }) });
+      }
+  };
+
+  const allSteps = useMemo(() => {
+    if (!result) return [];
+    return result.routes.flatMap((route, routeIndex) =>
+      route.legs.flatMap((leg, legIndex) =>
+        leg.steps.map((step, stepIndex) => ({
+          ...step,
+          legIndex: routeIndex,
+          id: `route-${routeIndex}-leg-${legIndex}-step-${stepIndex}`,
+        }))
+      )
+    );
+  }, [result]);
+  
+  const navigationSteps = useMemo(() => {
+      if (!result || !navigationMode) return [];
+      return result.routes[selectedRoute].legs.flatMap(leg => leg.steps);
+  }, [result, navigationMode, selectedRoute]);
+
+  const units = form.watch("units");
+
+  const getDistance = useCallback((meters: number) => {
     if (units === "miles") {
-        const miles = meters * 0.000621371;
-        if (miles < 0.1) {
-            const feet = miles * 5280;
-            return `${feet.toFixed(0)} ${t('feetUnit')}`;
-        }
-        return `${miles.toFixed(precision)} ${t('miOption')}`;
-    } else { // Kilometers
-        if (meters < 1000) {
-            return `${meters.toFixed(0)} ${t('metersUnit')}`;
-        }
-        return `${(meters / 1000).toFixed(precision)} ${t('kmOption')}`;
+      const miles = meters / 1609.34;
+      return `${miles.toFixed(1)} ${t('miOption')}`;
     }
-}
-
-  function formatDuration(seconds: number) {
-    if (seconds < 60) return `${Math.round(seconds)}s`;
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const remainingMinutes = minutes % 60;
-    return `${hours}h ${remainingMinutes}min`;
-  }
+    const km = meters / 1000;
+    return `${km.toFixed(1)} ${t('kmOption')}`;
+  }, [units, t]);
   
-  function getStepInfo(step: Step) {
-    const distanceStr = getDistanceString(step.distance, 1);
-    const durationStr = formatDuration(step.duration);
-    return `${distanceStr} - ${durationStr}`;
-  }
+  const getSmallDistance = useCallback((meters: number) => {
+      if (units === 'miles') {
+          const feet = meters * 3.28084;
+          if (feet < 500) {
+              return `${Math.round(feet / 10) * 10} ${t('feetUnit')}`;
+          }
+          return `${(feet/5280).toFixed(1)} ${t('miOption')}`;
+      }
+      if (meters < 1000) {
+          return `${Math.round(meters / 10) * 10} ${t('metersUnit')}`;
+      }
+      return `${(meters / 1000).toFixed(1)} ${t('kmOption')}`;
 
+  }, [units, t]);
 
-  function handleClear() {
+  const formatDuration = useCallback((seconds: number) => {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    let result = "";
+    if (h > 0) result += `${h}h `;
+    if (m > 0) result += `${m}m`;
+    return result.trim();
+  }, []);
+
+  const getStepInfo = useCallback((step: Step) => {
+    const Icon = getManeuverIcon(step.maneuver);
+    const distance = getDistance(step.distance);
+    const instruction = step.maneuver.instruction;
+    return { Icon, distance, instruction };
+  }, [getDistance]);
+
+  const handleStartNavigation = () => {
+    if (!result) return;
+    setNavigationMode(true);
+    setCurrentStepIndex(0);
+    
+    // Start watching user location
+    if (navigator.geolocation) {
+      userLocationWatcher.current = navigator.geolocation.watchPosition(
+        (position) => {
+          setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
+        },
+        (error) => {
+          console.error("Geolocation watch error:", error);
+          toast({ variant: 'destructive', title: t('geolocationErrorToast') });
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+  };
+
+  const handleExitNavigation = useCallback(() => {
+    setNavigationMode(false);
+    if (userLocationWatcher.current) {
+      navigator.geolocation.clearWatch(userLocationWatcher.current);
+      userLocationWatcher.current = null;
+    }
+    setUserLocation(null);
+    setFollowUser(true);
+    if (wakeLockSentinelRef.current) {
+        wakeLockSentinelRef.current.release()
+            .then(() => {
+                setIsWakeLockActive(false);
+                wakeLockSentinelRef.current = null;
+            });
+    }
+  }, []);
+
+  const handleToggleWakeLock = useCallback(async () => {
+    if (!('wakeLock' in navigator)) {
+        toast({ variant: 'destructive', title: t('wakeLockNotSupportedToast') });
+        return;
+    }
+
+    if (wakeLockSentinelRef.current) {
+        await wakeLockSentinelRef.current.release();
+        wakeLockSentinelRef.current = null;
+        setIsWakeLockActive(false);
+        toast({ title: t('wakeLockReleasedToastTitle'), description: t('wakeLockReleasedToastDescription') });
+    } else {
+        try {
+            wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
+            setIsWakeLockActive(true);
+            toast({ title: t('wakeLockAcquiredToastTitle'), description: t('wakeLockAcquiredToastDescription') });
+            
+            wakeLockSentinelRef.current.addEventListener('release', () => {
+              // This can happen if the page visibility changes, for example.
+              setIsWakeLockActive(false);
+              wakeLockSentinelRef.current = null;
+            });
+
+        } catch (err) {
+            console.error(err);
+            toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: (err as Error).message });
+        }
+    }
+  }, [toast, t]);
+
+  const handleClear = () => {
     form.reset(defaultFormValues);
     setResult(null);
     setRouteError(null);
-    setSelectedRoute(0);
-  }
-  
-  const handleMapClick = async (coords: Point) => {
-    startTransition(async () => {
-      const { name, error } = await reverseGeocode(coords);
-      if (error) {
-        toast({
-          variant: 'destructive',
-          title: t('errorTitle'),
-          description: t('reverseGeocodeErrorToast'),
-        });
-        return;
-      }
-      if (name) {
-        const stops = form.getValues('stops');
-        const emptyStopIndex = stops.findIndex(stop => stop.value === '');
-        
-        let toastDescription = '';
-        if (emptyStopIndex !== -1) {
-          form.setValue(`stops.${emptyStopIndex}.value`, name, { shouldValidate: true });
-          toastDescription = t('stopSetToast', {number: emptyStopIndex + 1, name});
-        } else {
-          insert(stops.length - 1, { value: name });
-          toastDescription = t('newStopToast', {name});
-        }
-        toast({
-          title: t('locationAddedToast'),
-          description: toastDescription,
-        });
-      }
-    });
   };
 
-  const handleUseMyLocation = () => {
-    startTransition(() => {
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const { latitude, longitude } = position.coords;
-                const { name, error } = await reverseGeocode({ lat: latitude, lng: longitude });
-
-                if (error) {
-                    toast({
-                        variant: "destructive",
-                        title: t('errorTitle'),
-                        description: t('reverseGeocodeErrorToast'),
-                    });
-                    return;
-                }
-
-                if (name) {
-                    form.setValue('stops.0.value', name, { shouldValidate: true });
-                    toast({
-                        title: t('locationAddedToast'),
-                        description: t('stopSetToast', {number: 1, name}),
-                    });
-                }
-            },
-            () => {
-                toast({
-                    variant: "destructive",
-                    title: t('errorTitle'),
-                    description: t('geolocationErrorToast'),
-                });
-            }
-        );
-    });
-  };
-  
-  // Expose to window for mobile button
-  useEffect(() => {
-    (window as any).handleUseMyLocation = handleUseMyLocation;
-    return () => {
-        delete (window as any).handleUseMyLocation;
+  const handleSwapStops = () => {
+    const stops = form.getValues("stops");
+    if (stops.length >= 2) {
+      swap(0, stops.length - 1);
     }
-  }, [handleUseMyLocation]);
+  };
 
-  function handleExportGPX() {
-    if (!result || !result.routes[selectedRoute]) return;
-
-    const route = result.routes[selectedRoute];
-    const points = polyline.decode(route.geometry);
-
-    const gpxPoints = points.map((p: number[]) => `<trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>`).join('\n');
+  const handleExportGPX = () => {
+    if (!result) return;
     
-    const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="GeoDistance Finder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
-<trk>
-<name>Exported Route</name>
-<trkseg>
-  ${gpxPoints}
-</trkseg>
-</trk>
-</gpx>`;
+    const selectedRouteData = result.routes[selectedRoute];
+    
+    const points = selectedRouteData.legs.flatMap(leg =>
+        polyline.decode(leg.steps[0].geometry).map(p => ({lat: p[0], lon: p[1]}))
+    );
 
-    const blob = new Blob([gpxContent], { type: 'application/gpx+xml' });
+    let gpx = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GeoDistanceFinder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <metadata>
+    <name>Route</name>
+  </metadata>
+  <trk>
+    <name>Exported Route</name>
+    <trkseg>
+`;
+
+    selectedRouteData.legs.forEach(leg => {
+      leg.steps.forEach(step => {
+        const stepPoints = polyline.decode(step.geometry);
+        stepPoints.forEach(p => {
+          gpx += `      <trkpt lat="${p[0]}" lon="${p[1]}"></trkpt>\n`;
+        });
+      });
+    });
+
+    gpx += `    </trkseg>
+  </trk>
+</gpx>`;
+    
+    const blob = new Blob([gpx], { type: 'application/gpx+xml' });
     const href = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = href;
@@ -699,7 +818,7 @@ export default function GeoDistanceFinderPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(href);
-  }
+  };
 
   const handleImportGPX = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -707,619 +826,358 @@ export default function GeoDistanceFinderPage() {
 
     const reader = new FileReader();
     reader.onload = async (e) => {
-      const gpxContent = e.target?.result;
-      if (typeof gpxContent !== 'string') return;
+        const gpxContent = e.target?.result;
+        if (typeof gpxContent !== 'string') return;
+        
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(gpxContent, "text/xml");
+        
+        const trkpts = xmlDoc.getElementsByTagName('trkpt');
+        if (trkpts.length < 2) {
+            toast({ variant: 'destructive', title: "GPX Error", description: "GPX file must contain at least 2 track points." });
+            return;
+        }
 
-      startTransition(async () => {
         try {
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(gpxContent, "text/xml");
-          
-          let pointsToGeocode: { lat: number; lng: number }[] = [];
+            const startCoords = { lat: parseFloat(trkpts[0].getAttribute('lat')!), lng: parseFloat(trkpts[0].getAttribute('lon')!) };
+            const endCoords = { lat: parseFloat(trkpts[trkpts.length - 1].getAttribute('lat')!), lng: parseFloat(trkpts[trkpts.length - 1].getAttribute('lon')!) };
+            
+            const [startLoc, endLoc] = await Promise.all([reverseGeocode(startCoords), reverseGeocode(endCoords)]);
 
-          // Prefer <wpt> for explicit waypoints
-          let waypoints = Array.from(xmlDoc.getElementsByTagName("wpt"));
-          if (waypoints.length > 0) {
-            pointsToGeocode = waypoints.map(pt => ({
-              lat: parseFloat(pt.getAttribute("lat")!),
-              lng: parseFloat(pt.getAttribute("lon")!),
-            }));
-          } else {
-            // Fallback to <trkpt> if no <wpt> are found
-            const trackpoints = Array.from(xmlDoc.getElementsByTagName("trkpt"));
-            if (trackpoints.length >= 2) {
-                // Sample up to 10 points from the track
-                const maxStops = 10;
-                if (trackpoints.length <= maxStops) {
-                    pointsToGeocode = trackpoints.map(pt => ({ lat: parseFloat(pt.getAttribute("lat")!), lng: parseFloat(pt.getAttribute("lon")!) }));
-                } else {
-                    const step = Math.floor((trackpoints.length -1) / (maxStops - 1));
-                    for (let i = 0; i < maxStops; i++) {
-                        const index = Math.min(i * step, trackpoints.length - 1);
-                        const pt = trackpoints[index];
-                        pointsToGeocode.push({ lat: parseFloat(pt.getAttribute("lat")!), lng: parseFloat(pt.getAttribute("lon")!) });
-                    }
-                     // Always include the very last point
-                    if (pointsToGeocode[pointsToGeocode.length - 1] !== trackpoints[trackpoints.length - 1]) {
-                        const lastPt = trackpoints[trackpoints.length - 1];
-                        pointsToGeocode[pointsToGeocode.length - 1] = { lat: parseFloat(lastPt.getAttribute("lat")!), lng: parseFloat(lastPt.getAttribute("lon")!) };
-                    }
-                }
+            if (startLoc.error || endLoc.error) {
+                throw new Error("Could not reverse geocode GPX points.");
             }
-          }
-          
-          if (pointsToGeocode.length < 2) {
-            toast({ variant: "destructive", title: "Error", description: "GPX file must contain at least two points." });
-            return;
-          }
 
-          const locationNames = await Promise.all(
-            pointsToGeocode.map(point => reverseGeocode({ lat: point.lat, lng: point.lng }))
-          );
+            form.reset({
+                ...form.getValues(),
+                stops: [
+                    { value: startLoc.name! },
+                    { value: endLoc.name! }
+                ]
+            });
 
-          const validStops = locationNames
-            .map(loc => loc.name)
-            .filter((name): name is string => !!name)
-            .map(name => ({ value: name }));
-
-          if (validStops.length < 2) {
-            toast({ variant: "destructive", title: "Error", description: "Could not determine location names from GPX points." });
-            return;
-          }
-
-          replace(validStops);
-          
-          toast({ title: "GPX Imported", description: `${validStops.length} stops have been added to your route.` });
+            toast({ title: "GPX Imported", description: "Route start and end points have been set."});
 
         } catch (error) {
-          toast({ variant: "destructive", title: "Error", description: "Failed to parse GPX file." });
-          console.error(error);
+            toast({ variant: 'destructive', title: "GPX Import Failed", description: error instanceof Error ? error.message : "Could not read start/end points." });
         }
-      });
     };
     reader.readAsText(file);
-    if(event.target) event.target.value = '';
-  };
-
-
-  function handleSwapStops() {
-      if (fields.length < 2) return;
-      const stops = form.getValues('stops');
-      const startValue = stops[0].value;
-      const endValue = stops[stops.length - 1].value;
-      form.setValue(`stops.0.value`, endValue);
-      form.setValue(`stops.${stops.length - 1}.value`, startValue);
-  }
-  
-  const handleStartNavigation = () => {
-    if (isMobileView) setShowNavControls(true);
-    setCurrentStepIndex(0);
-    setIsNavigating(true);
+    if(fileInputRef.current) fileInputRef.current.value = "";
   };
   
-    const releaseWakeLock = async () => {
-        if (wakeLockSentinelRef.current) {
-            await wakeLockSentinelRef.current.release();
-            wakeLockSentinelRef.current = null;
-            setIsWakeLockActive(false);
-        }
-    };
+  const simulationState = useRef({
+      intervalId: null as NodeJS.Timeout | null,
+      stepIndex: 0,
+      pointIndex: 0,
+      isPaused: false,
+  });
 
-  const handleExitNavigation = () => {
-    setIsNavigating(false);
-    setUserLocation(null);
-    setIsSimulating(false);
-    setSimulationPointIndex(0);
-    releaseWakeLock();
-  };
+  const handleSimulateRoute = useCallback(() => {
+    if (!result) return;
 
-  const handleToggleSimulation = () => {
-    if (!isSimulating && simulationPointIndex === 0) {
-      setCurrentStepIndex(0);
+    const sim = simulationState.current;
+    if (sim.intervalId) { // Already simulating, so pause/resume
+        sim.isPaused = !sim.isPaused;
+        return;
     }
-    setIsSimulating(prev => !prev);
-  };
-  
-  const handleNavNext = () => {
-    setCurrentStepIndex(prev => Math.min(prev + 1, allSteps.length - 1));
-  };
 
-  const handleNavPrev = () => {
-    setCurrentStepIndex(prev => Math.max(prev - 1, 0));
-  };
-
-  const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen();
-        setIsFullscreen(true);
-    } else {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-            setIsFullscreen(false);
-        }
-    }
-  };
-
-    const handleToggleWakeLock = async () => {
-        if (!('wakeLock' in navigator)) {
-            toast({
-                variant: 'destructive',
-                title: t('errorTitle'),
-                description: t('wakeLockNotSupportedToast'),
-            });
-            return;
-        }
-
-        if (wakeLockSentinelRef.current) {
-            await releaseWakeLock();
-            toast({ title: t('wakeLockReleasedToastTitle'), description: t('wakeLockReleasedToastDescription') });
-
-        } else {
-            try {
-                wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
-                setIsWakeLockActive(true);
-                toast({ title: t('wakeLockAcquiredToastTitle'), description: t('wakeLockAcquiredToastDescription') });
-
-                wakeLockSentinelRef.current.addEventListener('release', () => {
-                    // This can happen if the user switches tabs, minimizes the browser, etc.
-                    setIsWakeLockActive(false);
-                    wakeLockSentinelRef.current = null;
-                });
-            } catch (err: any) {
-                toast({
-                    variant: 'destructive',
-                    title: t('errorTitle'),
-                    description: `${t('wakeLockErrorToast')}: ${err.message}`,
-                });
-            }
-        }
-    };
+    sim.stepIndex = 0;
+    sim.pointIndex = 0;
+    sim.isPaused = false;
     
-    // Add visibility change listener to re-acquire wake lock if needed
-    useEffect(() => {
-        const handleVisibilityChange = async () => {
-            if (wakeLockSentinelRef.current !== null && document.visibilityState === 'visible') {
-                try {
-                     wakeLockSentinelRef.current = await navigator.wakeLock.request('screen');
-                     setIsWakeLockActive(true);
-                } catch(e) {
-                    // ignore
-                }
-            }
-        };
+    const allRoutePoints = navigationSteps.flatMap(step => polyline.decode(step.geometry).map(p => ({ lat: p[0], lng: p[1] })));
 
-        if (isNavigating) {
-            document.addEventListener('visibilitychange', handleVisibilityChange);
+    const moveNext = () => {
+        if (sim.isPaused) return;
+
+        setUserLocation(allRoutePoints[sim.pointIndex]);
+
+        // Check if user has "reached" the maneuver point of the current step
+        const currentStepManeuver: Point = {
+          lat: navigationSteps[sim.stepIndex].maneuver.location[1],
+          lng: navigationSteps[sim.stepIndex].maneuver.location[0]
+        };
+        if (haversineDistance(allRoutePoints[sim.pointIndex], currentStepManeuver) < 20) { // 20m threshold
+           if(sim.stepIndex < navigationSteps.length -1) {
+             sim.stepIndex++;
+             setCurrentStepIndex(sim.stepIndex);
+           }
         }
 
-        return () => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-        };
-    }, [isNavigating]);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-        setIsFullscreen(!!document.fullscreenElement);
+        sim.pointIndex++;
+        if (sim.pointIndex >= allRoutePoints.length) {
+            if (sim.intervalId) clearInterval(sim.intervalId);
+            sim.intervalId = null;
+        }
     };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+
+    sim.intervalId = setInterval(moveNext, 500); // Move every 0.5s
+  }, [result, navigationSteps]);
+
+  const handlePauseSimulation = useCallback(() => {
+      const sim = simulationState.current;
+      sim.isPaused = !sim.isPaused;
   }, []);
-  
-    // Real-time navigation logic
+
+  const stopSimulation = useCallback(() => {
+      const sim = simulationState.current;
+      if (sim.intervalId) {
+          clearInterval(sim.intervalId);
+          sim.intervalId = null;
+      }
+      simulationState.current = { intervalId: null, stepIndex: 0, pointIndex: 0, isPaused: false };
+  }, []);
+
+
   useEffect(() => {
-    if (isNavigating && !isSimulating) {
-      watchIdRef.current = navigator.geolocation.watchPosition(
-        (position) => {
-          const newLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
-          setUserLocation(newLocation);
-
-          if (allSteps.length > 0 && currentStepIndex < allSteps.length - 1) {
-            const nextStep = allSteps[currentStepIndex + 1];
-            const nextManeuverPoint = {
-              lat: nextStep.maneuver.location[1],
-              lng: nextStep.maneuver.location[0],
-            };
-            
-            const distanceToManeuver = haversineDistance(newLocation, nextManeuverPoint);
-
-            // If user is within 20 meters of the next maneuver, advance to it
-            if (distanceToManeuver < 20) {
-              setCurrentStepIndex(i => i + 1);
-            }
-          }
-        },
-        (error) => {
-          console.error("Geolocation watch error:", error);
-          toast({
-            variant: "destructive",
-            title: t('errorTitle'),
-            description: t('geolocationErrorToast'),
-          });
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-      );
-    } else {
-      if (watchIdRef.current !== null) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-        watchIdRef.current = null;
-      }
-    }
-
+    // Cleanup simulation on component unmount or exit navigation
     return () => {
-      if (watchIdRef.current !== null) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-        watchIdRef.current = null;
-      }
+        stopSimulation();
     };
-  }, [isNavigating, isSimulating, allSteps, currentStepIndex, t, toast]);
+  }, [stopSimulation]);
 
-    // Route simulation logic
-    const fullRoutePolyline = useMemo(() => {
-        if (!result?.routes[selectedRoute]) return [];
-        const decoded = polyline.decode(result.routes[selectedRoute].geometry);
-        return decoded.map(p => ({ lat: p[0], lng: p[1] }));
-    }, [result, selectedRoute]);
-    
-    useEffect(() => {
-        if (!isSimulating) return;
-    
-        const simulationInterval = setInterval(() => {
-            setSimulationPointIndex(prevIndex => {
-                const nextIndex = prevIndex + 1; // Speed of simulation
-    
-                if (nextIndex >= fullRoutePolyline.length) {
-                    setIsSimulating(false);
-                    return prevIndex;
-                }
-    
-                const currentSimPoint = fullRoutePolyline[nextIndex];
-                setUserLocation(currentSimPoint);
-    
-                // Check if we need to advance the step
-                if (currentStepIndex < allSteps.length - 1) {
-                    const nextStep = allSteps[currentStepIndex + 1];
-                    const nextStepPolyline = polyline.decode(nextStep.geometry).map(p => ({ lat: p[0], lng: p[1] }));
-                    
-                    // Simple check if the current sim point is close to the start of the next step's geometry
-                    if (nextStepPolyline.length > 0) {
-                        const distanceToNextStepStart = haversineDistance(currentSimPoint, nextStepPolyline[0]);
-                        if (distanceToNextStepStart < 10) { // 10 meters threshold
-                            setCurrentStepIndex(i => i + 1);
-                        }
-                    }
-                }
-    
-                return nextIndex;
-            });
-        }, 50); // Update every 50ms
-    
-        return () => clearInterval(simulationInterval);
-    }, [isSimulating, fullRoutePolyline, allSteps, currentStepIndex]);
-  
-  const currentStep = allSteps[currentStepIndex];
-  
-  const distanceToNextManeuver = useMemo(() => {
-    if (!userLocation || !currentStep) return currentStep?.distance || 0;
-    
-    // Find the closest point on the current step's geometry to the user's location
-    const stepPolyline = polyline.decode(currentStep.geometry).map(p => ({ lat: p[0], lng: p[1] }));
-    
-    let minDist = Infinity;
-    let closestPointIndex = -1;
 
-    for (let i = 0; i < stepPolyline.length; i++) {
-        const dist = haversineDistance(userLocation, stepPolyline[i]);
-        if (dist < minDist) {
-            minDist = dist;
-            closestPointIndex = i;
-        }
+  const nextStep = () => setCurrentStepIndex(prev => Math.min(prev + 1, navigationSteps.length - 1));
+  const prevStep = () => setCurrentStepIndex(prev => Math.max(prev - 1, 0));
+
+  const currentStep = navigationSteps[currentStepIndex];
+  
+  if (navigationMode) {
+    if (!result) return null; // Should not happen
+
+    const totalDistance = result.routes[selectedRoute].distance;
+    const distanceTraveledInCurrentLeg = navigationSteps
+        .slice(0, currentStepIndex)
+        .reduce((acc, step) => acc + step.distance, 0);
+
+    const remainingDistanceInCurrentLeg = result.routes[selectedRoute].legs
+      .reduce((acc, leg) => acc + leg.distance, 0) - distanceTraveledInCurrentLeg;
+
+    const progress = (distanceTraveledInCurrentLeg / totalDistance) * 100;
+    
+    let userBearing = 0; // Placeholder for bearing
+    if (userLocation && (window as any).lastUserLocation) {
+        // Very basic bearing calculation
+        const p1 = (window as any).lastUserLocation;
+        const p2 = userLocation;
+        const angle = Math.atan2(p2.lng - p1.lng, p2.lat - p1.lat);
+        userBearing = angle * (180 / Math.PI);
     }
-    
-    if (closestPointIndex === -1) return currentStep.distance;
+    (window as any).lastUserLocation = userLocation;
 
-    // Calculate distance from the closest point on the polyline to the end of the step
-    let remainingStepDistance = 0;
-    for (let i = closestPointIndex; i < stepPolyline.length - 1; i++) {
-        remainingStepDistance += haversineDistance(stepPolyline[i], stepPolyline[i + 1]);
-    }
-    
-    return remainingStepDistance;
-  }, [userLocation, currentStep]);
-
-
-  const nextSteps = allSteps.slice(currentStepIndex + 1, currentStepIndex + 4);
-  const totalDistance = result?.routes[selectedRoute]?.distance || 0;
-  
-  const distanceTraveled = useMemo(() => {
-    if (currentStepIndex === 0) return 0;
-    // Distance of all completed steps
-    const completedStepsDistance = allSteps.slice(0, currentStepIndex).reduce((acc, step) => acc + step.distance, 0);
-    // Distance covered in the current step
-    const coveredDistanceInCurrentStep = (currentStep?.distance || 0) - distanceToNextManeuver;
-
-    return completedStepsDistance + coveredDistanceInCurrentStep;
-  }, [allSteps, currentStepIndex, currentStep, distanceToNextManeuver]);
-  
-  const remainingDistance = totalDistance - distanceTraveled;
-
-  const formAndResultsProps = {
-    form,
-    fields,
-    remove,
-    insert,
-    handleSwapStops,
-    handleImportGPX,
-    handleClear,
-    fileInputRef,
-    result,
-    selectedRoute,
-    setSelectedRoute,
-    hoveredRoute,
-    setHoveredRoute,
-    getDistance,
-    formatDuration,
-    handleStartNavigation,
-    handleExportGPX,
-    allSteps,
-    getStepInfo,
-    isPending,
-    routeError,
-    onSubmit,
-    isMobileView,
-    setIsMobileView,
-    showControls: showNavControls,
-    setShowControls: setShowNavControls,
-  };
-
-  const NavigationPanelContent = ({ isMobile = false }) => {
-    if (!currentStep) return (
-      <div className="flex flex-col items-center justify-center h-full text-center p-4">
-        <p>{t('noDirections')}</p>
-      </div>
-    );
-  
-    const ManeuverIcon = getManeuverIcon(currentStep.maneuver);
-  
-    return (
-      <>
-        {isMobile && (
-          <div className="p-4 border-b">
-            <h3 className="text-lg font-semibold">{t('navigationModeTitle')}</h3>
-            <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
-          </div>
-        )}
-        <div className={cn("flex-grow flex flex-col justify-between", isMobile ? "p-4" : "p-0")}>
-          {/* Main instruction panel */}
-          <div className="bg-primary text-primary-foreground rounded-lg p-4 flex items-start gap-4">
-            <ManeuverIcon className="w-12 h-12 md:w-16 md:h-16 shrink-0" />
-            <div className="space-y-1 overflow-hidden">
-              <p className="text-3xl md:text-4xl font-bold">{getDistanceString(distanceToNextManeuver, 1)}</p>
-              <p className="text-lg md:text-xl font-semibold truncate">{currentStep.maneuver.instruction}</p>
-            </div>
-          </div>
-  
-          {/* Next steps list */}
-          <div className="my-4">
-            <p className="text-sm font-semibold text-muted-foreground mb-2 px-2">{t('upNext')}</p>
-            <ScrollArea className={cn(isMobile ? "h-16" : "h-48")}>
-              <div className="space-y-1">
-                {nextSteps.length > 0 ? nextSteps.map((step, index) => {
-                  const NextManeuverIcon = getManeuverIcon(step.maneuver);
-                  return (
-                    <div key={index} className="flex items-center gap-4 p-2 rounded-md">
-                      <NextManeuverIcon className="w-6 h-6 text-muted-foreground shrink-0" />
-                      <div className="flex-grow overflow-hidden">
-                        <p className="text-sm font-medium truncate">{step.maneuver.instruction}</p>
-                        <p className="text-xs text-muted-foreground">{getDistanceString(step.distance)}</p>
-                      </div>
-                    </div>
-                  )
-                }) : (
-                  <div className="p-2 text-sm text-muted-foreground">You have arrived.</div>
-                )}
-              </div>
-            </ScrollArea>
-          </div>
-  
-          {/* Progress and Controls */}
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Progress value={(currentStepIndex + 1) / allSteps.length * 100} className="h-2"/>
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{t('stepProgress', { current: currentStepIndex + 1, total: allSteps.length })}</span>
-                <span>{t('remainingDistance')}: {getDistanceString(remainingDistance, 2)}</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={handleNavPrev} disabled={currentStepIndex === 0}>
-                <ChevronLeft />{t('prevButton')}
-              </Button>
-              <Button onClick={handleNavNext} disabled={currentStepIndex === allSteps.length - 1}>
-                {t('nextButton')}<ChevronRight />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </>
-    );
-  };
-
-  if (isNavigating) {
-    const desktopNavPanel = (
-      <div className="bg-background/90 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col h-full p-6 overflow-y-auto pointer-events-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <RouteIcon className="w-8 h-8 text-primary" />
-          <div>
-            <h2 className="text-xl font-headline font-bold">{t('navigationModeTitle')}</h2>
-            <p className="text-sm text-muted-foreground">{t('navigationModeDescription')}</p>
-          </div>
-        </div>
-        <NavigationPanelContent />
-      </div>
-    );
-  
     const mobileNavPanel = (
-        <div
-            className={cn(
-            "fixed bottom-0 left-0 right-0 z-[2000] pointer-events-none p-2",
-            "landscape:top-0 landscape:bottom-auto landscape:left-auto landscape:right-0 landscape:w-[40vw] landscape:h-full landscape:p-2"
-            )}
-        >
-            <div
-                className={cn(
-                    "bg-background/95 backdrop-blur-sm rounded-xl shadow-2xl flex flex-col pointer-events-auto transition-transform duration-300 ease-in-out",
-                    "h-[35dvh] portrait:w-full",
-                    "landscape:h-full landscape:w-full",
-                    !showNavControls && "translate-y-full landscape:translate-y-0 landscape:translate-x-full"
-                )}
-                >
-                <NavigationPanelContent isMobile={true} />
+      <div className="absolute bottom-0 left-0 right-0 z-[1000] p-2 bg-background/80 backdrop-blur-sm rounded-t-lg">
+        <div className="flex flex-col gap-4 p-4 rounded-lg shadow-xl">
+           <div className="flex justify-between items-start">
+            <div>
+              <p className="text-sm text-muted-foreground">{t('upNext')}</p>
+              <p className="text-xl font-bold">{currentStep.maneuver.instruction}</p>
             </div>
-        </div>
-    );
+            <div className="text-right">
+              <p className="text-3xl font-bold">{getSmallDistance(currentStep.distance)}</p>
+            </div>
+           </div>
 
-    return (
-      <div className="h-screen w-screen bg-background text-foreground relative">
-        <main className="h-full w-full">
-          <GeoMap
-            waypoints={result?.waypoints}
-            routes={result?.routes}
-            selectedRoute={selectedRoute}
-            currentStepId={currentStep?.id}
-            landmarks={result?.landmarks}
-            userLocation={userLocation}
-          />
-           <div className="absolute top-4 left-4 z-[2100] flex flex-col gap-2 pointer-events-auto">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button onClick={handleExitNavigation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                    <X />
-                    <span className="sr-only">{t('exitNavigationButton')}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right"><p>{t('exitNavigationButton')}</p></TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button onClick={handleToggleFullscreen} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                    {isFullscreen ? <Minimize /> : <Maximize />}
-                    <span className="sr-only">{t('fullscreenButton')}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="right"><p>{t('fullscreenButton')}</p></TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                  <Button onClick={handleToggleSimulation} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                      {isSimulating ? <Pause /> : <FastForward />}
-                      <span className="sr-only">{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</span>
-                  </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right"><p>{isSimulating ? t('pauseSimulationButton') : t('simulateRouteButton')}</p></TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                  <TooltipTrigger asChild>
-                      <Button onClick={handleToggleWakeLock} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                          {isWakeLockActive ? <EyeOff /> : <Eye />}
-                          <span className="sr-only">{isWakeLockActive ? t('wakeLockReleasedToastTitle') : t('wakeLockAcquiredToastTitle')}</span>
-                      </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">
-                      <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
-                  </TooltipContent>
-              </Tooltip>
-
-              {isMobileView && (
-                 <Tooltip>
-                 <TooltipTrigger asChild>
-                   <Button onClick={() => setShowNavControls(prev => !prev)} variant="ghost" size="icon" className="bg-background/80 hover:bg-background/90 text-foreground backdrop-blur-sm rounded-full">
-                     <PanelTopOpen className={cn("transition-transform", showNavControls && "rotate-180")} />
-                     <span className="sr-only">{t('showControlsButton')}</span>
-                   </Button>
-                 </TooltipTrigger>
-                 <TooltipContent side="right"><p>{t('showControlsButton')}</p></TooltipContent>
-               </Tooltip>
-              )}
-            </TooltipProvider>
-          </div>
-          {isMobileView ? mobileNavPanel : (
-            <div className="absolute top-0 right-0 h-full w-[400px] p-4 z-[1000] pointer-events-auto">
-              <div className="h-full w-full relative">
-                  {desktopNavPanel}
+           <div className="flex items-center gap-4">
+              <Progress value={progress} className="h-2" />
+              <div className="flex flex-col items-end">
+                <p className="text-sm font-semibold whitespace-nowrap">{getDistance(remainingDistanceInCurrentLeg)}</p>
+                <p className="text-xs text-muted-foreground">{t('remainingDistance')}</p>
               </div>
+           </div>
+           
+           <div className="flex justify-between items-center">
+            <p className="text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
+            
+            <div className="flex items-center gap-2">
+              <Button size="icon" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
+                <ChevronLeft />
+                <span className="sr-only">{t('prevButton')}</span>
+              </Button>
+              <Button size="icon" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                <ChevronRight />
+                <span className="sr-only">{t('nextButton')}</span>
+              </Button>
+               <Button size="icon" variant="ghost" onClick={() => setShowControls(s => !s)}>
+                  {showControls ? <EyeOff /> : <Eye />}
+                  <span className="sr-only">{showControls ? t('hideControlsButton') : t('showControlsButton')}</span>
+               </Button>
             </div>
+           </div>
+
+          {showControls && (
+             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t">
+                  <Button variant="destructive" onClick={handleExitNavigation}>
+                    <X /> {t('exitNavigationButton')}
+                  </Button>
+                  <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
+                    <Maximize /> {t('fullscreenButton')}
+                  </Button>
+                  <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
+                    {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
+                    {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
+                  </Button>
+                  <TooltipProvider>
+                      <Tooltip>
+                          <TooltipTrigger asChild>
+                              <Button variant="outline" onClick={handleToggleWakeLock}>
+                                  {isWakeLockActive ? <EyeOff /> : <Eye />}
+                                  {isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}
+                              </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                              <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
+                          </TooltipContent>
+                      </Tooltip>
+                  </TooltipProvider>
+             </div>
           )}
-        </main>
+        </div>
       </div>
     );
-  }
-  
-  if (isMobileView) {
-    return (
-      <div className="h-[100dvh] w-screen flex flex-col">
-        <main className="flex-grow relative">
-          <GeoMap
-            waypoints={result?.waypoints}
-            routes={result?.routes}
-            selectedRoute={selectedRoute}
-            hoveredRoute={hoveredRoute}
-            onMapClick={handleMapClick}
-            landmarks={result?.landmarks}
-          />
-          <div className={cn("absolute z-[1001] inset-0 pointer-events-none", isMobileView && "flex flex-col")}>
-            {result && (
-              <div className="flex-grow" onClick={() => showNavControls && setShowNavControls(false)} />
-            )}
-            {!result && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-auto">
-                <Button variant="outline" onClick={() => setShowNavControls(prev => !prev)} className="bg-background/80 backdrop-blur-sm shadow-lg">
-                  <PanelTopOpen className="mr-2" />
-                  {showNavControls ? t('hideControlsButton') : t('showControlsButton')}
-                </Button>
-              </div>
-            )}
-            <div
-              className={cn(
-                "bg-background border-t rounded-t-lg shadow-2xl transition-transform duration-300 ease-in-out pointer-events-auto",
-                showNavControls ? "translate-y-0" : "translate-y-full",
-                "portrait:h-[90dvh]",
-                "landscape:h-full landscape:w-[40vw] landscape:fixed landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none",
-                showNavControls ? "landscape:translate-x-0" : "landscape:-translate-x-full"
-              )}
-            >
-              <div className="p-4 border-b items-center justify-between hidden landscape:flex">
+    
+    const desktopNavPanel = (
+       <Card className="w-full max-w-sm">
+          <CardHeader>
+              <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="text-lg font-semibold">{t('title')}</h3>
-                  <p className="text-sm text-muted-foreground">{t('description')}</p>
+                  <CardTitle>{t('navigationModeTitle')}</CardTitle>
+                  <CardDescription>{t('navigationModeDescription')}</CardDescription>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setShowNavControls(false)}>
-                  <X />
-                </Button>
+                {isRecalculating && <Loader2 className="animate-spin text-primary" />}
               </div>
-              <div
-                className="absolute top-2 left-1/2 -translate-x-1/2 h-1.5 w-12 bg-muted-foreground/20 rounded-full cursor-pointer landscape:hidden"
-                onClick={() => setShowNavControls(false)}
-              />
-              <div className={cn("flex-grow min-h-0", "landscape:pt-0 pt-8")}>
-                  <FormAndResultsContent {...formAndResultsProps} />
+          </CardHeader>
+          <CardContent className="space-y-4">
+              <div className="bg-muted p-4 rounded-lg text-center">
+                  <p className="text-sm text-muted-foreground">{t('upNext')}</p>
+                  <p className="text-2xl font-bold">{currentStep.maneuver.instruction}</p>
+                  <p className="text-4xl font-bold mt-2">{getSmallDistance(currentStep.distance)}</p>
               </div>
-            </div>
+              <div className="flex items-center gap-4">
+                  <Progress value={progress} className="h-2 flex-grow" />
+                  <div className="text-right">
+                      <p className="font-semibold">{getDistance(remainingDistanceInCurrentLeg)}</p>
+                      <p className="text-xs text-muted-foreground">{t('remainingDistance')}</p>
+                  </div>
+              </div>
+              <p className="text-center text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
+          </CardContent>
+          <CardFooter className="flex-col gap-2">
+              <div className="flex justify-center w-full gap-2">
+                  <Button size="icon" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
+                      <ChevronLeft />
+                  </Button>
+                  <Button size="icon" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                      <ChevronRight />
+                  </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
+                  <Button variant="destructive" onClick={handleExitNavigation}>
+                      <X /> {t('exitNavigationButton')}
+                  </Button>
+                   <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
+                    <Maximize /> {t('fullscreenButton')}
+                  </Button>
+                  <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
+                    {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
+                    {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
+                  </Button>
+                   <TooltipProvider>
+                      <Tooltip>
+                          <TooltipTrigger asChild>
+                              <Button variant="outline" onClick={handleToggleWakeLock}>
+                                  {isWakeLockActive ? <EyeOff /> : <Eye />}
+                              </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                              <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
+                          </TooltipContent>
+                      </Tooltip>
+                  </TooltipProvider>
+              </div>
+          </CardFooter>
+      </Card>
+    );
+
+    return (
+      <div className="w-screen h-screen relative">
+          <GeoMap
+              routes={result.routes}
+              selectedRoute={selectedRoute}
+              currentStepId={`route-${selectedRoute}-leg-0-step-${currentStepIndex}`}
+              userLocation={userLocation}
+              followUser={followUser}
+              onMapInteraction={() => setFollowUser(false)}
+              userBearing={userBearing}
+          />
+
+          {/* Mobile Navigation UI */}
+          {isMobileView && mobileNavPanel}
+          
+          {/* Desktop Navigation UI */}
+           <div className={cn(
+              "absolute top-0 right-0 h-full p-4 flex items-center justify-end z-[1000]",
+              isMobileView && "hidden"
+            )}>
+              {desktopNavPanel}
           </div>
-        </main>
+
+           {/* Common Navigation Controls */}
+           <div className="absolute top-4 right-4 z-[1001] flex flex-col gap-2">
+                {!followUser && (
+                    <Button size="icon" onClick={() => setFollowUser(true)}>
+                        <Crosshair />
+                    </Button>
+                )}
+            </div>
       </div>
     );
   }
-  
+
   return (
-    <div className="grid grid-cols-[450px_1fr] h-screen">
-      <Card className="rounded-none border-0 border-r flex flex-col h-full">
-        <FormAndResultsContent {...formAndResultsProps} />
-      </Card>
-      <main className="h-screen w-full">
+    <main className={cn(
+      "h-screen w-screen grid transition-all duration-300",
+      isMobileView ? "grid-rows-[1fr_auto]" : "grid-cols-[30rem_1fr]",
+    )}>
+      <div className={cn(
+        "bg-card text-card-foreground flex flex-col h-full",
+        isMobileView && "overflow-y-auto"
+      )}>
+        <FormAndResultsContent
+          form={form}
+          fields={fields}
+          remove={remove}
+          insert={insert}
+          handleSwapStops={handleSwapStops}
+          handleImportGPX={handleImportGPX}
+          handleClear={handleClear}
+          fileInputRef={fileInputRef}
+          result={result}
+          selectedRoute={selectedRoute}
+          setSelectedRoute={setSelectedRoute}
+          hoveredRoute={hoveredRoute}
+          setHoveredRoute={setHoveredRoute}
+          getDistance={getDistance}
+          formatDuration={formatDuration}
+          handleStartNavigation={handleStartNavigation}
+          handleExportGPX={handleExportGPX}
+          allSteps={allSteps}
+          getStepInfo={getStepInfo}
+          isPending={isPending}
+          routeError={routeError}
+          onSubmit={onSubmit}
+          isMobileView={isMobileView}
+          setIsMobileView={setIsMobileView}
+          showControls={showControls}
+          setShowControls={setShowControls}
+        />
+      </div>
+      
+      <div className={cn(
+        "h-full w-full",
+        isMobileView && "h-full"
+      )}>
         <GeoMap
           waypoints={result?.waypoints}
           routes={result?.routes}
@@ -1328,29 +1186,11 @@ export default function GeoDistanceFinderPage() {
           onMapClick={handleMapClick}
           landmarks={result?.landmarks}
         />
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
 
     
 
-
-
     
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
