@@ -709,7 +709,6 @@ export default function GeoDistanceFinderPage() {
           setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
         },
         (error) => {
-          console.error(`Geolocation watch error: ${error.message} (code: ${error.code})`);
           toast({ variant: 'destructive', title: t('geolocationErrorToast') });
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -1081,7 +1080,7 @@ export default function GeoDistanceFinderPage() {
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
                   </Button>
               </div>
-               <div className="grid grid-cols-2 gap-2 w-full pt-2">
+               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
                   <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
                     <Maximize /> {t('fullscreenButton')}
                   </Button>
@@ -1194,7 +1193,3 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
-    
-
-    
