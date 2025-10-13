@@ -751,7 +751,6 @@ export default function GeoDistanceFinderPage() {
             toast({ title: t('wakeLockAcquiredToastTitle'), description: t('wakeLockAcquiredToastDescription') });
             
             wakeLockSentinelRef.current.addEventListener('release', () => {
-              // This can happen if the page visibility changes, for example.
               setIsWakeLockActive(false);
               wakeLockSentinelRef.current = null;
             });
@@ -929,7 +928,6 @@ export default function GeoDistanceFinderPage() {
 
 
   useEffect(() => {
-    // Cleanup simulation on component unmount or exit navigation
     return () => {
         stopSimulation();
     };
@@ -954,9 +952,8 @@ export default function GeoDistanceFinderPage() {
 
     const progress = (distanceTraveledInCurrentLeg / totalDistance) * 100;
     
-    let userBearing = 0; // Placeholder for bearing
+    let userBearing = 0;
     if (userLocation && (window as any).lastUserLocation) {
-        // Very basic bearing calculation
         const p1 = (window as any).lastUserLocation;
         const p2 = userLocation;
         const angle = Math.atan2(p2.lng - p1.lng, p2.lat - p1.lat);
@@ -965,70 +962,46 @@ export default function GeoDistanceFinderPage() {
     (window as any).lastUserLocation = userLocation;
 
     const mobileNavPanel = (
-      <div className="absolute bottom-0 left-0 right-0 z-[1000] p-2 bg-background/80 backdrop-blur-sm rounded-t-lg">
-        <div className="flex flex-col gap-4 p-4 rounded-lg shadow-xl">
-           <div className="flex justify-between items-start">
-            <div>
-              <p className="text-sm text-muted-foreground">{t('upNext')}</p>
-              <p className="text-xl font-bold">{currentStep.maneuver.instruction}</p>
+      <div className="absolute bottom-0 left-0 right-0 z-[1000] p-1 bg-background/80 backdrop-blur-sm rounded-t-lg">
+        <div className="flex flex-col gap-2 p-2 rounded-lg shadow-xl">
+           <div className="flex justify-between items-start gap-2">
+            <div className="flex-shrink-0">
+                {currentStep && getManeuverIcon(currentStep.maneuver)({ className: "w-8 h-8 text-primary"})}
             </div>
-            <div className="text-right">
-              <p className="text-3xl font-bold">{getSmallDistance(currentStep.distance)}</p>
+            <div className="flex-grow">
+              <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
+              <p className="text-lg font-bold leading-tight">{currentStep?.maneuver.instruction}</p>
+            </div>
+            <div className="text-right flex-shrink-0">
+              <p className="text-2xl font-bold">{getSmallDistance(currentStep?.distance || 0)}</p>
             </div>
            </div>
 
-           <div className="flex items-center gap-4">
-              <Progress value={progress} className="h-2" />
+           <div className="flex items-center gap-2">
+              <Progress value={progress} className="h-1.5" />
               <div className="flex flex-col items-end">
-                <p className="text-sm font-semibold whitespace-nowrap">{getDistance(remainingDistanceInCurrentLeg)}</p>
-                <p className="text-xs text-muted-foreground">{t('remainingDistance')}</p>
+                <p className="text-xs font-semibold whitespace-nowrap">{getDistance(remainingDistanceInCurrentLeg)}</p>
+                <p className="text-[10px] text-muted-foreground -mt-1">{t('remainingDistance')}</p>
               </div>
            </div>
            
-           <div className="flex justify-between items-center">
-            <p className="text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
-            
-            <div className="flex items-center gap-2">
-              <Button size="icon" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
-                <ChevronLeft />
-                <span className="sr-only">{t('prevButton')}</span>
-              </Button>
-              <Button size="icon" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
-                <ChevronRight />
-                <span className="sr-only">{t('nextButton')}</span>
-              </Button>
-               <Button size="icon" variant="ghost" onClick={() => setShowControls(s => !s)}>
-                  {showControls ? <EyeOff /> : <Eye />}
-                  <span className="sr-only">{showControls ? t('hideControlsButton') : t('showControlsButton')}</span>
-               </Button>
-            </div>
-           </div>
-
-          {showControls && (
-             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t">
-                  <Button variant="destructive" onClick={handleExitNavigation}>
-                    <X /> {t('exitNavigationButton')}
-                  </Button>
-                  <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
-                    <Maximize /> {t('fullscreenButton')}
-                  </Button>
-                  <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
-                    {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
-                    {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
-                  </Button>
-                  <TooltipProvider>
-                      <Tooltip>
-                          <TooltipTrigger asChild>
-                              <Button variant="outline" onClick={handleToggleWakeLock}>
-                                  {isWakeLockActive ? <EyeOff /> : <Eye />}
-                                  {isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}
-                              </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                              <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
-                          </TooltipContent>
-                      </Tooltip>
-                  </TooltipProvider>
+           {showControls && (
+             <div className="flex justify-between items-center">
+              <p className="text-[10px] text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
+              
+              <div className="flex items-center gap-1">
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={prevStep} disabled={currentStepIndex === 0}>
+                  <ChevronLeft />
+                  <span className="sr-only">{t('prevButton')}</span>
+                </Button>
+                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                  <ChevronRight />
+                  <span className="sr-only">{t('nextButton')}</span>
+                </Button>
+                <Button variant="destructive" size="sm" onClick={handleExitNavigation}>
+                    <X className="w-4 h-4"/>
+                </Button>
+              </div>
              </div>
           )}
         </div>
@@ -1063,23 +1036,23 @@ export default function GeoDistanceFinderPage() {
           </CardContent>
           <CardFooter className="flex-col gap-2">
                <div className="grid grid-cols-2 gap-2 w-full">
-                  <Button size="icon" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
-                      <ChevronLeft />
+                  <Button size="lg" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
+                      <ChevronLeft /> {t('prevButton')}
                   </Button>
-                  <Button size="icon" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
-                      <ChevronRight />
+                  <Button size="lg" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                       {t('nextButton')} <ChevronRight />
                   </Button>
                </div>
                <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                  <Button variant="destructive" onClick={handleExitNavigation}>
-                      <X /> {t('exitNavigationButton')}
-                  </Button>
-                  <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
+                 <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
                   </Button>
+                  <Button variant="destructive" onClick={handleExitNavigation}>
+                      <X /> {t('exitNavigationButton')}
+                  </Button>
               </div>
-               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
+              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
                   <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
                     <Maximize /> {t('fullscreenButton')}
                   </Button>
@@ -1088,6 +1061,7 @@ export default function GeoDistanceFinderPage() {
                           <TooltipTrigger asChild>
                               <Button variant="outline" onClick={handleToggleWakeLock}>
                                   {isWakeLockActive ? <EyeOff /> : <Eye />}
+                                  {isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}
                               </Button>
                           </TooltipTrigger>
                           <TooltipContent>
@@ -1111,27 +1085,34 @@ export default function GeoDistanceFinderPage() {
               onMapInteraction={() => setFollowUser(false)}
               userBearing={userBearing}
           />
+          <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
+              <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm">
+                  {showControls ? <EyeOff /> : <Eye />}
+              </Button>
+          </div>
 
-          {/* Mobile Navigation UI */}
           {isMobileView && mobileNavPanel}
           
-          {/* Desktop Navigation UI */}
            <div className={cn(
-              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000]",
-              isMobileView && "hidden" // Hide on mobile view
+              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] transition-transform duration-300",
+              (isMobileView || !showControls) && "translate-x-full",
             )}>
               <div className="pointer-events-auto">
                 {desktopNavPanel}
               </div>
           </div>
 
-           {/* Common Navigation Controls */}
            <div className="absolute top-4 right-4 z-[1001] flex flex-col gap-2">
                 {!followUser && (
-                    <Button size="icon" onClick={() => setFollowUser(true)}>
+                    <Button size="icon" onClick={() => setFollowUser(true)} className="bg-background/80 backdrop-blur-sm">
                         <Crosshair />
                     </Button>
                 )}
+                 {isRecalculating && (
+                    <div className="bg-background/80 backdrop-blur-sm p-2 rounded-full">
+                        <Loader2 className="animate-spin text-primary" />
+                    </div>
+                 )}
             </div>
       </div>
     );
