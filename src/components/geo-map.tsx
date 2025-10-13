@@ -29,6 +29,9 @@ type GeoMapProps = {
   currentStepId?: string;
   landmarks?: Landmark[];
   userLocation?: Point | null;
+  followUser?: boolean;
+  onMapInteraction?: () => void;
+  userBearing?: number;
 };
 
 // SVG for a standard map pin
@@ -70,7 +73,7 @@ const landmarkIcon = new L.DivIcon({
 
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation }: GeoMapProps) {
+export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -122,9 +125,12 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
         }
       });
       
+      map.on('dragstart', () => onMapInteraction && onMapInteraction());
+      map.on('zoomstart', () => onMapInteraction && onMapInteraction());
+      
       mapInstanceRef.current = map;
     }
-  }, [defaultCenter, onMapClick]);
+  }, [defaultCenter, onMapClick, onMapInteraction]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -215,9 +221,11 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
 
     // Highlight current step in navigation mode
     if (currentStepId && routes && routes[selectedRoute]) {
-        const allSteps = routes[selectedRoute].legs.flatMap((leg, legIndex) => leg.steps.map((step, stepIndex) => ({...step, id: `leg-${legIndex}-step-${stepIndex}`})));
-        const currentStep = allSteps.find(step => step.id === currentStepId);
-
+        const allSteps = routes[selectedRoute].legs.flatMap((leg, legIndex) => leg.steps.map((step, stepIndex) => ({...step, id: `route-${selectedRoute}-leg-${legIndex}-step-${stepIndex}`})));
+        const [_, routeIndex, __, legIndex, ___, stepIndex] = currentStepId.split('-');
+        
+        const currentStep = routes[parseInt(routeIndex, 10)]?.legs[parseInt(legIndex, 10)]?.steps[parseInt(stepIndex, 10)];
+        
         if (currentStep) {
             const stepPositions: LatLngExpression[] = polyline
                 .decode(currentStep.geometry)
@@ -263,41 +271,52 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
 
   }, [landmarks]);
 
-    useEffect(() => {
+  useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
-
+  
     if (userLocation) {
       const userLatLng: LatLngExpression = [userLocation.lat, userLocation.lng];
       const isFirstUpdate = userLocationMarkerRef.current === null;
+  
+      const userIconHTML = `
+        <div style="transform: rotate(${userBearing}deg);">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="hsl(var(--primary))" stroke="white" stroke-width="1.5">
+            <path d="M12 2L2.5 21.5 12 17.5 21.5 21.5z"/>
+          </svg>
+        </div>`;
       
+      const userIcon = L.divIcon({
+        html: userIconHTML,
+        className: 'bg-transparent border-0',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+  
       if (userLocationMarkerRef.current) {
         userLocationMarkerRef.current.setLatLng(userLatLng);
+        userLocationMarkerRef.current.setIcon(userIcon);
       } else {
-        const userIcon = L.divIcon({
-          html: `<span class="relative flex h-4 w-4"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-4 w-4 bg-primary/90 border-white border-2"></span></span>`,
-          className: 'bg-transparent border-0',
-          iconSize: [16, 16],
-        });
         userLocationMarkerRef.current = L.marker(userLatLng, { icon: userIcon, zIndexOffset: 1000 }).addTo(map)
           .bindPopup("Your Location");
       }
       
-      // Animate map to user's location
-      if (isFirstUpdate) {
-        map.flyTo(userLatLng, 16, { animate: true, duration: 1.5 });
-      } else {
-        map.panTo(userLatLng, { animate: true, duration: 1 });
+      if (followUser) {
+        if (isFirstUpdate) {
+          map.flyTo(userLatLng, 16, { animate: true, duration: 1.5 });
+        } else {
+          map.panTo(userLatLng, { animate: true, duration: 1 });
+        }
       }
-
+  
     } else {
       if (userLocationMarkerRef.current) {
         map.removeLayer(userLocationMarkerRef.current);
         userLocationMarkerRef.current = null;
       }
     }
-
-  }, [userLocation]);
+  
+  }, [userLocation, followUser, userBearing]);
 
   const handleGeolocate = () => {
     const map = mapInstanceRef.current;
@@ -386,5 +405,3 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     </div>
   )
 }
-
-    

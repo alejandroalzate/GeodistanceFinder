@@ -494,7 +494,7 @@ export default function GeoDistanceFinderPage() {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: defaultFormValues,
+    defaultValues,
   });
 
   const { fields, append, remove, insert, swap } = useFieldArray({
@@ -757,9 +757,9 @@ export default function GeoDistanceFinderPage() {
               wakeLockSentinelRef.current = null;
             });
 
-        } catch (err) {
-            console.error(err);
-            toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: (err as Error).message });
+        } catch (err: any) {
+            console.error("Wake Lock error:", err.name, err.message);
+            toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: err.message });
         }
     }
   }, [toast, t]);
@@ -1076,12 +1076,14 @@ export default function GeoDistanceFinderPage() {
                   <Button variant="destructive" onClick={handleExitNavigation}>
                       <X /> {t('exitNavigationButton')}
                   </Button>
-                   <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
-                    <Maximize /> {t('fullscreenButton')}
-                  </Button>
                   <Button variant="outline" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
+                  </Button>
+              </div>
+               <div className="grid grid-cols-2 gap-2 w-full pt-2">
+                  <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
+                    <Maximize /> {t('fullscreenButton')}
                   </Button>
                    <TooltipProvider>
                       <Tooltip>
@@ -1118,7 +1120,7 @@ export default function GeoDistanceFinderPage() {
           {/* Desktop Navigation UI */}
            <div className={cn(
               "absolute top-0 right-0 h-full p-4 flex items-center z-[1000]",
-              !isMobileView && "pointer-events-none"
+              isMobileView && "hidden" // Hide on mobile view
             )}>
               <div className="pointer-events-auto">
                 {desktopNavPanel}
@@ -1140,11 +1142,11 @@ export default function GeoDistanceFinderPage() {
   return (
     <main className={cn(
       "h-screen w-screen grid transition-all duration-300",
-      isMobileView ? "grid-rows-[1fr_auto]" : "grid-cols-[30rem_1fr]",
+      isMobileView ? "grid-rows-[auto_1fr]" : "grid-cols-[30rem_1fr]",
     )}>
       <div className={cn(
         "bg-card text-card-foreground flex flex-col h-full",
-        isMobileView && "overflow-y-auto"
+        isMobileView ? "overflow-y-auto max-h-[50vh]" : "max-h-screen"
       )}>
         <FormAndResultsContent
           form={form}
