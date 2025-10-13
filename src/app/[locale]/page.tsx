@@ -757,7 +757,6 @@ export default function GeoDistanceFinderPage() {
             });
 
         } catch (err: any) {
-            console.error("Wake Lock error:", err.name, err.message);
             toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: err.message });
         }
     }
@@ -1071,7 +1070,7 @@ export default function GeoDistanceFinderPage() {
                       <ChevronRight />
                   </Button>
                </div>
-              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
+               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
                   <Button variant="destructive" onClick={handleExitNavigation}>
                       <X /> {t('exitNavigationButton')}
                   </Button>
@@ -1193,3 +1192,5 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+    
