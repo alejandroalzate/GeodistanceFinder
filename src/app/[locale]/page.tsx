@@ -735,7 +735,7 @@ export default function GeoDistanceFinderPage() {
 
   const handleToggleWakeLock = useCallback(async () => {
     if (!('wakeLock' in navigator)) {
-        toast({ variant: 'destructive', title: t('wakeLockErrorToast'), description: t('wakeLockNotSupportedToast') });
+        toast({ variant: 'destructive', title: t('wakeLockNotSupportedToast') });
         return;
     }
 
@@ -966,53 +966,6 @@ export default function GeoDistanceFinderPage() {
       ManeuverIcon = getManeuverIcon(currentStep.maneuver);
     }
     
-    const mobileNavPanel = (
-      <div className="absolute bottom-0 left-0 right-0 z-[1000] p-1 bg-background/80 backdrop-blur-sm rounded-t-lg">
-        <div className="flex flex-col gap-1 p-2 rounded-lg shadow-xl">
-           <div className="flex justify-between items-start gap-2">
-            <div className="flex-shrink-0">
-                {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary"/>}
-            </div>
-            <div className="flex-grow">
-              <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
-              <p className="text-lg font-bold leading-tight">{currentStep?.maneuver.instruction}</p>
-            </div>
-            <div className="text-right flex-shrink-0">
-              <p className="text-2xl font-bold">{getSmallDistance(currentStep?.distance || 0)}</p>
-            </div>
-           </div>
-
-           <div className="flex items-center gap-2">
-              <Progress value={progress} className="h-2" />
-              <div className="flex flex-col items-end">
-                <p className="text-xs font-semibold whitespace-nowrap">{getDistance(remainingDistanceInCurrentLeg)}</p>
-                <p className="text-[10px] text-muted-foreground -mt-1">{t('remainingDistance')}</p>
-              </div>
-           </div>
-           
-           {showControls && (
-             <div className="flex justify-between items-center mt-1">
-              <p className="text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
-              
-              <div className="flex items-center gap-1">
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={prevStep} disabled={currentStepIndex === 0}>
-                  <ChevronLeft />
-                  <span className="sr-only">{t('prevButton')}</span>
-                </Button>
-                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
-                  <ChevronRight />
-                  <span className="sr-only">{t('nextButton')}</span>
-                </Button>
-                <Button variant="destructive" size="icon" className="h-8 w-8" onClick={handleExitNavigation}>
-                    <X className="w-5 h-5"/>
-                </Button>
-              </div>
-             </div>
-          )}
-        </div>
-      </div>
-    );
-    
     const desktopNavPanel = (
        <Card className="w-full max-w-sm">
           <CardHeader>
@@ -1061,22 +1014,22 @@ export default function GeoDistanceFinderPage() {
                   </Button>
               </div>
               <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                  <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
-                    <Maximize /> {t('fullscreenButton')}
-                  </Button>
-                   <TooltipProvider>
-                      <Tooltip>
-                          <TooltipTrigger asChild>
-                              <Button variant="outline" onClick={handleToggleWakeLock}>
-                                  {isWakeLockActive ? <EyeOff /> : <Eye />}
-                              </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                              <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
-                          </TooltipContent>
-                      </Tooltip>
-                  </TooltipProvider>
-              </div>
+                 <Button variant="outline" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
+                   <Maximize /> {t('fullscreenButton')}
+                 </Button>
+                  <TooltipProvider>
+                     <Tooltip>
+                         <TooltipTrigger asChild>
+                             <Button variant="outline" onClick={handleToggleWakeLock}>
+                                 {isWakeLockActive ? <EyeOff /> : <Eye />}
+                             </Button>
+                         </TooltipTrigger>
+                         <TooltipContent>
+                             <p>{isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}</p>
+                         </TooltipContent>
+                     </Tooltip>
+                 </TooltipProvider>
+             </div>
           </CardFooter>
       </Card>
     );
@@ -1097,8 +1050,6 @@ export default function GeoDistanceFinderPage() {
                   {showControls ? <EyeOff /> : <Eye />}
               </Button>
           </div>
-
-          {isMobileView && mobileNavPanel}
           
            <div className={cn(
               "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] transition-transform duration-300",
@@ -1180,5 +1131,3 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
-    
