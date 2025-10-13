@@ -52,6 +52,7 @@
     "prevButton": "Previous",
     "nextButton": "Next",
     "showControlsButton": "Show Controls",
+    "hideControlsButton": "Hide Controls",
     "fullscreenButton": "Toggle Fullscreen",
     "simulateRouteButton": "Simulate Route",
     "pauseSimulationButton": "Pause Simulation",

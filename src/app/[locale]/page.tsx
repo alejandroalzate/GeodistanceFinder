@@ -1278,7 +1278,7 @@ export default function GeoDistanceFinderPage() {
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-auto">
                 <Button variant="outline" onClick={() => setShowNavControls(prev => !prev)} className="bg-background/80 backdrop-blur-sm shadow-lg">
                   <PanelTopOpen className="mr-2" />
-                  {showNavControls ? "Hide Controls" : t('showControlsButton')}
+                  {showNavControls ? t('hideControlsButton') : t('showControlsButton')}
                 </Button>
               </div>
             )}
@@ -1338,6 +1338,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 

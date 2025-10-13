@@ -52,6 +52,7 @@
     "prevButton": "Anterior",
     "nextButton": "Siguiente",
     "showControlsButton": "Mostrar Controles",
+    "hideControlsButton": "Ocultar Controles",
     "fullscreenButton": "Activar/Desactivar Pantalla Completa",
     "simulateRouteButton": "Simular Ruta",
     "pauseSimulationButton": "Pausar Simulación",
