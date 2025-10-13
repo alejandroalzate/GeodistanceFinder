@@ -93,6 +93,7 @@ import FontSizeSwitcher from "@/components/font-size-switcher";
 import { Progress } from "@/components/ui/progress";
 import { getManeuverIcon } from "@/lib/maneuver-icons";
 import { haversineDistance, findClosestPointOnPolyline } from "@/lib/geo";
+import type { LucideIcon } from "lucide-react";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -599,7 +600,7 @@ export default function GeoDistanceFinderPage() {
         description: t('stopSetToast', { number: indexToUpdate + 1, name: name || '' }),
       });
       
-    }, (error) => {
+    }, () => {
        toast({
         variant: "destructive",
         title: t('errorTitle'),
@@ -961,7 +962,7 @@ export default function GeoDistanceFinderPage() {
     }
     (window as any).lastUserLocation = userLocation;
 
-    const ManeuverIcon = currentStep ? getManeuverIcon(currentStep.maneuver) : null;
+    const ManeuverIcon: LucideIcon | null = currentStep ? getManeuverIcon(currentStep.maneuver) : null;
     
     const desktopNavPanel = (
        <Card className="w-full max-w-sm">
@@ -1130,3 +1131,8 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+
+
+
+    
