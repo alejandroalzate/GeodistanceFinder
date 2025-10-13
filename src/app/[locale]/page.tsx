@@ -111,7 +111,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, showControls, setShowControls }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -961,10 +961,7 @@ export default function GeoDistanceFinderPage() {
     }
     (window as any).lastUserLocation = userLocation;
 
-    let ManeuverIcon: any = null;
-    if (currentStep) {
-      ManeuverIcon = getManeuverIcon(currentStep.maneuver);
-    }
+    const ManeuverIcon = currentStep ? getManeuverIcon(currentStep.maneuver) : null;
     
     const desktopNavPanel = (
        <Card className="w-full max-w-sm">
@@ -978,13 +975,17 @@ export default function GeoDistanceFinderPage() {
               </div>
           </CardHeader>
           <CardContent className="space-y-4">
-              <div className="bg-muted p-4 rounded-lg text-center">
-                  <p className="text-sm text-muted-foreground">{t('upNext')}</p>
-                   <div className="flex justify-center items-center gap-4">
-                    {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary"/>}
-                    <p className="text-2xl font-bold">{currentStep.maneuver.instruction}</p>
+              <div className="bg-muted p-4 rounded-lg">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="flex-shrink-0">
+                        {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary" />}
+                    </div>
+                    <div className="flex-grow">
+                      <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
+                      <p className="text-lg font-bold">{currentStep.maneuver.instruction}</p>
+                    </div>
+                    <p className="text-3xl font-bold">{getSmallDistance(currentStep.distance)}</p>
                   </div>
-                  <p className="text-4xl font-bold mt-2">{getSmallDistance(currentStep.distance)}</p>
               </div>
               <div className="flex items-center gap-4">
                   <Progress value={progress} className="h-2 flex-grow" />
@@ -1110,8 +1111,6 @@ export default function GeoDistanceFinderPage() {
           onSubmit={onSubmit}
           isMobileView={isMobileView}
           setIsMobileView={setIsMobileView}
-          showControls={showControls}
-          setShowControls={setShowControls}
         />
       </div>
       
@@ -1131,3 +1130,6 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+
+    
