@@ -1287,7 +1287,7 @@ export default function GeoDistanceFinderPage() {
                 "bg-background border-t rounded-t-lg shadow-2xl transition-transform duration-300 ease-in-out pointer-events-auto",
                 showNavControls ? "translate-y-0" : "translate-y-full",
                 "portrait:h-[90dvh]",
-                "landscape:h-full landscape:w-[40vw] landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none",
+                "landscape:h-full landscape:w-[40vw] landscape:fixed landscape:left-0 landscape:bottom-auto landscape:top-0 landscape:border-r landscape:rounded-none",
                 showNavControls ? "landscape:translate-x-0" : "landscape:-translate-x-full"
               )}
             >
@@ -1338,6 +1338,7 @@ export default function GeoDistanceFinderPage() {
 
 
     
+
 
 
 
