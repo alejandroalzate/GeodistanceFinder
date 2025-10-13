@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useTransition } from "react";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search, XCircle } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { searchLocations } from "@/app/actions";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/popover";
 import type { LocationSearchResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
 
 interface LocationSearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: string;
@@ -63,6 +64,13 @@ export default function LocationSearchInput({
     setSearchQuery(e.target.value);
   };
   
+  const handleClear = () => {
+      onValueChange("");
+      setSearchQuery("");
+      setIsOpen(false);
+      inputRef.current?.focus();
+  }
+
   // Use a ref to get the width of the trigger element
   const [triggerWidth, setTriggerWidth] = useState(0);
   useEffect(() => {
@@ -86,12 +94,17 @@ export default function LocationSearchInput({
             placeholder={placeholder}
             value={searchQuery}
             onChange={handleInputChange}
-            className={cn("pr-10 w-full", className)}
+            className={cn("pr-16 w-full", className)}
             autoComplete="off"
             ref={inputRef}
             {...props}
           />
-          <div className="absolute inset-y-0 right-2 flex items-center pointer-events-none z-10">
+          <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
+             {searchQuery && (
+                <Button variant="ghost" size="icon" type="button" onClick={handleClear} className="h-7 w-7">
+                    <XCircle className="text-muted-foreground" />
+                </Button>
+            )}
             {isSearching ? <Loader2 className="animate-spin text-muted-foreground" /> : <Search className="text-muted-foreground" />}
           </div>
         </div>
@@ -118,5 +131,3 @@ export default function LocationSearchInput({
     </Popover>
   );
 }
-
-    
