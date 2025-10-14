@@ -655,7 +655,13 @@ export default function GeoDistanceFinderPage() {
   
   const navigationSteps = useMemo(() => {
       if (!result || !navigationMode) return [];
-      return result.routes[selectedRoute].legs.flatMap(leg => leg.steps);
+      const stepsWithMetadata = result.routes[selectedRoute].legs.flatMap(leg => leg.steps).map((step, index) => ({...step, globalIndex: index}));
+      
+      // Pre-calculate polyline points for each step
+      return stepsWithMetadata.map(step => ({
+          ...step,
+          points: polyline.decode(step.geometry).map(p => ({ lat: p[0], lng: p[1] }))
+      }));
   }, [result, navigationMode, selectedRoute]);
 
   const units = form.watch("units");
@@ -871,15 +877,13 @@ export default function GeoDistanceFinderPage() {
       intervalId: null as NodeJS.Timeout | null,
       pointIndex: 0,
       isPaused: false,
-      stepPoints: [] as Point[],
-      prevPoint: null as Point | null,
   });
 
   const handleSimulateRoute = useCallback(() => {
     if (!result) return;
 
     const sim = simulationState.current;
-    if (sim.intervalId) { // Already simulating, so pause/resume
+    if (sim.intervalId) { 
         sim.isPaused = !sim.isPaused;
         return;
     }
@@ -888,36 +892,37 @@ export default function GeoDistanceFinderPage() {
     sim.isPaused = false;
     setCurrentStepIndex(0);
     
-    const allRoutePoints = navigationSteps.flatMap(step => polyline.decode(step.geometry).map(p => ({ lat: p[0], lng: p[1] })));
-    sim.stepPoints = navigationSteps.map(step => ({ lat: step.maneuver.location[1], lng: step.maneuver.location[0]}));
+    // Create a flat array of all points for the entire route for easy iteration
+    const allRoutePoints = navigationSteps.flatMap(step => step.points);
+    if (allRoutePoints.length === 0) return;
+
+    // Create a mapping from a point index in allRoutePoints to its corresponding step index
+    const pointIndexToStepIndex: number[] = [];
+    navigationSteps.forEach((step, stepIndex) => {
+        for (let i = 0; i < step.points.length; i++) {
+            pointIndexToStepIndex.push(stepIndex);
+        }
+    });
 
     const moveNext = () => {
-        if (sim.isPaused || !sim.stepPoints.length) return;
+        if (sim.isPaused || !allRoutePoints.length) return;
 
         const currentLocation = allRoutePoints[sim.pointIndex];
         setUserLocation(currentLocation);
 
-        const currentStepTarget = sim.stepPoints[currentStepIndex];
-        const nextStepTarget = sim.stepPoints[currentStepIndex + 1];
-
-        if (currentLocation && sim.prevPoint) {
-            const distToTarget = haversineDistance(currentLocation, currentStepTarget);
-            const prevDistToTarget = haversineDistance(sim.prevPoint, currentStepTarget);
-
-            if (distToTarget > prevDistToTarget && haversineDistance(currentLocation, sim.prevPoint) > 1) { // We've passed the maneuver
-                if (currentStepIndex < navigationSteps.length - 1) {
-                    setCurrentStepIndex(i => i + 1);
-                }
-            }
-        }
-        
-        if (nextStepTarget) {
-            setDistanceToNextManeuver(haversineDistance(currentLocation, nextStepTarget));
-        } else {
-            setDistanceToNextManeuver(haversineDistance(currentLocation, sim.stepPoints[currentStepIndex]));
+        // Find the correct step index based on the current point
+        const newStepIndex = pointIndexToStepIndex[sim.pointIndex];
+        if (newStepIndex !== currentStepIndex) {
+            setCurrentStepIndex(newStepIndex);
         }
 
-        sim.prevPoint = currentLocation;
+        // Calculate distance to the *next* maneuver point
+        const currentStep = navigationSteps[newStepIndex];
+        if (currentStep) {
+            const maneuverPoint = { lat: currentStep.maneuver.location[1], lng: currentStep.maneuver.location[0] };
+            setDistanceToNextManeuver(haversineDistance(currentLocation, maneuverPoint));
+        }
+
         sim.pointIndex++;
         if (sim.pointIndex >= allRoutePoints.length) {
             if (sim.intervalId) clearInterval(sim.intervalId);
@@ -938,7 +943,7 @@ export default function GeoDistanceFinderPage() {
       if (sim.intervalId) {
           clearInterval(sim.intervalId);
       }
-      simulationState.current = { intervalId: null, pointIndex: 0, isPaused: false, stepPoints: [], prevPoint: null };
+      simulationState.current = { intervalId: null, pointIndex: 0, isPaused: false };
       setDistanceToNextManeuver(null);
   }, []);
 
@@ -1075,7 +1080,9 @@ export default function GeoDistanceFinderPage() {
           
            <div className={cn(
               "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] pointer-events-none transition-transform duration-300",
+               !showControls && "translate-x-[110%]",
                isMobileView && "left-0 top-auto bottom-0 w-full p-2 items-end",
+               isMobileView && !showControls && "translate-x-0 translate-y-[110%]",
             )}>
               {navPanel}
           </div>
@@ -1149,4 +1156,5 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
 
