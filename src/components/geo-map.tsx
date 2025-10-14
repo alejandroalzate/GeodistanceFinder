@@ -120,7 +120,8 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
       L.control.zoom({ position: 'topleft' }).addTo(map);
 
       map.on('click', (e) => {
-        if (onMapClick) {
+        // Disable map click during navigation mode
+        if (onMapClick && !currentStepId) {
           onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
         }
       });
@@ -130,7 +131,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
       
       mapInstanceRef.current = map;
     }
-  }, [defaultCenter, onMapClick, onMapInteraction]);
+  }, [defaultCenter, onMapClick, onMapInteraction, currentStepId]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
