@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef, useCallback } from "react";
@@ -976,18 +977,20 @@ export default function GeoDistanceFinderPage() {
               </div>
           </CardHeader>
           <CardContent className="space-y-2 p-4">
-              <div className="bg-muted p-3 rounded-lg">
-                  <div className="flex justify-between items-start gap-2">
-                    <div className="flex-shrink-0">
-                        {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary" />}
+              {currentStep && (
+                <div className="bg-muted p-3 rounded-lg">
+                    <div className="flex justify-between items-start gap-2">
+                      <div className="flex-shrink-0">
+                          {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary" />}
+                      </div>
+                      <div className="flex-grow">
+                        <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
+                        <p className="text-md font-bold leading-tight">{currentStep.maneuver.instruction}</p>
+                      </div>
+                      <p className="text-xl font-bold">{getSmallDistance(currentStep.distance)}</p>
                     </div>
-                    <div className="flex-grow">
-                      <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
-                      <p className="text-md font-bold leading-tight">{currentStep.maneuver.instruction}</p>
-                    </div>
-                    <p className="text-xl font-bold">{getSmallDistance(currentStep.distance)}</p>
-                  </div>
-              </div>
+                </div>
+              )}
               <div className="flex items-center gap-2">
                   <Progress value={progress} className="h-1.5 flex-grow" />
                   <div className="text-right">
@@ -1002,7 +1005,7 @@ export default function GeoDistanceFinderPage() {
                   <Button size="sm" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
                       <ChevronLeft /> {t('prevButton')}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={nextStep} disabled={currentStepIndex === navigationSteps.length - 1}>
+                  <Button size="sm" variant="outline" onClick={nextStep} disabled={currentStepIndex >= navigationSteps.length - 1}>
                        {t('nextButton')} <ChevronRight />
                   </Button>
                </div>
