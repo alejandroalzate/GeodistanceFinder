@@ -479,6 +479,7 @@ export default function GeoDistanceFinderPage() {
   
   const [navigationMode, setNavigationMode] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [distanceToNextManeuver, setDistanceToNextManeuver] = useState<number | null>(null);
 
   const [isMobileView, setIsMobileView] = useState(false);
   const [showControls, setShowControls] = useState(true);
@@ -726,6 +727,7 @@ export default function GeoDistanceFinderPage() {
     }
     setUserLocation(null);
     setFollowUser(true);
+    setDistanceToNextManeuver(null);
     if (wakeLockSentinelRef.current) {
         wakeLockSentinelRef.current.release()
             .then(() => {
@@ -867,9 +869,10 @@ export default function GeoDistanceFinderPage() {
   
   const simulationState = useRef({
       intervalId: null as NodeJS.Timeout | null,
-      stepIndex: 0,
       pointIndex: 0,
       isPaused: false,
+      stepPoints: [] as Point[],
+      prevPoint: null as Point | null,
   });
 
   const handleSimulateRoute = useCallback(() => {
@@ -881,29 +884,40 @@ export default function GeoDistanceFinderPage() {
         return;
     }
 
-    sim.stepIndex = 0;
     sim.pointIndex = 0;
     sim.isPaused = false;
+    setCurrentStepIndex(0);
     
     const allRoutePoints = navigationSteps.flatMap(step => polyline.decode(step.geometry).map(p => ({ lat: p[0], lng: p[1] })));
+    sim.stepPoints = navigationSteps.map(step => ({ lat: step.maneuver.location[1], lng: step.maneuver.location[0]}));
 
     const moveNext = () => {
-        if (sim.isPaused) return;
+        if (sim.isPaused || !sim.stepPoints.length) return;
 
-        setUserLocation(allRoutePoints[sim.pointIndex]);
+        const currentLocation = allRoutePoints[sim.pointIndex];
+        setUserLocation(currentLocation);
 
-        // Check if user has "reached" the maneuver point of the current step
-        const currentStepManeuver: Point = {
-          lat: navigationSteps[sim.stepIndex].maneuver.location[1],
-          lng: navigationSteps[sim.stepIndex].maneuver.location[0]
-        };
-        if (haversineDistance(allRoutePoints[sim.pointIndex], currentStepManeuver) < 20) { // 20m threshold
-           if(sim.stepIndex < navigationSteps.length -1) {
-             sim.stepIndex++;
-             setCurrentStepIndex(sim.stepIndex);
-           }
+        const currentStepTarget = sim.stepPoints[currentStepIndex];
+        const nextStepTarget = sim.stepPoints[currentStepIndex + 1];
+
+        if (currentLocation && sim.prevPoint) {
+            const distToTarget = haversineDistance(currentLocation, currentStepTarget);
+            const prevDistToTarget = haversineDistance(sim.prevPoint, currentStepTarget);
+
+            if (distToTarget > prevDistToTarget && haversineDistance(currentLocation, sim.prevPoint) > 1) { // We've passed the maneuver
+                if (currentStepIndex < navigationSteps.length - 1) {
+                    setCurrentStepIndex(i => i + 1);
+                }
+            }
+        }
+        
+        if (nextStepTarget) {
+            setDistanceToNextManeuver(haversineDistance(currentLocation, nextStepTarget));
+        } else {
+            setDistanceToNextManeuver(haversineDistance(currentLocation, sim.stepPoints[currentStepIndex]));
         }
 
+        sim.prevPoint = currentLocation;
         sim.pointIndex++;
         if (sim.pointIndex >= allRoutePoints.length) {
             if (sim.intervalId) clearInterval(sim.intervalId);
@@ -911,8 +925,8 @@ export default function GeoDistanceFinderPage() {
         }
     };
 
-    sim.intervalId = setInterval(moveNext, 500); // Move every 0.5s
-  }, [result, navigationSteps]);
+    sim.intervalId = setInterval(moveNext, 250); // Move every 0.25s
+  }, [result, navigationSteps, currentStepIndex]);
 
   const handlePauseSimulation = useCallback(() => {
       const sim = simulationState.current;
@@ -923,15 +937,18 @@ export default function GeoDistanceFinderPage() {
       const sim = simulationState.current;
       if (sim.intervalId) {
           clearInterval(sim.intervalId);
-          sim.intervalId = null;
       }
-      simulationState.current = { intervalId: null, stepIndex: 0, pointIndex: 0, isPaused: false };
+      simulationState.current = { intervalId: null, pointIndex: 0, isPaused: false, stepPoints: [], prevPoint: null };
+      setDistanceToNextManeuver(null);
   }, []);
 
 
   useEffect(() => {
     return () => {
         stopSimulation();
+        if (userLocationWatcher.current) {
+          navigator.geolocation.clearWatch(userLocationWatcher.current);
+        }
     };
   }, [stopSimulation]);
 
@@ -942,7 +959,7 @@ export default function GeoDistanceFinderPage() {
   const currentStep = navigationSteps[currentStepIndex];
   
   if (navigationMode) {
-    if (!result) return null; // Should not happen
+    if (!result || !currentStep) return null; // Should not happen
 
     const totalDistance = result.routes[selectedRoute].distance;
     const distanceTraveledInCurrentLeg = navigationSteps
@@ -965,8 +982,8 @@ export default function GeoDistanceFinderPage() {
 
     const ManeuverIcon: LucideIcon | null = currentStep ? getManeuverIcon(currentStep.maneuver) : null;
     
-    const desktopNavPanel = (
-       <Card className="w-full max-w-sm">
+    const navPanel = (
+       <Card className={cn("w-full max-w-sm pointer-events-auto", !showControls && "hidden")}>
           <CardHeader className="p-4">
               <div className="flex justify-between items-center">
                 <div>
@@ -977,7 +994,7 @@ export default function GeoDistanceFinderPage() {
               </div>
           </CardHeader>
           <CardContent className="space-y-2 p-4">
-              {currentStep && (
+              
                 <div className="bg-muted p-3 rounded-lg">
                     <div className="flex justify-between items-start gap-2">
                       <div className="flex-shrink-0">
@@ -987,10 +1004,10 @@ export default function GeoDistanceFinderPage() {
                         <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
                         <p className="text-md font-bold leading-tight">{currentStep.maneuver.instruction}</p>
                       </div>
-                      <p className="text-xl font-bold">{getSmallDistance(currentStep.distance)}</p>
+                      <p className="text-xl font-bold">{getSmallDistance(distanceToNextManeuver ?? currentStep.distance)}</p>
                     </div>
                 </div>
-              )}
+              
               <div className="flex items-center gap-2">
                   <Progress value={progress} className="h-1.5 flex-grow" />
                   <div className="text-right">
@@ -1051,23 +1068,21 @@ export default function GeoDistanceFinderPage() {
               userBearing={userBearing}
           />
            <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
-            <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm">
+            <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm pointer-events-auto">
                 {showControls ? <EyeOff /> : <Eye />}
             </Button>
           </div>
           
            <div className={cn(
-              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] transition-transform duration-300",
-               !showControls && "translate-x-full",
+              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] pointer-events-none transition-transform duration-300",
+               isMobileView && "left-0 top-auto bottom-0 w-full p-2 items-end",
             )}>
-              <div className="pointer-events-auto">
-                {desktopNavPanel}
-              </div>
+              {navPanel}
           </div>
 
            <div className="absolute top-4 right-4 z-[1001] flex flex-col gap-2">
                 {!followUser && (
-                    <Button size="icon" onClick={() => setFollowUser(true)} className="bg-background/80 backdrop-blur-sm">
+                    <Button size="icon" onClick={() => setFollowUser(true)} className="bg-background/80 backdrop-blur-sm pointer-events-auto">
                         <Crosshair />
                     </Button>
                 )}
@@ -1135,7 +1150,3 @@ export default function GeoDistanceFinderPage() {
   );
 }
 
-
-
-
-    
