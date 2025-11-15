@@ -546,6 +546,9 @@ export default function GeoDistanceFinderPage() {
 
   const [isRecalculating, setIsRecalculating] = useState(false);
   const [followUser, setFollowUser] = useState(true);
+  
+  const [landmarkCoords, setLandmarkCoords] = useState<Point | null>(null);
+
 
   const formSchema = getFormSchema(t);
 
@@ -719,46 +722,54 @@ export default function GeoDistanceFinderPage() {
       }
   };
 
-  const handleLandmarkAdd = async (coords: Point) => {
-    if (!result) {
-      toast({
-        variant: 'destructive',
-        title: 'Cannot Add Landmark',
-        description: 'Please calculate a route first.',
-      });
-      return;
-    }
+   useEffect(() => {
+    if (!landmarkCoords) return;
 
-    const { name: initialName, error } = await reverseGeocode(coords);
-    if (error) {
-      toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
-      return;
-    }
+    const processLandmark = async () => {
+        if (!result) {
+            toast({
+                variant: 'destructive',
+                title: 'Cannot Add Landmark',
+                description: 'Please calculate a route first.',
+            });
+            return;
+        }
 
-    const landmarkName = prompt(
-      'Enter a name for this point of interest:',
-      initialName || ''
-    );
+        const { name: initialName, error } = await reverseGeocode(landmarkCoords);
+        if (error) {
+            toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
+            return;
+        }
 
-    if (landmarkName) {
-      const newLandmark: Landmark = {
-        name: landmarkName,
-        description: 'User-added point of interest.',
-        lat: coords.lat,
-        lng: coords.lng,
-      };
+        const landmarkName = prompt(
+            'Enter a name for this point of interest:',
+            initialName || ''
+        );
 
-      setResult((currentResult) => {
-        if (!currentResult) return null; // Should not happen but for type safety
-        return {
-          ...currentResult,
-          landmarks: [...currentResult.landmarks, newLandmark],
-        };
-      });
+        if (landmarkName) {
+            const newLandmark: Landmark = {
+                name: landmarkName,
+                description: 'User-added point of interest.',
+                lat: landmarkCoords.lat,
+                lng: landmarkCoords.lng,
+            };
 
-      toast({ title: 'Landmark Added', description: landmarkName });
-    }
-  };
+            setResult(currentResult => {
+                if (!currentResult) return null;
+                return {
+                    ...currentResult,
+                    landmarks: [...currentResult.landmarks, newLandmark],
+                };
+            });
+
+            toast({ title: 'Landmark Added', description: landmarkName });
+        }
+    };
+
+    processLandmark();
+    setLandmarkCoords(null); // Reset after processing
+
+}, [landmarkCoords, result, toast, t]);
 
 
   const allSteps = useMemo(() => {
@@ -1285,11 +1296,10 @@ export default function GeoDistanceFinderPage() {
           selectedRoute={selectedRoute}
           hoveredRoute={hoveredRoute}
           onMapClick={handleMapClick}
-          onLandmarkAdd={handleLandmarkAdd}
+          onLandmarkAdd={setLandmarkCoords}
           landmarks={result?.landmarks}
         />
       </div>
     </main>
   );
 }
-
