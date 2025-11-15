@@ -359,8 +359,8 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
               <div className="mt-8 space-y-6">
                 <Separator />
                 <div>
-                  <div className="flex justify-between items-center mb-4">
-                     <h3 className="text-xl font-semibold">{t('resultsTitle')}</h3>
+                  <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
+                     <h3 className="text-xl font-semibold mb-2">{t('resultsTitle')}</h3>
                      <div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" onClick={handlePrint}>
                             <Printer /> {t('printButton')}
@@ -1179,6 +1179,7 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
 
 
 
