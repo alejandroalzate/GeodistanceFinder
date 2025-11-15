@@ -70,12 +70,15 @@
     "routeOptimizedToast": "Route Optimized",
     "routeOrderUpdatedToast": "The order of your stops has been updated.",
     "moveStopUp": "Move stop up",
-    "moveStopDown": "Move stop down"
+    "moveStopDown": "Move stop down",
+    "cannotAddLandmarkTitle": "Cannot Add Landmark",
+    "cannotAddLandmarkDescription": "Please calculate a route first.",
+    "landmarkPrompt": "Enter a name for this point of interest:",
+    "userAddedLandmarkDescription": "User-added point of interest.",
+    "landmarkAddedTitle": "Landmark Added"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
-
-    

@@ -70,12 +70,15 @@
     "routeOptimizedToast": "Ruta Optimizada",
     "routeOrderUpdatedToast": "El orden de tus paradas ha sido actualizado.",
     "moveStopUp": "Mover parada hacia arriba",
-    "moveStopDown": "Mover parada hacia abajo"
+    "moveStopDown": "Mover parada hacia abajo",
+    "cannotAddLandmarkTitle": "No se puede añadir el punto de interés",
+    "cannotAddLandmarkDescription": "Por favor, calcula una ruta primero.",
+    "landmarkPrompt": "Introduce un nombre para este punto de interés:",
+    "userAddedLandmarkDescription": "Punto de interés añadido por el usuario.",
+    "landmarkAddedTitle": "Punto de Interés Añadido"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }
-
-    

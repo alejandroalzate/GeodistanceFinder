@@ -729,8 +729,8 @@ export default function GeoDistanceFinderPage() {
         if (!result) {
             toast({
                 variant: 'destructive',
-                title: 'Cannot Add Landmark',
-                description: 'Please calculate a route first.',
+                title: t('cannotAddLandmarkTitle'),
+                description: t('cannotAddLandmarkDescription'),
             });
             return;
         }
@@ -742,14 +742,14 @@ export default function GeoDistanceFinderPage() {
         }
 
         const landmarkName = prompt(
-            'Enter a name for this point of interest:',
+            t('landmarkPrompt'),
             initialName || ''
         );
 
         if (landmarkName) {
             const newLandmark: Landmark = {
                 name: landmarkName,
-                description: 'User-added point of interest.',
+                description: t('userAddedLandmarkDescription'),
                 lat: landmarkCoords.lat,
                 lng: landmarkCoords.lng,
             };
@@ -762,14 +762,14 @@ export default function GeoDistanceFinderPage() {
                 };
             });
 
-            toast({ title: 'Landmark Added', description: landmarkName });
+            toast({ title: t('landmarkAddedTitle'), description: landmarkName });
         }
     };
 
     processLandmark();
     setLandmarkCoords(null); // Reset after processing
 
-}, [landmarkCoords, result, toast, t]);
+}, [landmarkCoords]);
 
 
   const allSteps = useMemo(() => {
