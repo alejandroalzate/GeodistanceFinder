@@ -463,13 +463,20 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                   </TabsList>
                                   <TabsContent value="landmarks">
                                       <ScrollArea className="h-64">
-                                        <div className="p-2 space-y-2">
-                                           <LocationSearchInput
-                                              value={landmarkSearchQuery}
-                                              onValueChange={setLandmarkSearchQuery}
-                                              onSelect={handleAddLandmarkFromSearch}
-                                              placeholder={t('addLandmarkPlaceholder')}
-                                            />
+                                        <div id="landmarks-list" className="p-2 space-y-2">
+                                           <div className="flex gap-2 items-center">
+                                              <LocationSearchInput
+                                                value={landmarkSearchQuery}
+                                                onValueChange={setLandmarkSearchQuery}
+                                                onSelect={handleAddLandmarkFromSearch}
+                                                placeholder={t('addLandmarkPlaceholder')}
+                                              />
+                                              {result.landmarks && result.landmarks.length > 0 && (
+                                                <Button variant="outline" size="icon" onClick={() => window.print()}>
+                                                    <Printer />
+                                                </Button>
+                                              )}
+                                           </div>
                                           {result.landmarks && result.landmarks.length > 0 ? (
                                               <div className="space-y-4 pt-4">
                                               {result.landmarks.map((landmark: any, landmarkIndex: number) => (
@@ -540,13 +547,20 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                           </TabsList>
                           <TabsContent value="landmarks">
                             <ScrollArea className="h-64">
-                              <div className="p-2 space-y-2">
-                                <LocationSearchInput
-                                  value={landmarkSearchQuery}
-                                  onValueChange={setLandmarkSearchQuery}
-                                  onSelect={handleAddLandmarkFromSearch}
-                                  placeholder={t('addLandmarkPlaceholder')}
-                                />
+                              <div id="landmarks-list" className="p-2 space-y-2">
+                                <div className="flex gap-2 items-center">
+                                    <LocationSearchInput
+                                      value={landmarkSearchQuery}
+                                      onValueChange={setLandmarkSearchQuery}
+                                      onSelect={handleAddLandmarkFromSearch}
+                                      placeholder={t('addLandmarkPlaceholder')}
+                                    />
+                                    {result.landmarks && result.landmarks.length > 0 && (
+                                      <Button variant="outline" size="icon" onClick={() => window.print()}>
+                                          <Printer />
+                                      </Button>
+                                    )}
+                                </div>
                                 {result.landmarks && result.landmarks.length > 0 ? (
                                 <div className="space-y-4 pt-4">
                                   {result.landmarks.map((landmark: any, landmarkIndex: number) => (
