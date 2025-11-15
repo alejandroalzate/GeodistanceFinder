@@ -211,5 +211,3 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
-
-    

@@ -1433,5 +1433,3 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
     </main>
   );
 }
-
-    
