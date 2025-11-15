@@ -72,7 +72,13 @@ const landmarkIcon = new L.DivIcon({
   popupAnchor: [0, -14]
 });
 
-const defaultIcon = new L.Icon.Default();
+const defaultIcon = new L.DivIcon({
+  html: pinSVG('hsl(var(--muted-foreground))'),
+  className: '',
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+  popupAnchor: [0, -32]
+});
 
 export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -134,31 +140,25 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
     }
   }, [defaultCenter, onMapClick, onMapInteraction, currentStepId]);
 
+  // Effect for drawing/updating routes
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
 
-    // Clear previous layers
+    // Clear previous route layers
     routeLayersRef.current.forEach(layer => map.removeLayer(layer));
     routeLayersRef.current = [];
-    markerLayersRef.current.forEach(marker => map.removeLayer(marker));
-    markerLayersRef.current = [];
     if (currentStepLayerRef.current) {
         map.removeLayer(currentStepLayerRef.current);
         currentStepLayerRef.current = null;
     }
     
-    let allPositions: LatLngExpression[] = [];
-
-    // Add new route layers
     if (routes && routes.length > 0) {
       routes.forEach((route, index) => {
           const routePositions: LatLngExpression[] = polyline
           .decode(route.geometry)
           .map((p: number[]) => [p[0], p[1]]);
           
-          allPositions = [...allPositions, ...routePositions];
-
           const isSelected = index === selectedRoute;
           const isHovered = index === hoveredRoute;
 
@@ -199,33 +199,8 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
       }
     }
 
-    if (waypoints && waypoints.length > 0) {
-      waypoints.forEach((waypoint, index) => {
-        let icon = defaultIcon;
-        if (index === 0) {
-          icon = greenIcon;
-        } else if (index === waypoints.length - 1) {
-          icon = redIcon;
-        }
-        
-        const stopName = stops?.[index]?.value || `Stop ${index + 1}`;
-
-        const marker = L.marker([waypoint.lat, waypoint.lng], { icon }).addTo(map)
-          .bindPopup(`<b>${stopName}</b>`);
-        markerLayersRef.current.push(marker);
-      });
-    }
-
-    // Combine route positions with landmark positions for fitting bounds
-    const landmarkPositions = (landmarks || [])
-      .filter(l => l.lat && l.lng)
-      .map(l => [l.lat, l.lng] as LatLngExpression);
-
-    allPositions = [...allPositions, ...landmarkPositions];
-
     // Highlight current step in navigation mode
     if (currentStepId && routes && routes[selectedRoute]) {
-        const allSteps = routes[selectedRoute].legs.flatMap((leg, legIndex) => leg.steps.map((step, stepIndex) => ({...step, id: `route-${selectedRoute}-leg-${legIndex}-step-${stepIndex}`})));
         const [_, routeIndex, __, legIndex, ___, stepIndex] = currentStepId.split('-');
         
         const currentStep = routes[parseInt(routeIndex, 10)]?.legs[parseInt(legIndex, 10)]?.steps[parseInt(stepIndex, 10)];
@@ -243,38 +218,71 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
               }).addTo(map);
               stepLine.bringToFront();
               currentStepLayerRef.current = stepLine;
-              // Don't fit bounds here, let user location drive the view
             }
         }
-    } else if (allPositions.length > 0) {
+    }
+  }, [routes, selectedRoute, hoveredRoute, currentStepId]);
+
+  // Effect for drawing/updating waypoints and landmarks
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    // Clear previous markers
+    markerLayersRef.current.forEach(marker => map.removeLayer(marker));
+    markerLayersRef.current = [];
+    landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
+    landmarkLayersRef.current = [];
+
+    let allPositions: LatLngExpression[] = [];
+
+    // Draw waypoint markers
+    if (waypoints && waypoints.length > 0) {
+      waypoints.forEach((waypoint, index) => {
+        let icon = defaultIcon;
+        if (index === 0) {
+          icon = greenIcon;
+        } else if (index === waypoints.length - 1) {
+          icon = redIcon;
+        }
+        
+        const stopName = stops?.[index]?.value || `Stop ${index + 1}`;
+        const marker = L.marker([waypoint.lat, waypoint.lng], { icon })
+          .addTo(map)
+          .bindPopup(`<b>${stopName}</b>`);
+        markerLayersRef.current.push(marker);
+        allPositions.push([waypoint.lat, waypoint.lng]);
+      });
+    }
+
+    // Draw landmark markers
+    if (landmarks) {
+      landmarks.forEach(landmark => {
+        if (landmark.lat && landmark.lng) {
+          const landmarkPosition: LatLngExpression = [landmark.lat, landmark.lng];
+          const marker = L.marker(landmarkPosition, { icon: landmarkIcon })
+            .addTo(map)
+            .bindPopup(`<b>${landmark.name}</b><br>${landmark.description}`);
+          landmarkLayersRef.current.push(marker);
+          allPositions.push(landmarkPosition);
+        }
+      });
+    }
+
+    // Fit map to bounds if we have waypoints/landmarks and not in navigation mode
+    if (allPositions.length > 0 && !currentStepId) {
         const bounds = L.latLngBounds(allPositions);
         if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [50, 50] });
         }
-    } else if (!routes || routes.length === 0) {
+    } else if (!routes && allPositions.length === 0) {
         map.setView(defaultCenter, 3);
     }
-  }, [routes, waypoints, stops, selectedRoute, hoveredRoute, currentStepId, landmarks, defaultCenter]);
 
-  useEffect(() => {
-    const map = mapInstanceRef.current;
-    if (!map || !landmarks) return;
+  }, [waypoints, stops, landmarks, routes, currentStepId, defaultCenter]);
 
-    landmarkLayersRef.current.forEach(marker => map.removeLayer(marker));
-    landmarkLayersRef.current = [];
 
-    landmarks.forEach(landmark => {
-      if (landmark.lat && landmark.lng) {
-        const landmarkPosition: LatLngExpression = [landmark.lat, landmark.lng];
-        const marker = L.marker(landmarkPosition, { icon: landmarkIcon })
-          .addTo(map)
-          .bindPopup(`<b>${landmark.name}</b><br>${landmark.description}`);
-        landmarkLayersRef.current.push(marker);
-      }
-    });
-
-  }, [landmarks]);
-
+  // Effect for user location
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -409,3 +417,5 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
     </div>
   )
 }
+
+    
