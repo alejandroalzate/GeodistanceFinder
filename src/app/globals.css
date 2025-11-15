@@ -85,21 +85,24 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  /* Hide everything except the map container */
+  body > main > *:not(#map-container) {
+    display: none;
   }
-  #landmarks-list, #landmarks-list * {
-    visibility: visible;
-  }
-  #landmarks-list {
+  
+  /* Make the map container fill the page */
+  #map-container {
+    width: 100vw;
+    height: 100vh;
     position: absolute;
-    left: 0;
     top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
+    left: 0;
   }
-  .leaflet-control-container, #form-panel {
+  
+  /* Hide leaflet controls during print */
+  .leaflet-control-container {
     display: none !important;
   }
 }
+
+    

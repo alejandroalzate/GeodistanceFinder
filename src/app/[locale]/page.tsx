@@ -410,15 +410,15 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                 <div>
                   <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
                      <h3 className="text-xl font-semibold mb-2">{t('resultsTitle')}</h3>
-                     {result.routes.length > 0 && (
+                     {(result.routes.length > 0 || result.landmarks.length > 0) && (
                        <div className="flex items-center gap-2">
                           <Button variant="outline" size="sm" onClick={handlePrint}>
                               <Printer /> {t('printButton')}
                           </Button>
-                          <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                          <Button variant="outline" size="sm" onClick={handleExportGPX} disabled={result.routes.length === 0}>
                               <Download /> {t('exportGpxButton')}
                           </Button>
-                          <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90">
+                          <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90" disabled={result.routes.length === 0}>
                             <Navigation /> {t('startNavigationButton')}
                           </Button>
                        </div>
@@ -471,11 +471,6 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                                 onSelect={handleAddLandmarkFromSearch}
                                                 placeholder={t('addLandmarkPlaceholder')}
                                               />
-                                              {result.landmarks && result.landmarks.length > 0 && (
-                                                <Button variant="outline" size="icon" onClick={() => window.print()}>
-                                                    <Printer />
-                                                </Button>
-                                              )}
                                            </div>
                                           {result.landmarks && result.landmarks.length > 0 ? (
                                               <div className="space-y-4 pt-4">
@@ -555,11 +550,6 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                       onSelect={handleAddLandmarkFromSearch}
                                       placeholder={t('addLandmarkPlaceholder')}
                                     />
-                                    {result.landmarks && result.landmarks.length > 0 && (
-                                      <Button variant="outline" size="icon" onClick={() => window.print()}>
-                                          <Printer />
-                                      </Button>
-                                    )}
                                 </div>
                                 {result.landmarks && result.landmarks.length > 0 ? (
                                 <div className="space-y-4 pt-4">
@@ -1055,7 +1045,7 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
   };
 
   const handleExportGPX = () => {
-    if (!result) return;
+    if (!result || result.routes.length === 0) return;
     
     const selectedRouteData = result.routes[selectedRoute];
     
@@ -1386,12 +1376,11 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
 
   return (
     <main className={cn(
-      "h-screen w-screen grid transition-all duration-300",
-      isMobileView ? "grid-rows-[auto_1fr]" : "grid-cols-[30rem_1fr]",
-      "print:block"
+      "h-screen w-screen grid transition-all duration-300 print:block",
+      isMobileView ? "grid-rows-[auto_1fr]" : "grid-cols-[30rem_1fr]"
     )}>
       <div className={cn(
-        "bg-card text-card-foreground flex flex-col h-full",
+        "bg-card text-card-foreground flex flex-col h-full print:hidden",
         isMobileView ? "overflow-y-auto max-h-[50vh]" : "max-h-screen"
       )}>
         <FormAndResultsContent
@@ -1447,3 +1436,6 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
     </main>
   );
 }
+
+
+    
