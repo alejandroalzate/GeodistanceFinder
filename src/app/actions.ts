@@ -28,7 +28,7 @@ const REVERSE_GEOCODE_API_URL = "https://nominatim.openstreetmap.org/reverse";
 const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
-async function geocodeCity(city: string): Promise<any> {
+export async function geocodeCity(city: string): Promise<any> {
   const response = await fetch(
     `${GEOCODE_API_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`,
     { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }

@@ -76,10 +76,13 @@
     "landmarkPrompt": "Introduce un nombre para este punto de interés:",
     "userAddedLandmarkDescription": "Punto de interés añadido por el usuario.",
     "landmarkAddedTitle": "Punto de Interés Añadido",
-    "deleteLandmarkTooltip": "Eliminar punto de interés"
+    "deleteLandmarkTooltip": "Eliminar punto de interés",
+    "addLandmarkPlaceholder": "Busca y añade un punto de interés"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
     "pageDescription": "Calcula la distancia entre ciudades, planifica tus rutas y descubre puntos de interés"
   }
 }
+
+    

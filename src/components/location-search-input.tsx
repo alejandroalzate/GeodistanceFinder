@@ -18,11 +18,13 @@ import { Button } from "./ui/button";
 interface LocationSearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   value: string;
   onValueChange: (value: string) => void;
+  onSelect?: (locationName: string) => void;
 }
 
 export default function LocationSearchInput({
   value,
   onValueChange,
+  onSelect,
   placeholder,
   className,
   ...props
@@ -58,8 +60,12 @@ export default function LocationSearchInput({
   }, [debouncedSearchQuery]);
 
   const handleSelect = (locationName: string) => {
-    onValueChange(locationName);
-    setSearchQuery(locationName);
+    if (onSelect) {
+      onSelect(locationName);
+    } else {
+      onValueChange(locationName);
+      setSearchQuery(locationName);
+    }
     setIsOpen(false);
   };
 
@@ -136,3 +142,5 @@ export default function LocationSearchInput({
     </Popover>
   );
 }
+
+    

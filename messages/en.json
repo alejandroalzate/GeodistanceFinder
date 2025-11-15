@@ -76,10 +76,13 @@
     "landmarkPrompt": "Enter a name for this point of interest:",
     "userAddedLandmarkDescription": "User-added point of interest.",
     "landmarkAddedTitle": "Landmark Added",
-    "deleteLandmarkTooltip": "Delete landmark"
+    "deleteLandmarkTooltip": "Delete landmark",
+    "addLandmarkPlaceholder": "Search and add a landmark"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
     "pageDescription": "Calculate distance between cities, plan your routes and discover landmarks"
   }
 }
+
+    

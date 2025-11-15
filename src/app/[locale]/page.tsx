@@ -48,7 +48,7 @@ import {
   Wand2,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
-import { getRouteAndLandmarks, reverseGeocode, optimizeRoute } from "@/app/actions";
+import { getRouteAndLandmarks, reverseGeocode, optimizeRoute, geocodeCity } from "@/app/actions";
 import type { RouteData, Point, Step, Leg, LocationSearchResult, Landmark } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -126,7 +126,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark, landmarkSearchQuery, setLandmarkSearchQuery, handleAddLandmarkFromSearch }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -463,38 +463,46 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                   </TabsList>
                                   <TabsContent value="landmarks">
                                       <ScrollArea className="h-64">
-                                      {result.landmarks && result.landmarks.length > 0 ? (
-                                          <div className="space-y-4 pt-4">
-                                          {result.landmarks.map((landmark: any, landmarkIndex: number) => (
-                                              <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
-                                                <p className="font-semibold pr-8">{landmark.name}</p>
-                                                <p className="text-sm text-muted-foreground">{landmark.description}</p>
-                                                <TooltipProvider>
-                                                  <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                      <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                                        onClick={(e) => {
-                                                          e.stopPropagation();
-                                                          handleDeleteLandmark(landmarkIndex);
-                                                        }}
-                                                      >
-                                                        <Trash2 className="w-4 h-4 text-destructive" />
-                                                      </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                      <p>{t('deleteLandmarkTooltip')}</p>
-                                                    </TooltipContent>
-                                                  </Tooltip>
-                                                </TooltipProvider>
+                                        <div className="p-2 space-y-2">
+                                           <LocationSearchInput
+                                              value={landmarkSearchQuery}
+                                              onValueChange={setLandmarkSearchQuery}
+                                              onSelect={handleAddLandmarkFromSearch}
+                                              placeholder={t('addLandmarkPlaceholder')}
+                                            />
+                                          {result.landmarks && result.landmarks.length > 0 ? (
+                                              <div className="space-y-4 pt-4">
+                                              {result.landmarks.map((landmark: any, landmarkIndex: number) => (
+                                                  <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
+                                                    <p className="font-semibold pr-8">{landmark.name}</p>
+                                                    <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                                    <TooltipProvider>
+                                                      <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                          <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                            onClick={(e) => {
+                                                              e.stopPropagation();
+                                                              handleDeleteLandmark(landmarkIndex);
+                                                            }}
+                                                          >
+                                                            <Trash2 className="w-4 h-4 text-destructive" />
+                                                          </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                          <p>{t('deleteLandmarkTooltip')}</p>
+                                                        </TooltipContent>
+                                                      </Tooltip>
+                                                    </TooltipProvider>
+                                                  </div>
+                                              ))}
                                               </div>
-                                          ))}
-                                          </div>
-                                      ) : (
-                                          <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
-                                      )}
+                                          ) : (
+                                              <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
+                                          )}
+                                        </div>
                                       </ScrollArea>
                                   </TabsContent>
                                   <TabsContent value="directions">
@@ -525,40 +533,52 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                           </div>
                       )
                       })}
-                     {result.routes.length === 0 && result.landmarks.length > 0 && (
+                     {result.routes.length === 0 && (
                        <Tabs defaultValue="landmarks" className="pt-4">
                           <TabsList className="grid w-full grid-cols-1">
                               <TabsTrigger value="landmarks"><Building2 /> {t('landmarksTab')}</TabsTrigger>
                           </TabsList>
                           <TabsContent value="landmarks">
                             <ScrollArea className="h-64">
-                              <div className="space-y-4 pt-4">
-                                {result.landmarks.map((landmark: any, landmarkIndex: number) => (
-                                    <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
-                                      <p className="font-semibold pr-8">{landmark.name}</p>
-                                      <p className="text-sm text-muted-foreground">{landmark.description}</p>
-                                      <TooltipProvider>
-                                        <Tooltip>
-                                          <TooltipTrigger asChild>
-                                            <Button
-                                              variant="ghost"
-                                              size="icon"
-                                              className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleDeleteLandmark(landmarkIndex);
-                                              }}
-                                            >
-                                              <Trash2 className="w-4 h-4 text-destructive" />
-                                            </Button>
-                                          </TooltipTrigger>
-                                          <TooltipContent>
-                                            <p>{t('deleteLandmarkTooltip')}</p>
-                                          </TooltipContent>
-                                        </Tooltip>
-                                      </TooltipProvider>
-                                    </div>
-                                ))}
+                              <div className="p-2 space-y-2">
+                                <LocationSearchInput
+                                  value={landmarkSearchQuery}
+                                  onValueChange={setLandmarkSearchQuery}
+                                  onSelect={handleAddLandmarkFromSearch}
+                                  placeholder={t('addLandmarkPlaceholder')}
+                                />
+                                {result.landmarks && result.landmarks.length > 0 ? (
+                                <div className="space-y-4 pt-4">
+                                  {result.landmarks.map((landmark: any, landmarkIndex: number) => (
+                                      <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
+                                        <p className="font-semibold pr-8">{landmark.name}</p>
+                                        <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                        <TooltipProvider>
+                                          <Tooltip>
+                                            <TooltipTrigger asChild>
+                                              <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  handleDeleteLandmark(landmarkIndex);
+                                                }}
+                                              >
+                                                <Trash2 className="w-4 h-4 text-destructive" />
+                                              </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                              <p>{t('deleteLandmarkTooltip')}</p>
+                                            </TooltipContent>
+                                          </Tooltip>
+                                        </TooltipProvider>
+                                      </div>
+                                  ))}
+                                </div>
+                                ) : (
+                                  <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
+                                )}
                               </div>
                             </ScrollArea>
                           </TabsContent>
@@ -609,6 +629,7 @@ export default function GeoDistanceFinderPage() {
   const [followUser, setFollowUser] = useState(true);
   
   const [landmarkCoords, setLandmarkCoords] = useState<Point | null>(null);
+  const [landmarkSearchQuery, setLandmarkSearchQuery] = useState('');
 
 
   const formSchema = getFormSchema(t);
@@ -845,6 +866,36 @@ export default function GeoDistanceFinderPage() {
     processLandmark();
 
 }, [landmarkCoords, t, toast]);
+
+const handleAddLandmarkFromSearch = async (locationName: string) => {
+    try {
+      const coords = await geocodeCity(locationName);
+      if (coords.error) {
+        toast({ variant: "destructive", title: t('errorTitle'), description: coords.error });
+        return;
+      }
+
+      const newLandmark: Landmark = {
+        name: locationName,
+        description: t('userAddedLandmarkDescription'),
+        lat: coords.lat,
+        lng: coords.lng,
+      };
+
+      setResult(currentResult => {
+        const newLandmarks = [...(currentResult?.landmarks || []), newLandmark];
+        return {
+          ...(currentResult || { waypoints: [], routes: [] }),
+          landmarks: newLandmarks,
+        };
+      });
+
+      toast({ title: t('landmarkAddedTitle'), description: locationName });
+      setLandmarkSearchQuery(''); // Clear search input
+    } catch (error) {
+      toast({ variant: "destructive", title: t('errorTitle'), description: (error as Error).message });
+    }
+  };
 
 
   const allSteps = useMemo(() => {
@@ -1358,6 +1409,9 @@ export default function GeoDistanceFinderPage() {
           isMobileView={isMobileView}
           setIsMobileView={setIsMobileView}
           handleDeleteLandmark={handleDeleteLandmark}
+          landmarkSearchQuery={landmarkSearchQuery}
+          setLandmarkSearchQuery={setLandmarkSearchQuery}
+          handleAddLandmarkFromSearch={handleAddLandmarkFromSearch}
         />
       </div>
       
@@ -1379,3 +1433,5 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
+    
