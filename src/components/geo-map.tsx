@@ -27,6 +27,7 @@ type GeoMapProps = {
   selectedRoute?: number;
   hoveredRoute?: number | null;
   onMapClick?: (coords: Point) => void;
+  onLandmarkAdd?: (coords: Point) => void;
   currentStepId?: string;
   landmarks?: Landmark[];
   userLocation?: Point | null;
@@ -80,7 +81,7 @@ const defaultIcon = new L.DivIcon({
   popupAnchor: [0, -32]
 });
 
-export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
+export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, onLandmarkAdd, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -132,13 +133,20 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
           onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
         }
       });
+
+      map.on('contextmenu', (e) => {
+        if (onLandmarkAdd) {
+            e.originalEvent.preventDefault();
+            onLandmarkAdd({ lat: e.latlng.lat, lng: e.latlng.lng });
+        }
+      });
       
       map.on('dragstart', () => onMapInteraction && onMapInteraction());
       map.on('zoomstart', () => onMapInteraction && onMapInteraction());
       
       mapInstanceRef.current = map;
     }
-  }, [defaultCenter, onMapClick, onMapInteraction, currentStepId]);
+  }, [defaultCenter, onMapClick, onMapInteraction, currentStepId, onLandmarkAdd]);
 
   // Effect for drawing/updating routes
   useEffect(() => {
@@ -417,5 +425,3 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
     </div>
   )
 }
-
-    

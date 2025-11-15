@@ -7,7 +7,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
-  Landmark,
+  Landmark as LandmarkIcon,
   Loader2,
   MapIcon,
   Route,
@@ -46,7 +46,7 @@ import {
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
-import type { RouteData, Point, Step, Leg, LocationSearchResult } from "@/lib/types";
+import type { RouteData, Point, Step, Leg, LocationSearchResult, Landmark } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -655,6 +655,38 @@ export default function GeoDistanceFinderPage() {
       }
   };
 
+    const handleLandmarkAdd = useCallback(async (coords: Point) => {
+        if (!result) {
+            toast({ variant: 'destructive', title: 'Cannot Add Landmark', description: 'Please calculate a route first.'});
+            return;
+        }
+
+        const { name: initialName, error } = await reverseGeocode(coords);
+        if (error) {
+            toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
+            return;
+        }
+
+        const landmarkName = prompt("Enter a name for this point of interest:", initialName || "");
+
+        if (landmarkName) {
+            const newLandmark: Landmark = {
+                name: landmarkName,
+                description: "User-added point of interest.",
+                lat: coords.lat,
+                lng: coords.lng,
+            };
+            setResult(prevResult => {
+                if (!prevResult) return null;
+                return {
+                    ...prevResult,
+                    landmarks: [...prevResult.landmarks, newLandmark],
+                };
+            });
+            toast({ title: "Landmark Added", description: landmarkName });
+        }
+    }, [result, toast, t]);
+
   const allSteps = useMemo(() => {
     if (!result) return [];
     return result.routes.flatMap((route, routeIndex) =>
@@ -1184,10 +1216,10 @@ export default function GeoDistanceFinderPage() {
           selectedRoute={selectedRoute}
           hoveredRoute={hoveredRoute}
           onMapClick={handleMapClick}
+          onLandmarkAdd={handleLandmarkAdd}
           landmarks={result?.landmarks}
         />
       </div>
     </main>
   );
 }
-
