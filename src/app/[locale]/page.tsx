@@ -719,7 +719,7 @@ export default function GeoDistanceFinderPage() {
       }
   };
 
-    const handleLandmarkAdd = useCallback(async (coords: Point) => {
+  const handleLandmarkAdd = async (coords: Point) => {
     if (!result) {
       toast({
         variant: 'destructive',
@@ -758,7 +758,8 @@ export default function GeoDistanceFinderPage() {
 
       toast({ title: 'Landmark Added', description: landmarkName });
     }
-  }, [result, toast, t]);
+  };
+
 
   const allSteps = useMemo(() => {
     if (!result) return [];
@@ -1292,4 +1293,3 @@ export default function GeoDistanceFinderPage() {
   );
 }
 
-    
