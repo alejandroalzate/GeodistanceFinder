@@ -42,6 +42,7 @@ import {
   EyeOff,
   Crosshair,
   RefreshCw,
+  Printer,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
@@ -95,6 +96,7 @@ import { Progress } from "@/components/ui/progress";
 import { getManeuverIcon } from "@/lib/maneuver-icons";
 import { haversineDistance, findClosestPointOnPolyline } from "@/lib/geo";
 import type { LucideIcon } from "lucide-react";
+import { useRouter, usePathname } from "next/navigation";
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -113,11 +115,11 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full" id="form-panel">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -359,7 +361,10 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                 <div>
                   <div className="flex justify-between items-center mb-4">
                      <h3 className="text-xl font-semibold">{t('resultsTitle')}</h3>
-                     <div className="flex gap-2">
+                     <div className="flex items-center gap-2">
+                        <Button variant="outline" size="sm" onClick={handlePrint}>
+                            <Printer /> {t('printButton')}
+                        </Button>
                         <Button variant="outline" size="sm" onClick={handleExportGPX}>
                             <Download /> {t('exportGpxButton')}
                         </Button>
@@ -784,6 +789,10 @@ export default function GeoDistanceFinderPage() {
       swap(0, stops.length - 1);
     }
   };
+  
+  const handlePrint = () => {
+      window.print();
+  };
 
   const handleExportGPX = () => {
     if (!result) return;
@@ -937,7 +946,7 @@ export default function GeoDistanceFinderPage() {
         if (sim.pointIndex >= allRoutePoints.length) {
             if (sim.intervalId) clearInterval(sim.intervalId);
             sim.intervalId = null;
-            handleExitNavigation(); // Gracefully exit navigation mode
+            handleExitNavigation();
         }
     };
 
@@ -1119,6 +1128,7 @@ export default function GeoDistanceFinderPage() {
     <main className={cn(
       "h-screen w-screen grid transition-all duration-300",
       isMobileView ? "grid-rows-[auto_1fr]" : "grid-cols-[30rem_1fr]",
+      "print:block"
     )}>
       <div className={cn(
         "bg-card text-card-foreground flex flex-col h-full",
@@ -1142,6 +1152,7 @@ export default function GeoDistanceFinderPage() {
           formatDuration={formatDuration}
           handleStartNavigation={handleStartNavigation}
           handleExportGPX={handleExportGPX}
+          handlePrint={handlePrint}
           allSteps={allSteps}
           getStepInfo={getStepInfo}
           isPending={isPending}
@@ -1152,7 +1163,7 @@ export default function GeoDistanceFinderPage() {
         />
       </div>
       
-      <div className={cn(
+      <div id="map-container" className={cn(
         "h-full w-full",
         isMobileView && "h-full"
       )}>
@@ -1168,6 +1179,7 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
+
 
 
 

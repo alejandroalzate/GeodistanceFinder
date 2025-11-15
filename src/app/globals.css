@@ -83,3 +83,22 @@
     font-family: 'Inter', sans-serif;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #map-container, #map-container * {
+    visibility: visible;
+  }
+  #map-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .leaflet-control-container {
+    display: none !important;
+  }
+}

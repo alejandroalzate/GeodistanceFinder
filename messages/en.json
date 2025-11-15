@@ -63,7 +63,8 @@
     "wakeLockReleasedToastDescription": "Your screen can now turn off automatically.",
     "wakeLockErrorToast": "Could not acquire wake lock",
     "wakeLockAcquireTooltip": "Keep screen awake",
-    "wakeLockReleaseTooltip": "Allow screen sleep"
+    "wakeLockReleaseTooltip": "Allow screen sleep",
+    "printButton": "Print"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

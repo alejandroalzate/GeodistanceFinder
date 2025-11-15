@@ -63,7 +63,8 @@
     "wakeLockReleasedToastDescription": "Tu pantalla ahora puede apagarse automáticamente.",
     "wakeLockErrorToast": "No se pudo adquirir el bloqueo de pantalla",
     "wakeLockAcquireTooltip": "Mantener la pantalla despierta",
-    "wakeLockReleaseTooltip": "Permitir que la pantalla se apague"
+    "wakeLockReleaseTooltip": "Permitir que la pantalla se apague",
+    "printButton": "Imprimir"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",
