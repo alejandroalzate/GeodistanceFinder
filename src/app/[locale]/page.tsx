@@ -410,17 +410,19 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                 <div>
                   <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
                      <h3 className="text-xl font-semibold mb-2">{t('resultsTitle')}</h3>
-                     <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={handlePrint}>
-                            <Printer /> {t('printButton')}
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={handleExportGPX}>
-                            <Download /> {t('exportGpxButton')}
-                        </Button>
-                        <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90">
-                           <Navigation /> {t('startNavigationButton')}
-                        </Button>
-                     </div>
+                     {result.routes.length > 0 && (
+                       <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" onClick={handlePrint}>
+                              <Printer /> {t('printButton')}
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={handleExportGPX}>
+                              <Download /> {t('exportGpxButton')}
+                          </Button>
+                          <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90">
+                            <Navigation /> {t('startNavigationButton')}
+                          </Button>
+                       </div>
+                     )}
                   </div>
                  
                   <Accordion type="single" collapsible defaultValue="route-0" className="w-full">
@@ -523,6 +525,45 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                           </div>
                       )
                       })}
+                     {result.routes.length === 0 && result.landmarks.length > 0 && (
+                       <Tabs defaultValue="landmarks" className="pt-4">
+                          <TabsList className="grid w-full grid-cols-1">
+                              <TabsTrigger value="landmarks"><Building2 /> {t('landmarksTab')}</TabsTrigger>
+                          </TabsList>
+                          <TabsContent value="landmarks">
+                            <ScrollArea className="h-64">
+                              <div className="space-y-4 pt-4">
+                                {result.landmarks.map((landmark: any, landmarkIndex: number) => (
+                                    <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
+                                      <p className="font-semibold pr-8">{landmark.name}</p>
+                                      <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                      <TooltipProvider>
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <Button
+                                              variant="ghost"
+                                              size="icon"
+                                              className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleDeleteLandmark(landmarkIndex);
+                                              }}
+                                            >
+                                              <Trash2 className="w-4 h-4 text-destructive" />
+                                            </Button>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                            <p>{t('deleteLandmarkTooltip')}</p>
+                                          </TooltipContent>
+                                        </Tooltip>
+                                      </TooltipProvider>
+                                    </div>
+                                ))}
+                              </div>
+                            </ScrollArea>
+                          </TabsContent>
+                       </Tabs>
+                     )}
                   </Accordion>
                 </div>
               </div>
@@ -601,7 +642,11 @@ export default function GeoDistanceFinderPage() {
           description: response.error,
         });
       } else if (response.data) {
-        setResult(response.data);
+        setResult(prevResult => ({
+          ...(prevResult || { waypoints: [], routes: [], landmarks: [] }),
+          ...response.data,
+          landmarks: prevResult ? [...prevResult.landmarks, ...response.data.landmarks] : response.data.landmarks
+        }));
         setSelectedRoute(0); // Reset to fastest route
       }
     });
@@ -757,16 +802,6 @@ export default function GeoDistanceFinderPage() {
     if (!landmarkCoords) return;
 
     const processLandmark = async () => {
-        if (!result) {
-            toast({
-                variant: 'destructive',
-                title: t('cannotAddLandmarkTitle'),
-                description: t('cannotAddLandmarkDescription'),
-            });
-            setLandmarkCoords(null); 
-            return;
-        }
-
         const { name: initialName, error } = await reverseGeocode(landmarkCoords);
         if (error) {
             toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
@@ -788,11 +823,18 @@ export default function GeoDistanceFinderPage() {
             };
 
             setResult(currentResult => {
-                if (!currentResult) return null;
+              const newLandmarks = [...(currentResult?.landmarks || []), newLandmark];
+              if (!currentResult) {
                 return {
-                    ...currentResult,
-                    landmarks: [...currentResult.landmarks, newLandmark],
+                  waypoints: [],
+                  routes: [],
+                  landmarks: newLandmarks,
                 };
+              }
+              return {
+                ...currentResult,
+                landmarks: newLandmarks,
+              };
             });
 
             toast({ title: t('landmarkAddedTitle'), description: landmarkName });
@@ -802,7 +844,7 @@ export default function GeoDistanceFinderPage() {
 
     processLandmark();
 
-}, [landmarkCoords, result, t, toast]);
+}, [landmarkCoords, t, toast]);
 
 
   const allSteps = useMemo(() => {
