@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 type GeoMapProps = {
   waypoints?: Point[];
+  stops?: { value: string }[];
   routes?: RouteInfo[];
   selectedRoute?: number;
   hoveredRoute?: number | null;
@@ -73,7 +74,7 @@ const landmarkIcon = new L.DivIcon({
 
 const defaultIcon = new L.Icon.Default();
 
-export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
+export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -206,9 +207,11 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
         } else if (index === waypoints.length - 1) {
           icon = redIcon;
         }
+        
+        const stopName = stops?.[index]?.value || `Stop ${index + 1}`;
 
         const marker = L.marker([waypoint.lat, waypoint.lng], { icon }).addTo(map)
-          .bindPopup(`Stop ${index + 1}`);
+          .bindPopup(`<b>${stopName}</b>`);
         markerLayersRef.current.push(marker);
       });
     }
@@ -251,7 +254,7 @@ export default function GeoMap({ waypoints, routes, selectedRoute = 0, hoveredRo
     } else if (!routes || routes.length === 0) {
         map.setView(defaultCenter, 3);
     }
-  }, [routes, waypoints, selectedRoute, hoveredRoute, currentStepId, landmarks, defaultCenter]);
+  }, [routes, waypoints, stops, selectedRoute, hoveredRoute, currentStepId, landmarks, defaultCenter]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;

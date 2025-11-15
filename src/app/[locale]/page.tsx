@@ -97,6 +97,14 @@ import { getManeuverIcon } from "@/lib/maneuver-icons";
 import { haversineDistance, findClosestPointOnPolyline } from "@/lib/geo";
 import type { LucideIcon } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ 
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
 
 const GeoMap = dynamic(() => import('@/components/geo-map'), {
   ssr: false,
@@ -509,6 +517,8 @@ export default function GeoDistanceFinderPage() {
     control: form.control,
     name: "stops",
   });
+  
+  const watchedStops = form.watch('stops');
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (values.stops.length < 2) {
@@ -1169,6 +1179,7 @@ export default function GeoDistanceFinderPage() {
       )}>
         <GeoMap
           waypoints={result?.waypoints}
+          stops={watchedStops}
           routes={result?.routes}
           selectedRoute={selectedRoute}
           hoveredRoute={hoveredRoute}
@@ -1179,8 +1190,4 @@ export default function GeoDistanceFinderPage() {
     </main>
   );
 }
-
-
-
-
 
