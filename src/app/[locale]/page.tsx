@@ -720,36 +720,42 @@ export default function GeoDistanceFinderPage() {
   };
 
     const handleLandmarkAdd = useCallback(async (coords: Point) => {
-        if (!result) {
-            toast({ variant: 'destructive', title: 'Cannot Add Landmark', description: 'Please calculate a route first.'});
-            return;
-        }
+        setResult(prevResult => {
+            if (!prevResult) {
+                toast({ variant: 'destructive', title: 'Cannot Add Landmark', description: 'Please calculate a route first.'});
+                return null;
+            }
 
-        const { name: initialName, error } = await reverseGeocode(coords);
-        if (error) {
-            toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
-            return;
-        }
+            (async () => {
+                const { name: initialName, error } = await reverseGeocode(coords);
+                if (error) {
+                    toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
+                    return;
+                }
 
-        const landmarkName = prompt("Enter a name for this point of interest:", initialName || "");
+                const landmarkName = prompt("Enter a name for this point of interest:", initialName || "");
 
-        if (landmarkName) {
-            const newLandmark: Landmark = {
-                name: landmarkName,
-                description: "User-added point of interest.",
-                lat: coords.lat,
-                lng: coords.lng,
-            };
-            setResult(prevResult => {
-                if (!prevResult) return null;
-                return {
-                    ...prevResult,
-                    landmarks: [...prevResult.landmarks, newLandmark],
-                };
-            });
-            toast({ title: "Landmark Added", description: landmarkName });
-        }
-    }, [result, toast, t]);
+                if (landmarkName) {
+                    const newLandmark: Landmark = {
+                        name: landmarkName,
+                        description: "User-added point of interest.",
+                        lat: coords.lat,
+                        lng: coords.lng,
+                    };
+                    setResult(currentResult => {
+                        if (!currentResult) return null;
+                        return {
+                            ...currentResult,
+                            landmarks: [...currentResult.landmarks, newLandmark],
+                        };
+                    });
+                    toast({ title: "Landmark Added", description: landmarkName });
+                }
+            })();
+            
+            return prevResult;
+        });
+    }, [toast, t]);
 
   const allSteps = useMemo(() => {
     if (!result) return [];
