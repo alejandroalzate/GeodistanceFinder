@@ -46,12 +46,7 @@ export default function LocationSearchInput({
   useEffect(() => {
     if (debouncedSearchQuery.length < 3) {
       setResults([]);
-      setIsOpen(false);
-      return;
-    }
-
-    // Ensure we don't re-search for the same selected value
-    if (debouncedSearchQuery === value && results.length > 0) {
+      if(isOpen) setIsOpen(false);
       return;
     }
 
