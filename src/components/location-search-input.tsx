@@ -32,7 +32,6 @@ export default function LocationSearchInput({
   const [isOpen, setIsOpen] = useState(false);
   const [isSearching, startSearchTransition] = useTransition();
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -93,7 +92,7 @@ export default function LocationSearchInput({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild ref={triggerRef} className="w-full">
+      <PopoverTrigger asChild className="w-full">
         <div className="relative w-full flex-grow">
           <Input
             type="text"
