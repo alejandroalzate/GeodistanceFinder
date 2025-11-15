@@ -75,7 +75,8 @@
     "cannotAddLandmarkDescription": "Por favor, calcula una ruta primero.",
     "landmarkPrompt": "Introduce un nombre para este punto de interés:",
     "userAddedLandmarkDescription": "Punto de interés añadido por el usuario.",
-    "landmarkAddedTitle": "Punto de Interés Añadido"
+    "landmarkAddedTitle": "Punto de Interés Añadido",
+    "deleteLandmarkTooltip": "Eliminar punto de interés"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",

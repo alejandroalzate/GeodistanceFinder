@@ -126,7 +126,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -464,9 +464,29 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                       {result.landmarks && result.landmarks.length > 0 ? (
                                           <div className="space-y-4 pt-4">
                                           {result.landmarks.map((landmark: any, landmarkIndex: number) => (
-                                              <div key={landmarkIndex} className="p-2 rounded-md hover:bg-muted">
-                                              <p className="font-semibold">{landmark.name}</p>
-                                              <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                              <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
+                                                <p className="font-semibold pr-8">{landmark.name}</p>
+                                                <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                                <TooltipProvider>
+                                                  <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                      <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                        onClick={(e) => {
+                                                          e.stopPropagation();
+                                                          handleDeleteLandmark(landmarkIndex);
+                                                        }}
+                                                      >
+                                                        <Trash2 className="w-4 h-4 text-destructive" />
+                                                      </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                      <p>{t('deleteLandmarkTooltip')}</p>
+                                                    </TooltipContent>
+                                                  </Tooltip>
+                                                </TooltipProvider>
                                               </div>
                                           ))}
                                           </div>
@@ -609,6 +629,17 @@ export default function GeoDistanceFinderPage() {
       }
     });
   };
+
+  const handleDeleteLandmark = (index: number) => {
+    setResult(currentResult => {
+      if (!currentResult) return null;
+      const newLandmarks = currentResult.landmarks.filter((_, i) => i !== index);
+      return {
+        ...currentResult,
+        landmarks: newLandmarks,
+      };
+    });
+  };
   
   const handleRecalculateRoute = useCallback(async (startLocation: Point) => {
     setIsRecalculating(true);
@@ -732,12 +763,14 @@ export default function GeoDistanceFinderPage() {
                 title: t('cannotAddLandmarkTitle'),
                 description: t('cannotAddLandmarkDescription'),
             });
+            setLandmarkCoords(null); 
             return;
         }
 
         const { name: initialName, error } = await reverseGeocode(landmarkCoords);
         if (error) {
             toast({ variant: 'destructive', title: t('reverseGeocodeErrorToast') });
+            setLandmarkCoords(null);
             return;
         }
 
@@ -764,12 +797,12 @@ export default function GeoDistanceFinderPage() {
 
             toast({ title: t('landmarkAddedTitle'), description: landmarkName });
         }
+        setLandmarkCoords(null); 
     };
 
     processLandmark();
-    setLandmarkCoords(null); // Reset after processing
 
-}, [landmarkCoords]);
+}, [landmarkCoords, result, t, toast]);
 
 
   const allSteps = useMemo(() => {
@@ -1282,6 +1315,7 @@ export default function GeoDistanceFinderPage() {
           onSubmit={onSubmit}
           isMobileView={isMobileView}
           setIsMobileView={setIsMobileView}
+          handleDeleteLandmark={handleDeleteLandmark}
         />
       </div>
       

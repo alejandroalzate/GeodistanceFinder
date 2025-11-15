@@ -75,7 +75,8 @@
     "cannotAddLandmarkDescription": "Please calculate a route first.",
     "landmarkPrompt": "Enter a name for this point of interest:",
     "userAddedLandmarkDescription": "User-added point of interest.",
-    "landmarkAddedTitle": "Landmark Added"
+    "landmarkAddedTitle": "Landmark Added",
+    "deleteLandmarkTooltip": "Delete landmark"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",
