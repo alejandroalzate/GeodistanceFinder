@@ -64,7 +64,13 @@
     "wakeLockErrorToast": "No se pudo adquirir el bloqueo de pantalla",
     "wakeLockAcquireTooltip": "Mantener la pantalla despierta",
     "wakeLockReleaseTooltip": "Permitir que la pantalla se apague",
-    "printButton": "Imprimir"
+    "printButton": "Imprimir",
+    "optimizeRouteButton": "Optimizar Ruta",
+    "routeOptimizationError": "Fallo en la optimización de la ruta",
+    "routeOptimizedToast": "Ruta Optimizada",
+    "routeOrderUpdatedToast": "El orden de tus paradas ha sido actualizado.",
+    "moveStopUp": "Mover parada hacia arriba",
+    "moveStopDown": "Mover parada hacia abajo"
   },
   "Layout": {
     "pageTitle": "Buscador de Distancias Geo",

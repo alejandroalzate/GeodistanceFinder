@@ -16,11 +16,17 @@ type ActionResponse = {
   error?: string;
 };
 
+type OptimizeResponse = {
+  data?: string[];
+  error?: string;
+}
+
 // Using OpenStreetMap's Nominatim for geocoding
 const GEOCODE_API_URL = "https://nominatim.openstreetmap.org/search";
 const REVERSE_GEOCODE_API_URL = "https://nominatim.openstreetmap.org/reverse";
 // Using OSRM for routing
 const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
+const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 async function geocodeCity(city: string): Promise<any> {
   const response = await fetch(
@@ -128,6 +134,41 @@ async function fetchRouteFromOSRM(profile: string, coordinates: string) {
       throw new Error(`Could not get route from API. Status: ${response.status}`);
   }
   return response.json();
+}
+
+export async function optimizeRoute(
+  stops: string[],
+): Promise<OptimizeResponse> {
+  try {
+    const locations = await Promise.all(
+      stops.map(stop => geocodeCity(stop))
+    );
+    const coordinates = locations.map(loc => `${loc.lng},${loc.lat}`).join(';');
+    
+    const optimizeUrl = `${TRIP_API_URL}driving/${coordinates}?roundtrip=false&source=first&destination=last`;
+    
+    const response = await fetchWithRetry(optimizeUrl, {});
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Route optimization API failed. ${errorText}`);
+    }
+
+    const data = await response.json();
+    if (data.code !== 'Ok' || !data.waypoints) {
+      throw new Error(data.message || 'Failed to optimize route.');
+    }
+    
+    const originalStops = [...stops];
+    const optimizedStops = data.waypoints.map((waypoint: any) => originalStops[waypoint.waypoint_index]);
+
+    return { data: optimizedStops };
+
+  } catch (err) {
+    if (err instanceof Error) {
+      return { error: err.message };
+    }
+    return { error: "An unknown error occurred during route optimization." };
+  }
 }
 
 

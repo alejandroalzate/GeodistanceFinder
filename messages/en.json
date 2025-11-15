@@ -64,7 +64,13 @@
     "wakeLockErrorToast": "Could not acquire wake lock",
     "wakeLockAcquireTooltip": "Keep screen awake",
     "wakeLockReleaseTooltip": "Allow screen sleep",
-    "printButton": "Print"
+    "printButton": "Print",
+    "optimizeRouteButton": "Optimize Route",
+    "routeOptimizationError": "Route Optimization Failed",
+    "routeOptimizedToast": "Route Optimized",
+    "routeOrderUpdatedToast": "The order of your stops has been updated.",
+    "moveStopUp": "Move stop up",
+    "moveStopDown": "Move stop down"
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

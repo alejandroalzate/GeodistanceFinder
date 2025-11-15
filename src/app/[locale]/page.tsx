@@ -43,9 +43,12 @@ import {
   Crosshair,
   RefreshCw,
   Printer,
+  ArrowUp,
+  ArrowDown,
+  Wand2,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
-import { getRouteAndLandmarks, reverseGeocode } from "@/app/actions";
+import { getRouteAndLandmarks, reverseGeocode, optimizeRoute } from "@/app/actions";
 import type { RouteData, Point, Step, Leg, LocationSearchResult, Landmark } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -123,7 +126,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -180,7 +183,7 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                   if (index === 0) label = t('startLabel');
                   else if (index === fields.length - 1) label = t('destinationLabel');
                   
-                  const hasMultipleButtons = fields.length > 2 && index !== 0 && index !== fields.length - 1;
+                  const isIntermediateStop = index > 0 && index < fields.length - 1;
 
                   return (
                     <div key={field.id} className="space-y-2">
@@ -196,24 +199,50 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                                 onValueChange={field.onChange}
                                 placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
                               />
-                              {index === 0 ? (
-                                <TooltipProvider>
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Button variant="ghost" size="icon" type="button" onClick={() => (window as any).handleUseMyLocation()}>
-                                        <LocateFixed className="text-muted-foreground" />
-                                      </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                      <p>{t('myLocationButton')}</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                </TooltipProvider>
-                              ) : hasMultipleButtons ? (
-                                <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
-                                  <XCircle className="text-destructive" />
-                                </Button>
-                              ) : <div className="w-10"/>}
+                              <div className="flex items-center">
+                                {isIntermediateStop && (
+                                  <>
+                                    <TooltipProvider>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <Button variant="ghost" size="icon" type="button" onClick={() => move(index, index - 1)} disabled={index === 1}>
+                                            <ArrowUp className="w-4 h-4" />
+                                          </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{t('moveStopUp')}</p></TooltipContent>
+                                      </Tooltip>
+                                    </TooltipProvider>
+                                    <TooltipProvider>
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <Button variant="ghost" size="icon" type="button" onClick={() => move(index, index + 1)} disabled={index === fields.length - 2}>
+                                            <ArrowDown className="w-4 h-4" />
+                                          </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent><p>{t('moveStopDown')}</p></TooltipContent>
+                                      </Tooltip>
+                                    </TooltipProvider>
+                                    <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                                      <XCircle className="text-destructive w-4 h-4" />
+                                    </Button>
+                                  </>
+                                )}
+                                {index === 0 && (
+                                  <TooltipProvider>
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <Button variant="ghost" size="icon" type="button" onClick={() => (window as any).handleUseMyLocation()}>
+                                          <LocateFixed className="text-muted-foreground" />
+                                        </Button>
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        <p>{t('myLocationButton')}</p>
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  </TooltipProvider>
+                                )}
+                                {(index === fields.length - 1 && index !== 0) && <div className="w-10" />}
+                              </div>
                             </div>
                             <FormMessage />
                           </FormItem>
@@ -222,18 +251,30 @@ const FormAndResultsContent = ({ form, fields, remove, insert, handleSwapStops, 
                     </div>
                   )
                 })}
-                 <div className="flex justify-center py-1">
+                 <div className="flex justify-center py-1 gap-2">
                     <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon" onClick={handleSwapStops} className="bg-background hover:bg-muted rounded-full border">
+                        <Button type="button" variant="ghost" size="icon" onClick={() => swap(0, fields.length - 1)} className="bg-background hover:bg-muted rounded-full border">
                             <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
                         </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                        <p>{t('invertRouteButton')}</p>
+                          <p>{t('invertRouteButton')}</p>
                         </TooltipContent>
                     </Tooltip>
+                    </TooltipProvider>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button type="button" variant="ghost" size="icon" onClick={handleOptimize} className="bg-background hover:bg-muted rounded-full border" disabled={fields.length < 3}>
+                              <Wand2 className="w-4 h-4 text-muted-foreground" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{t('optimizeRouteButton')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TooltipProvider>
                 </div>
               </div>
@@ -513,7 +554,7 @@ export default function GeoDistanceFinderPage() {
     defaultValues: defaultFormValues,
   });
 
-  const { fields, append, remove, insert, swap } = useFieldArray({
+  const { fields, append, remove, insert, swap, move } = useFieldArray({
     control: form.control,
     name: "stops",
   });
@@ -542,6 +583,29 @@ export default function GeoDistanceFinderPage() {
       }
     });
   });
+
+  const handleOptimize = async () => {
+    const currentStops = form.getValues('stops');
+    if (currentStops.length < 3) return; // Optimization needs at least 3 points
+
+    startTransition(async () => {
+      const response = await optimizeRoute(currentStops.map(s => s.value));
+      if (response.error) {
+        toast({
+          variant: "destructive",
+          title: t('routeOptimizationError'),
+          description: response.error,
+        });
+      } else if (response.data) {
+        form.setValue('stops', response.data.map(name => ({ value: name })), { shouldValidate: true });
+        toast({
+          title: t('routeOptimizedToast'),
+          description: t('routeOrderUpdatedToast'),
+        });
+        await onSubmit(); // Recalculate route with optimized order
+      }
+    });
+  };
   
   const handleRecalculateRoute = useCallback(async (startLocation: Point) => {
     setIsRecalculating(true);
@@ -825,13 +889,6 @@ export default function GeoDistanceFinderPage() {
     setRouteError(null);
   };
 
-  const handleSwapStops = () => {
-    const stops = form.getValues("stops");
-    if (stops.length >= 2) {
-      swap(0, stops.length - 1);
-    }
-  };
-  
   const handlePrint = () => {
       window.print();
   };
@@ -1181,7 +1238,9 @@ export default function GeoDistanceFinderPage() {
           fields={fields}
           remove={remove}
           insert={insert}
-          handleSwapStops={handleSwapStops}
+          swap={swap}
+          move={move}
+          handleOptimize={handleOptimize}
           handleImportGPX={handleImportGPX}
           handleClear={handleClear}
           fileInputRef={fileInputRef}
