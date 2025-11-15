@@ -36,13 +36,22 @@ export default function LocationSearchInput({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setSearchQuery(value);
+    // Sync internal state if the parent form value changes externally
+    if (value !== searchQuery) {
+      setSearchQuery(value);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   useEffect(() => {
-    if (debouncedSearchQuery.length < 3 || debouncedSearchQuery === value) {
+    if (debouncedSearchQuery.length < 3) {
       setResults([]);
       setIsOpen(false);
+      return;
+    }
+
+    // Ensure we don't re-search for the same selected value
+    if (debouncedSearchQuery === value && results.length > 0) {
       return;
     }
 
@@ -61,7 +70,9 @@ export default function LocationSearchInput({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+    const newQuery = e.target.value;
+    setSearchQuery(newQuery);
+    onValueChange(newQuery); // Update parent form value as user types
   };
   
   const handleClear = () => {
