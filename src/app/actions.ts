@@ -90,6 +90,27 @@ export async function reverseGeocode(coords: Point): Promise<{ name?: string, er
   }
 }
 
+async function fetchWithRetry(url: string, options: RequestInit, retries = 3, backoff = 1000): Promise<Response> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) {
+        return response;
+      }
+      if (response.status >= 500) { // Retry on server errors
+        throw new Error(`Server error: ${response.status}`);
+      }
+      // Don't retry on client errors (4xx)
+      return response; 
+    } catch (error) {
+      if (i === retries - 1) throw error;
+      await new Promise(res => setTimeout(res, backoff * (2 ** i)));
+    }
+  }
+  throw new Error("Failed to fetch after multiple retries.");
+}
+
+
 async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   const queryParams = new URLSearchParams({
     overview: 'full',
@@ -99,7 +120,7 @@ async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   });
 
   const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
-  const response = await fetch(directionsUrl);
+  const response = await fetchWithRetry(directionsUrl, {});
 
   if (!response.ok) {
       const errorText = await response.text();
