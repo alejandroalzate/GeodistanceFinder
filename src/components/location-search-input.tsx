@@ -29,55 +29,43 @@ export default function LocationSearchInput({
   className,
   ...props
 }: LocationSearchInputProps) {
-  const [searchQuery, setSearchQuery] = useState(value);
   const [results, setResults] = useState<LocationSearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isSearching, startSearchTransition] = useTransition();
-  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const debouncedValue = useDebounce(value, 300);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Sync internal state if the parent form value changes externally
-    if (value !== searchQuery) {
-      setSearchQuery(value);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
-  useEffect(() => {
-    if (debouncedSearchQuery.length < 3) {
+    if (debouncedValue.length < 3) {
       setResults([]);
       if(isOpen) setIsOpen(false);
       return;
     }
 
     startSearchTransition(async () => {
-      const searchResults = await searchLocations(debouncedSearchQuery);
+      const searchResults = await searchLocations(debouncedValue);
       setResults(searchResults);
       setIsOpen(searchResults.length > 0);
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearchQuery]);
+  }, [debouncedValue]);
 
   const handleSelect = (locationName: string) => {
     if (onSelect) {
       onSelect(locationName);
     } else {
       onValueChange(locationName);
-      setSearchQuery(locationName);
     }
     setIsOpen(false);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newQuery = e.target.value;
-    setSearchQuery(newQuery);
-    onValueChange(newQuery); // Update parent form value as user types
+    onValueChange(newQuery);
   };
   
   const handleClear = () => {
       onValueChange("");
-      setSearchQuery("");
       setIsOpen(false);
       inputRef.current?.focus();
   }
@@ -103,7 +91,7 @@ export default function LocationSearchInput({
           <Input
             type="text"
             placeholder={placeholder}
-            value={searchQuery}
+            value={value}
             onChange={handleInputChange}
             className={cn("pr-16 w-full", className)}
             autoComplete="off"
@@ -111,7 +99,7 @@ export default function LocationSearchInput({
             {...props}
           />
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
-             {searchQuery && (
+             {value && (
                 <Button variant="ghost" size="icon" type="button" onClick={handleClear} className="h-7 w-7">
                     <XCircle className="text-muted-foreground" />
                 </Button>
@@ -134,7 +122,7 @@ export default function LocationSearchInput({
             ))}
           </div>
         ) : (
-          !isSearching && debouncedSearchQuery.length >= 3 && (
+          !isSearching && debouncedValue.length >= 3 && (
             <p className="p-4 text-sm text-muted-foreground">No results found.</p>
           )
         )}
@@ -142,5 +130,3 @@ export default function LocationSearchInput({
     </Popover>
   );
 }
-
-    
