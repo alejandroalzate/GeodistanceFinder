@@ -667,11 +667,24 @@ export default function GeoDistanceFinderPage() {
           description: response.error,
         });
       } else if (response.data) {
-        setResult(prevResult => ({
-          ...(prevResult || { waypoints: [], routes: [], landmarks: [] }),
-          ...response.data,
-          landmarks: prevResult ? [...prevResult.landmarks, ...response.data.landmarks] : response.data.landmarks
-        }));
+        setResult(prevResult => {
+          const existingLandmarks = prevResult?.landmarks || [];
+          const newLandmarks = response.data?.landmarks || [];
+          
+          const combinedLandmarks = [...existingLandmarks];
+          const existingLandmarkNames = new Set(existingLandmarks.map(lm => lm.name));
+          
+          newLandmarks.forEach(lm => {
+            if (!existingLandmarkNames.has(lm.name)) {
+              combinedLandmarks.push(lm);
+            }
+          });
+
+          return {
+            ...response.data,
+            landmarks: combinedLandmarks
+          };
+        });
         setSelectedRoute(0); // Reset to fastest route
       }
     });
