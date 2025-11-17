@@ -28,10 +28,14 @@ const REVERSE_GEOCODE_API_URL = "https://nominatim.openstreetmap.org/reverse";
 const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
+const nominatimHeaders = {
+  "User-Agent": "GeoDistanceFinder/1.0 (contact@example.com)"
+};
+
 export async function geocodeCity(city: string): Promise<any> {
   const response = await fetch(
     `${GEOCODE_API_URL}?q=${encodeURIComponent(city)}&format=json&limit=1`,
-    { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
+    { headers: nominatimHeaders }
   );
   if (!response.ok) {
     throw new Error(`Geocoding API request failed for ${city}.`);
@@ -49,7 +53,7 @@ export async function searchLocations(query: string): Promise<LocationSearchResu
   try {
     const response = await fetch(
       `${GEOCODE_API_URL}?q=${encodeURIComponent(query)}&format=json&limit=5&addressdetails=1`,
-      { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
+      { headers: nominatimHeaders }
     );
     if (!response.ok) {
       console.error("Location search API request failed.");
@@ -71,7 +75,7 @@ export async function reverseGeocode(coords: Point): Promise<{ name?: string, er
   try {
     const response = await fetch(
       `${REVERSE_GEOCODE_API_URL}?lat=${coords.lat}&lon=${coords.lng}&format=json`,
-      { headers: { "User-Agent": "GeoDistanceFinder/1.0" } }
+      { headers: nominatimHeaders }
     );
     if (!response.ok) {
       return { error: 'Reverse geocoding failed.' };
