@@ -189,18 +189,25 @@ export async function getRouteAndLandmarks(
     if (directionsData.code !== "Ok" || directionsData.routes.length === 0) {
       return { error: directionsData.message || "Could not find a route between the specified cities." };
     }
+    
+    let suggestedLandmarks = [];
+    try {
+      const landmarkData = await suggestNearbyLandmarks({
+        city1: values.stops[0].value,
+        city2: values.stops[values.stops.length - 1].value,
+        language: locale,
+      });
+      suggestedLandmarks = landmarkData.landmarks || [];
+    } catch (e) {
+      console.warn("AI landmark suggestion failed, but continuing with route calculation:", e);
+      // We will proceed without suggested landmarks if the AI call fails.
+    }
 
-    // This needs to be after the final route calculation
-    const landmarkData = await suggestNearbyLandmarks({
-      city1: values.stops[0].value,
-      city2: values.stops[values.stops.length - 1].value,
-      language: locale,
-    });
 
     const data: RouteData = {
       waypoints: directionsData.waypoints.map((waypoint: any) => ({ lat: waypoint.location[1], lng: waypoint.location[0] })),
       routes: directionsData.routes,
-      landmarks: landmarkData.landmarks || [],
+      landmarks: suggestedLandmarks,
     };
 
     return { data };
