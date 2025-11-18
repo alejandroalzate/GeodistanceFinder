@@ -29,7 +29,7 @@ const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 const nominatimHeaders = {
-  "User-Agent": "GeoDistanceFinder/1.0 (info@geodistancefinder.com)"
+  "User-Agent": "GeoDistanceFinder/1.0 (support@geodistancefinder.com)"
 };
 
 export async function geocodeCity(city: string): Promise<any> {
@@ -128,7 +128,7 @@ async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   });
 
   const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
-  const response = await fetchWithRetry(directionsUrl, {});
+  const response = await fetchWithRetry(directionsUrl, { headers: nominatimHeaders });
 
   // No need to check response.ok here, fetchWithRetry guarantees it or throws.
   return response.json();
@@ -145,7 +145,7 @@ export async function optimizeRoute(
     
     const optimizeUrl = `${TRIP_API_URL}driving/${coordinates}?roundtrip=false&source=first&destination=last`;
     
-    const response = await fetchWithRetry(optimizeUrl, {});
+    const response = await fetchWithRetry(optimizeUrl, { headers: nominatimHeaders });
     const data = await response.json();
 
     if (data.code !== 'Ok' || !data.waypoints) {
@@ -186,7 +186,7 @@ export async function getRouteAndLandmarks(
     
     let suggestedLandmarks = [];
     try {
-      if (values.stops.length >= 2) {
+      if (values.stops.length >= 2 && values.stops[0].value && values.stops[values.stops.length - 1].value) {
         const landmarkData = await suggestNearbyLandmarks({
           city1: values.stops[0].value,
           city2: values.stops[values.stops.length - 1].value,
