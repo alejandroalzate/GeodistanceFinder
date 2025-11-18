@@ -29,7 +29,7 @@ const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 const nominatimHeaders = {
-  "User-Agent": "GeoDistanceFinder/1.0 (dev@example.com)"
+  "User-Agent": "GeoDistanceFinder/1.0 (Firebase Studio)"
 };
 
 export async function geocodeCity(city: string): Promise<any> {
@@ -48,25 +48,40 @@ export async function geocodeCity(city: string): Promise<any> {
 }
 
 export async function searchLocations(query: string): Promise<LocationSearchResult[]> {
-  if (query.length < 3) return [];
+  if (query.length < 3) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    q: query,
+    format: 'json',
+    limit: '5',
+    addressdetails: '1',
+  });
+  const url = `${GEOCODE_API_URL}?${params.toString()}`;
 
   try {
-    const response = await fetch(
-      `${GEOCODE_API_URL}?q=${encodeURIComponent(query)}&format=json&limit=5&addressdetails=1`,
-      { headers: nominatimHeaders }
-    );
+    const response = await fetch(url, { headers: nominatimHeaders })
+      .catch(networkError => {
+        console.error('[searchLocations] Network Error:', networkError);
+        // Throw a new error to be caught by the outer try-catch block
+        throw new Error('Network request failed');
+      });
+
     if (!response.ok) {
-      console.error("Location search API request failed with status:", response.status);
+      const errorBody = await response.text();
+      console.error(`[searchLocations] API Error: Status ${response.status}`, errorBody);
       return [];
     }
+
     const data = await response.json();
     return data.map((item: any) => ({
       id: item.osm_id,
       name: item.display_name,
     }));
   } catch (error) {
-    console.error("Error searching locations:", error);
-    return [];
+    console.error('[searchLocations] General Error:', error);
+    return []; // Return an empty array on any failure
   }
 }
 
@@ -109,13 +124,19 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 3, ba
       }
       
       const errorText = await response.text();
+      // This is the critical change: throw an error on non-ok responses
       throw new Error(`API request failed with status ${response.status}: ${errorText}`);
 
     } catch (error) {
-      if (i === retries - 1) throw error;
+      console.error(`Attempt ${i + 1} failed:`, error);
+      if (i === retries - 1) {
+        // If it's the last retry, re-throw the error to be caught by the calling function
+        throw error;
+      }
       await new Promise(res => setTimeout(res, backoff * (2 ** i)));
     }
   }
+  // This part should be unreachable if retries > 0, but is here for type safety
   throw new Error("Failed to fetch after multiple retries.");
 }
 
