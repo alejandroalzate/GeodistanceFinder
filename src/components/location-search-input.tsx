@@ -38,7 +38,7 @@ export default function LocationSearchInput({
   useEffect(() => {
     if (debouncedValue.length < 3) {
       setResults([]);
-      if(isOpen) setIsOpen(false);
+      if (isOpen) setIsOpen(false);
       return;
     }
 
@@ -114,7 +114,10 @@ export default function LocationSearchInput({
             {results.map((result) => (
               <button
                 key={result.id}
-                onClick={() => handleSelect(result.name)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  handleSelect(result.name);
+                }}
                 className="text-left p-2 hover:bg-accent text-sm"
               >
                 {result.name}
