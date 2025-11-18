@@ -107,11 +107,9 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 3, ba
       if (response.ok) {
         return response;
       }
-      if (response.status >= 500) { // Retry on server errors
-        throw new Error(`Server error: ${response.status}`);
-      }
-      // Don't retry on client errors (4xx)
-      return response; 
+      // If response is not ok, throw an error to be caught and retried
+      const errorText = await response.text();
+      throw new Error(`API request failed with status ${response.status}: ${errorText}`);
     } catch (error) {
       if (i === retries - 1) throw error;
       await new Promise(res => setTimeout(res, backoff * (2 ** i)));
@@ -132,11 +130,7 @@ async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
   const response = await fetchWithRetry(directionsUrl, {});
 
-  if (!response.ok) {
-      const errorText = await response.text();
-      console.error("OSRM API Error:", errorText);
-      throw new Error(`Could not get route from API. Status: ${response.status}`);
-  }
+  // No need to check response.ok here, fetchWithRetry guarantees it or throws.
   return response.json();
 }
 
@@ -152,12 +146,8 @@ export async function optimizeRoute(
     const optimizeUrl = `${TRIP_API_URL}driving/${coordinates}?roundtrip=false&source=first&destination=last`;
     
     const response = await fetchWithRetry(optimizeUrl, {});
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Route optimization API failed. ${errorText}`);
-    }
-
     const data = await response.json();
+
     if (data.code !== 'Ok' || !data.waypoints) {
       throw new Error(data.message || 'Failed to optimize route.');
     }
@@ -196,12 +186,14 @@ export async function getRouteAndLandmarks(
     
     let suggestedLandmarks = [];
     try {
-      const landmarkData = await suggestNearbyLandmarks({
-        city1: values.stops[0].value,
-        city2: values.stops[values.stops.length - 1].value,
-        language: locale,
-      });
-      suggestedLandmarks = landmarkData.landmarks || [];
+      if (values.stops.length >= 2) {
+        const landmarkData = await suggestNearbyLandmarks({
+          city1: values.stops[0].value,
+          city2: values.stops[values.stops.length - 1].value,
+          language: locale,
+        });
+        suggestedLandmarks = landmarkData.landmarks || [];
+      }
     } catch (e) {
       console.warn("AI landmark suggestion failed, but continuing with route calculation:", e);
       // We will proceed without suggested landmarks if the AI call fails.
