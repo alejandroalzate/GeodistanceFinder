@@ -29,7 +29,7 @@ const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 const nominatimHeaders = {
-  "User-Agent": "GeoDistanceFinder/1.0"
+  "User-Agent": "GeoDistanceFinder/1.0 (info@geodistancefinder.com)"
 };
 
 export async function geocodeCity(city: string): Promise<any> {
@@ -222,4 +222,3 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
-
