@@ -29,7 +29,7 @@ const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 const nominatimHeaders = {
-  "User-Agent": "GeoDistanceFinder/1.0 (contact@example.com)"
+  "User-Agent": "GeoDistanceFinder/1.0"
 };
 
 export async function geocodeCity(city: string): Promise<any> {
@@ -56,7 +56,7 @@ export async function searchLocations(query: string): Promise<LocationSearchResu
       { headers: nominatimHeaders }
     );
     if (!response.ok) {
-      console.error("Location search API request failed.");
+      console.error("Location search API request failed with status:", response.status);
       return [];
     }
     const data = await response.json();
@@ -222,3 +222,4 @@ export async function getRouteAndLandmarks(
     return { error: "An unknown error occurred during route calculation." };
   }
 }
+
