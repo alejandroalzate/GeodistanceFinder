@@ -36,17 +36,21 @@ export default function LocationSearchInput({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Only search if the debounced value is 3 characters or more
     if (debouncedValue.length < 3) {
       setResults([]);
-      if (isOpen) setIsOpen(false);
+      setIsOpen(false);
       return;
     }
 
+    // Start the search transition
     startSearchTransition(async () => {
       const searchResults = await searchLocations(debouncedValue);
       setResults(searchResults);
+      // Only open the popover if we have results
       setIsOpen(searchResults.length > 0);
     });
+  // The effect should only depend on the debounced value.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
@@ -66,6 +70,7 @@ export default function LocationSearchInput({
   
   const handleClear = () => {
       onValueChange("");
+      setResults([]);
       setIsOpen(false);
       inputRef.current?.focus();
   }
