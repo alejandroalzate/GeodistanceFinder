@@ -29,7 +29,7 @@ const DIRECTIONS_API_URL = "https://router.project-osrm.org/route/v1/";
 const TRIP_API_URL = "https://router.project-osrm.org/trip/v1/";
 
 const nominatimHeaders = {
-  "User-Agent": "GeoDistanceFinder/1.0 (support@geodistancefinder.com)"
+  "User-Agent": "GeoDistanceFinder/1.0 (dev@example.com)"
 };
 
 export async function geocodeCity(city: string): Promise<any> {
@@ -107,9 +107,10 @@ async function fetchWithRetry(url: string, options: RequestInit, retries = 3, ba
       if (response.ok) {
         return response;
       }
-      // If response is not ok, throw an error to be caught and retried
+      
       const errorText = await response.text();
       throw new Error(`API request failed with status ${response.status}: ${errorText}`);
+
     } catch (error) {
       if (i === retries - 1) throw error;
       await new Promise(res => setTimeout(res, backoff * (2 ** i)));
@@ -130,7 +131,7 @@ async function fetchRouteFromOSRM(profile: string, coordinates: string) {
   const directionsUrl = `${DIRECTIONS_API_URL}${profile}/${coordinates}?${queryParams.toString()}`;
   const response = await fetchWithRetry(directionsUrl, { headers: nominatimHeaders });
 
-  // No need to check response.ok here, fetchWithRetry guarantees it or throws.
+  // fetchWithRetry now guarantees an OK response or throws, so no need to check response.ok here.
   return response.json();
 }
 
