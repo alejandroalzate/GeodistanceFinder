@@ -36,22 +36,17 @@ export default function LocationSearchInput({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // Only search if the debounced value is 3 characters or more
     if (debouncedValue.length < 3) {
       setResults([]);
       setIsOpen(false);
       return;
     }
 
-    // Start the search transition
     startSearchTransition(async () => {
       const searchResults = await searchLocations(debouncedValue);
       setResults(searchResults);
-      // Only open the popover if we have results
       setIsOpen(searchResults.length > 0);
     });
-  // The effect should only depend on the debounced value.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedValue]);
 
   const handleSelect = (locationName: string) => {
@@ -64,8 +59,7 @@ export default function LocationSearchInput({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newQuery = e.target.value;
-    onValueChange(newQuery);
+    onValueChange(e.target.value);
   };
   
   const handleClear = () => {
@@ -75,7 +69,6 @@ export default function LocationSearchInput({
       inputRef.current?.focus();
   }
 
-  // Use a ref to get the width of the trigger element
   const [triggerWidth, setTriggerWidth] = useState(0);
   useEffect(() => {
     if (inputRef.current) {
