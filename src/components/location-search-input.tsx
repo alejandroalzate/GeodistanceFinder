@@ -34,8 +34,14 @@ export default function LocationSearchInput({
   const [isSearching, startSearchTransition] = useTransition();
   const debouncedValue = useDebounce(value, 300);
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectionMadeRef = useRef(false);
 
   useEffect(() => {
+    if (selectionMadeRef.current) {
+      selectionMadeRef.current = false;
+      return;
+    }
+
     if (debouncedValue.length < 3) {
       setResults([]);
       setIsOpen(false);
@@ -50,6 +56,7 @@ export default function LocationSearchInput({
   }, [debouncedValue]);
 
   const handleSelect = (locationName: string) => {
+    selectionMadeRef.current = true;
     if (onSelect) {
       onSelect(locationName);
     } else {
