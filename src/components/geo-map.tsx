@@ -13,7 +13,7 @@ import L, {
   Marker as LeafletMarker,
 } from "leaflet";
 import polyline from "polyline-encoded";
-import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
+import { Crosshair, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, PanelLeftOpen } from "lucide-react";
 
 import type { Point, RouteInfo, Step, Landmark } from "@/lib/types";
 import { Button } from "./ui/button";
@@ -34,6 +34,8 @@ type GeoMapProps = {
   followUser?: boolean;
   onMapInteraction?: () => void;
   userBearing?: number;
+  isPanelOpen?: boolean;
+  setIsPanelOpen?: (open: boolean) => void;
 };
 
 // SVG for a standard map pin
@@ -81,7 +83,7 @@ const defaultIcon = new L.DivIcon({
   popupAnchor: [0, -32]
 });
 
-export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, onLandmarkAdd, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0 }: GeoMapProps) {
+export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, hoveredRoute = null, onMapClick, onLandmarkAdd, currentStepId, landmarks, userLocation, followUser = false, onMapInteraction, userBearing = 0, isPanelOpen, setIsPanelOpen }: GeoMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<Map | null>(null);
   const routeLayersRef = useRef<LeafletPolyline[]>([]);
@@ -401,6 +403,19 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
         
         {!currentStepId && (
             <>
+              {!isPanelOpen && setIsPanelOpen && (
+                <Button
+                    size="icon"
+                    onClick={() => setIsPanelOpen(true)}
+                    className={cn(
+                        "absolute bottom-24 left-3 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm z-[1000]",
+                    )}
+                    aria-label="Open Panel"
+                >
+                    <PanelLeftOpen />
+                </Button>
+              )}
+
                 <div className="absolute top-4 right-4 flex flex-col items-center gap-1 z-[1000]">
                 <Button size="icon" onClick={() => handlePan('up')} className="bg-background/80 text-foreground hover:bg-background backdrop-blur-sm w-10 h-10" aria-label="Pan Up"><ArrowUp className="h-5 w-5"/></Button>
                 <div className="flex gap-1">

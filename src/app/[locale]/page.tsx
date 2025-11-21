@@ -46,6 +46,7 @@ import {
   ArrowUp,
   ArrowDown,
   Wand2,
+  PanelLeftClose,
 } from "lucide-react";
 import polyline from 'polyline-encoded';
 import { getRouteAndLandmarks, reverseGeocode, optimizeRoute, geocodeCity } from "@/app/actions";
@@ -126,7 +127,7 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark, landmarkSearchQuery, setLandmarkSearchQuery, handleAddLandmarkFromSearch }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark, handleAddLandmarkFromSearch, isPanelOpen, setIsPanelOpen }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
@@ -145,6 +146,18 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
             </div>
           </div>
           <div className="flex items-center gap-1">
+             <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" onClick={() => setIsPanelOpen(false)}>
+                    <PanelLeftClose />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Close Panel</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -466,8 +479,8 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                         <div id="landmarks-list" className="p-2 space-y-2">
                                            <div className="flex gap-2 items-center">
                                               <LocationSearchInput
-                                                value={landmarkSearchQuery}
-                                                onValueChange={setLandmarkSearchQuery}
+                                                value={''}
+                                                onValueChange={() => {}}
                                                 onSelect={handleAddLandmarkFromSearch}
                                                 placeholder={t('addLandmarkPlaceholder')}
                                               />
@@ -545,8 +558,8 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                               <div id="landmarks-list" className="p-2 space-y-2">
                                 <div className="flex gap-2 items-center">
                                     <LocationSearchInput
-                                      value={landmarkSearchQuery}
-                                      onValueChange={setLandmarkSearchQuery}
+                                      value={''}
+                                      onValueChange={() => {}}
                                       onSelect={handleAddLandmarkFromSearch}
                                       placeholder={t('addLandmarkPlaceholder')}
                                     />
@@ -633,7 +646,7 @@ export default function GeoDistanceFinderPage() {
   const [followUser, setFollowUser] = useState(true);
   
   const [landmarkCoords, setLandmarkCoords] = useState<Point | null>(null);
-  const [landmarkSearchQuery, setLandmarkSearchQuery] = useState('');
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
 
 
   const formSchema = getFormSchema(t);
@@ -908,7 +921,6 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
       });
 
       toast({ title: t('landmarkAddedTitle'), description: locationName });
-      setLandmarkSearchQuery(''); // Clear search input
     } catch (error) {
       toast({ variant: "destructive", title: t('errorTitle'), description: (error as Error).message });
     }
@@ -1390,46 +1402,48 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
   return (
     <main className={cn(
       "h-screen w-screen grid transition-all duration-300 print:block",
-      isMobileView ? "grid-rows-[auto_1fr]" : "grid-cols-[30rem_1fr]"
+      isMobileView ? "grid-rows-[auto_1fr]" : (isPanelOpen ? "grid-cols-[30rem_1fr]" : "grid-cols-[1fr]")
     )}>
-      <div className={cn(
-        "bg-card text-card-foreground flex flex-col h-full print:hidden",
-        isMobileView ? "overflow-y-auto max-h-[50vh]" : "max-h-screen"
-      )}>
-        <FormAndResultsContent
-          form={form}
-          fields={fields}
-          remove={remove}
-          insert={insert}
-          swap={swap}
-          move={move}
-          handleOptimize={handleOptimize}
-          handleImportGPX={handleImportGPX}
-          handleClear={handleClear}
-          fileInputRef={fileInputRef}
-          result={result}
-          selectedRoute={selectedRoute}
-          setSelectedRoute={setSelectedRoute}
-          hoveredRoute={hoveredRoute}
-          setHoveredRoute={setHoveredRoute}
-          getDistance={getDistance}
-          formatDuration={formatDuration}
-          handleStartNavigation={handleStartNavigation}
-          handleExportGPX={handleExportGPX}
-          handlePrint={handlePrint}
-          allSteps={allSteps}
-          getStepInfo={getStepInfo}
-          isPending={isPending}
-          routeError={routeError}
-          onSubmit={onSubmit}
-          isMobileView={isMobileView}
-          setIsMobileView={setIsMobileView}
-          handleDeleteLandmark={handleDeleteLandmark}
-          landmarkSearchQuery={landmarkSearchQuery}
-          setLandmarkSearchQuery={setLandmarkSearchQuery}
-          handleAddLandmarkFromSearch={handleAddLandmarkFromSearch}
-        />
-      </div>
+      {isPanelOpen && (
+        <div className={cn(
+          "bg-card text-card-foreground flex flex-col h-full print:hidden",
+          isMobileView ? "overflow-y-auto max-h-[50vh]" : "max-h-screen"
+        )}>
+          <FormAndResultsContent
+            form={form}
+            fields={fields}
+            remove={remove}
+            insert={insert}
+            swap={swap}
+            move={move}
+            handleOptimize={handleOptimize}
+            handleImportGPX={handleImportGPX}
+            handleClear={handleClear}
+            fileInputRef={fileInputRef}
+            result={result}
+            selectedRoute={selectedRoute}
+            setSelectedRoute={setSelectedRoute}
+            hoveredRoute={hoveredRoute}
+            setHoveredRoute={setHoveredRoute}
+            getDistance={getDistance}
+            formatDuration={formatDuration}
+            handleStartNavigation={handleStartNavigation}
+            handleExportGPX={handleExportGPX}
+            handlePrint={handlePrint}
+            allSteps={allSteps}
+            getStepInfo={getStepInfo}
+            isPending={isPending}
+            routeError={routeError}
+            onSubmit={onSubmit}
+            isMobileView={isMobileView}
+            setIsMobileView={setIsMobileView}
+            handleDeleteLandmark={handleDeleteLandmark}
+            handleAddLandmarkFromSearch={handleAddLandmarkFromSearch}
+            isPanelOpen={isPanelOpen}
+            setIsPanelOpen={setIsPanelOpen}
+          />
+        </div>
+      )}
       
       <div id="map-container" className={cn(
         "h-full w-full",
@@ -1444,6 +1458,8 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
           onMapClick={handleMapClick}
           onLandmarkAdd={setLandmarkCoords}
           landmarks={result?.landmarks}
+          isPanelOpen={isPanelOpen}
+          setIsPanelOpen={setIsPanelOpen}
         />
       </div>
     </main>
