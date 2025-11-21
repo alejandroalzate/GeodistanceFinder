@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useRef, useCallback } from "react";
@@ -1465,6 +1464,3 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
     </main>
   );
 }
-
-
-    
