@@ -406,7 +406,7 @@ export default function GeoMap({ waypoints, stops, routes, selectedRoute = 0, ho
               {!isPanelOpen && setIsPanelOpen && (
                 <Button
                     size="icon"
-                    onClick={() => setIsPanelOpen(true)}
+                    onClick={() => setIsPanelOpen && setIsPanelOpen(true)}
                     className={cn(
                         "absolute bottom-24 left-3 bg-background/80 text-foreground hover:bg-background backdrop-blur-sm z-[1000]",
                     )}
