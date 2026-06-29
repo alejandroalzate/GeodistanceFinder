@@ -1,0 +1,11 @@
+
+> nextn@0.1.0 dev
+> next dev -p 9002 -p 9003
+
+   ▲ Next.js 15.3.8
+   - Local:        http://localhost:9003
+   - Network:      http://192.168.0.157:9003
+   - Environments: .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 4.1s

@@ -26,7 +26,7 @@
     "noLandmarks": "No landmarks suggested.",
     "noDirections": "No directions available.",
     "footer": "Developed with Genkit AI and Map data from Open Street Maps.",
-    "footerBy": "by Alejandro Alzate Calad",
+    "footerBy": "by Alejandro Alzate Calad — Updated: 06/06/2026",
     "errorTitle": "Error",
     "minStopsError": "Please provide at least two stops.",
     "locationAddedToast": "Location Added",
@@ -77,7 +77,12 @@
     "userAddedLandmarkDescription": "User-added point of interest.",
     "landmarkAddedTitle": "Landmark Added",
     "deleteLandmarkTooltip": "Delete landmark",
-    "addLandmarkPlaceholder": "Search and add a landmark"
+    "addLandmarkPlaceholder": "Search and add a landmark",
+    "geolocationNotSupported": "Your browser does not support geolocation.",
+    "geolocationHttpsRequired": "Geolocation requires HTTPS connection (except on localhost).",
+    "geolocationPermissionDenied": "Geolocation permission denied. Please enable location permissions in your browser.",
+    "geolocationUnavailable": "Location information unavailable.",
+    "geolocationTimeout": "Timeout expired getting location."
   },
   "Layout": {
     "pageTitle": "GeoDistance Finder",

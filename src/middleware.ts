@@ -1,9 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
+import { routing } from './routing';
  
-export default createMiddleware({
-  locales: ['en', 'es'],
-  defaultLocale: 'en'
-});
+export default createMiddleware(routing);
  
 export const config = {
   matcher: ['/', '/(es|en)/:path*']

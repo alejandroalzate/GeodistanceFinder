@@ -101,7 +101,6 @@ export default function LocationSearchInput({
             className={cn("pr-16 w-full", className)}
             autoComplete="off"
             ref={inputRef}
-            {...props}
           />
           <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
              {value && (
@@ -125,7 +124,7 @@ export default function LocationSearchInput({
                 }}
                 className="text-left p-2 hover:bg-accent text-sm"
               >
-                {result.name}
+                {result.shortName || result.name}
               </button>
             ))}
           </div>

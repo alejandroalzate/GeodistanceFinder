@@ -1,0 +1,128 @@
+   ▲ Next.js 15.3.8
+   - Local:        http://localhost:9002
+   - Network:      http://192.168.0.157:9002
+   - Environments: .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 819ms (263 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ○ Compiling /[locale] ...
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ✓ Compiled /[locale] in 23.8s (2656 modules)
+ ✓ Compiled in 513ms (600 modules)
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at LocaleLayout (src\app\[locale]\layout.tsx:27:11)
+  25 | export default async function LocaleLayout({
+  26 |   children,
+> 27 |   params: {locale}
+     |           ^
+  28 | }: {
+  29 |   children: React.ReactNode;
+  30 |   params: {locale: string};
+
+The `locale` parameter in `getRequestConfig` is deprecated, please switch to `await requestLocale`. See https://next-intl.dev/blog/next-intl-3-22#await-request-locale
+
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at Module.generateMetadata (src\app\[locale]\layout.tsx:15:49)
+  13 | });
+  14 |  
+> 15 | export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+     |                                                 ^
+  16 |   const messages = await getMessages();
+  17 |   const t = messages.Layout as Record<string, string>;
+  18 |  
+ GET /es 200 in 24990ms
+ ○ Compiling /favicon.ico ...
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ✓ Compiled /favicon.ico in 774ms (2021 modules)
+ GET /favicon.ico 200 in 842ms
+ GET /favicon.ico 200 in 2ms
+ GET /favicon.ico 200 in 3ms
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at LocaleLayout (src\app\[locale]\layout.tsx:27:11)
+  25 | export default async function LocaleLayout({
+  26 |   children,
+> 27 |   params: {locale}
+     |           ^
+  28 | }: {
+  29 |   children: React.ReactNode;
+  30 |   params: {locale: string};
+
+The `locale` parameter in `getRequestConfig` is deprecated, please switch to `await requestLocale`. See https://next-intl.dev/blog/next-intl-3-22#await-request-locale
+
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at Module.generateMetadata (src\app\[locale]\layout.tsx:15:49)
+  13 | });
+  14 |  
+> 15 | export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+     |                                                 ^
+  16 |   const messages = await getMessages();
+  17 |   const t = messages.Layout as Record<string, string>;
+  18 |  
+ GET /en 200 in 56ms
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at LocaleLayout (src\app\[locale]\layout.tsx:27:11)
+  25 | export default async function LocaleLayout({
+  26 |   children,
+> 27 |   params: {locale}
+     |           ^
+  28 | }: {
+  29 |   children: React.ReactNode;
+  30 |   params: {locale: string};
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at Module.generateMetadata (src\app\[locale]\layout.tsx:15:49)
+  13 | });
+  14 |  
+> 15 | export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+     |                                                 ^
+  16 |   const messages = await getMessages();
+  17 |   const t = messages.Layout as Record<string, string>;
+  18 |  
+ GET /es 200 in 17ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 1327ms (2592 modules)
+ GET /.well-known/appspecific/com.chrome.devtools.json 404 in 1412ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ POST /es 200 in 882ms
+ POST /es 200 in 665ms
+ POST /es 200 in 28ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ POST /es 200 in 127ms
+ POST /es 200 in 27ms
+ POST /es 200 in 88ms
+ POST /es 200 in 27ms
+ POST /es 200 in 678ms
+ POST /es 200 in 30ms
+ POST /es 200 in 375ms
+ POST /es 200 in 21ms
+ POST /es 200 in 25ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ✓ Compiled in 2.9s (2605 modules)
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at LocaleLayout (src\app\[locale]\layout.tsx:27:11)
+  25 | export default async function LocaleLayout({
+  26 |   children,
+> 27 |   params: {locale}
+     |           ^
+  28 | }: {
+  29 |   children: React.ReactNode;
+  30 |   params: {locale: string};
+
+The `locale` parameter in `getRequestConfig` is deprecated, please switch to `await requestLocale`. See https://next-intl.dev/blog/next-intl-3-22#await-request-locale
+
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at Module.generateMetadata (src\app\[locale]\layout.tsx:15:49)
+  13 | });
+  14 |  
+> 15 | export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+     |                                                 ^
+  16 |   const messages = await getMessages();
+  17 |   const t = messages.Layout as Record<string, string>;
+  18 |  
+ GET /es 200 in 53ms
+
+F:\Programacion Android\Geodistance Finder>

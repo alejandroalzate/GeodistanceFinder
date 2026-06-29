@@ -1,0 +1,8 @@
+
+> nextn@0.1.0 dev
+> next dev -p 9002
+
+""node"" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+
+F:\Programacion Android\Geodistance Finder>

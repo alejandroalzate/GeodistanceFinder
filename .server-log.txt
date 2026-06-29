@@ -1,0 +1,44 @@
+   ▲ Next.js 15.3.8
+   - Local:        http://localhost:9002
+   - Network:      http://192.168.0.157:9002
+   - Environments: .env.local, .env
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 889ms (263 modules)
+ ○ Compiling /[locale] ...
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+ ✓ Compiled /[locale] in 35.8s (2656 modules)
+ ✓ Compiled in 403ms (600 modules)
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at LocaleLayout (src\app\[locale]\layout.tsx:27:11)
+  25 | export default async function LocaleLayout({
+  26 |   children,
+> 27 |   params: {locale}
+     |           ^
+  28 | }: {
+  29 |   children: React.ReactNode;
+  30 |   params: {locale: string};
+
+The `locale` parameter in `getRequestConfig` is deprecated, please switch to `await requestLocale`. See https://next-intl.dev/blog/next-intl-3-22#await-request-locale
+
+Error: Route "/[locale]" used `params.locale`. `params` should be awaited before using its properties. Learn more: https://nextjs.org/docs/messages/sync-dynamic-apis
+    at Module.generateMetadata (src\app\[locale]\layout.tsx:15:49)
+  13 | });
+  14 |  
+> 15 | export async function generateMetadata({params: {locale}} : {params: {locale: string}}): Promise<Metadata> {
+     |                                                 ^
+  16 |   const messages = await getMessages();
+  17 |   const t = messages.Layout as Record<string, string>;
+  18 |  
+ GET /es 200 in 37005ms
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 983ms (2021 modules)
+ GET /favicon.ico 200 in 1062ms
+ GET /favicon.ico 200 in 2ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: Unable to snapshot resolve dependencies
+[?25h

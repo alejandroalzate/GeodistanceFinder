@@ -58,4 +58,5 @@ export type RouteData = {
 export type LocationSearchResult = {
   id: number;
   name: string;
+  shortName: string;
 };

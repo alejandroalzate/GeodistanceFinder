@@ -32,7 +32,6 @@ import {
   RouteIcon,
   Building2,
   PanelTopOpen,
-  Smartphone,
   Maximize,
   Minimize,
   FastForward,
@@ -101,6 +100,7 @@ import { haversineDistance, findClosestPointOnPolyline } from "@/lib/geo";
 import type { LucideIcon } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { Inter } from 'next/font/google';
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const inter = Inter({ 
   subsets: ['latin'],
@@ -126,53 +126,64 @@ const defaultFormValues = {
   vehicle: "driving" as const,
 };
 
-const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, setIsMobileView, handleDeleteLandmark, handleAddLandmarkFromSearch, isPanelOpen, setIsPanelOpen }: any) => {
+const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handleOptimize, handleImportGPX, handleClear, fileInputRef, result, selectedRoute, setSelectedRoute, hoveredRoute, setHoveredRoute, getDistance, formatDuration, handleStartNavigation, handleExportGPX, handlePrint, allSteps, getStepInfo, isPending, routeError, onSubmit, isMobileView, handleDeleteLandmark, handleAddLandmarkFromSearch, isPanelOpen, setIsPanelOpen }: any) => {
   const t = useTranslations('GeoDistanceFinderPage');
   
   return (
     <div className="flex flex-col h-full" id="form-panel">
-      <CardHeader>
+      <CardHeader className={cn("pb-3", isMobileView && "pb-1 pt-2")}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <MapIcon className="w-8 h-8 text-primary" />
-            <div>
-              <CardTitle className="font-headline text-2xl">
-                {t('title')}
-              </CardTitle>
-              <CardDescription>
-                {t('description')}
-              </CardDescription>
+            <div className={cn("p-2 rounded-xl bg-primary/10", isMobileView && "p-1.5")}>
+              <MapIcon className={cn("w-6 h-6 text-primary", isMobileView && "w-5 h-5")} />
+            </div>
+            <div className={cn(isMobileView && "flex items-center gap-2")}>
+              {isMobileView ? (
+                <>
+                  <CardTitle className="font-headline text-base leading-tight">
+                    {t('title')}
+                  </CardTitle>
+                  <div className="flex items-center gap-0.5">
+                    <FontSizeSwitcher />
+                    <LanguageSwitcher />
+                    <ThemeSwitcher />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <CardTitle className="font-headline text-xl leading-tight">
+                    {t('title')}
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    {t('description')}
+                  </CardDescription>
+                </>
+              )}
             </div>
           </div>
-          <div className="flex items-center gap-1">
-             <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" onClick={() => setIsPanelOpen(false)}>
-                    <PanelLeftClose />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Close Panel</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" onClick={() => setIsMobileView(!isMobileView)}>
-                    <Smartphone />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{isMobileView ? "Desktop View" : "Mobile View"}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-            <FontSizeSwitcher />
-            <LanguageSwitcher />
-            <ThemeSwitcher />
-          </div>
+          {!isMobileView && (
+            <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5 p-1 rounded-lg bg-muted/50">
+                <FontSizeSwitcher />
+                <LanguageSwitcher />
+                <div className="w-px h-5 bg-border mx-0.5" />
+                <ThemeSwitcher />
+              </div>
+              <div className="w-px h-5 bg-border mx-0.5" />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={() => setIsPanelOpen(false)} className="h-8 w-8">
+                      <PanelLeftClose className="w-4 h-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Close Panel</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+          )}
         </div>
       </CardHeader>
       <ScrollArea className="flex-grow">
@@ -183,14 +194,14 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
               className="space-y-6"
             >
                <input
-                type="file"
-                ref={fileInputRef}
-                className="hidden"
-                accept=".gpx"
-                onChange={handleImportGPX}
-              />
-              <div className="space-y-2">
-                {fields.map((field: any, index: number) => {
+                 type="file"
+                 ref={fileInputRef}
+                 className="hidden"
+                 accept=".gpx"
+                 onChange={handleImportGPX}
+               />
+               <div className="space-y-2">
+                 {fields.map((field: any, index: number) => {
                   let label = t('stopLabel', {number: index + 1});
                   if (index === 0) label = t('startLabel');
                   else if (index === fields.length - 1) label = t('destinationLabel');
@@ -207,10 +218,10 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                             <FormLabel>{label}</FormLabel>
                             <div className="flex items-center gap-2">
                               <LocationSearchInput
-                                value={field.value}
-                                onValueChange={field.onChange}
-                                placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
-                              />
+                                 value={field.value}
+                                 onValueChange={field.onChange}
+                                 placeholder={index === 0 ? t('startPlaceholder') : t('stopPlaceholder')}
+                               />
                               <div className="flex items-center">
                                 {isIntermediateStop && (
                                   <>
@@ -239,20 +250,20 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                     </Button>
                                   </>
                                 )}
-                                {index === 0 && (
-                                  <TooltipProvider>
-                                    <Tooltip>
-                                      <TooltipTrigger asChild>
-                                        <Button variant="ghost" size="icon" type="button" onClick={() => (window as any).handleUseMyLocation()}>
-                                          <LocateFixed className="text-muted-foreground" />
-                                        </Button>
-                                      </TooltipTrigger>
-                                      <TooltipContent>
-                                        <p>{t('myLocationButton')}</p>
-                                      </TooltipContent>
-                                    </Tooltip>
-                                  </TooltipProvider>
-                                )}
+         {index === 0 && navigator.geolocation && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && (
+           <TooltipProvider>
+             <Tooltip>
+               <TooltipTrigger asChild>
+                 <Button variant="ghost" size="icon" type="button" onClick={() => (window as any).handleUseMyLocation()}>
+                   <LocateFixed className="text-muted-foreground" />
+                 </Button>
+               </TooltipTrigger>
+               <TooltipContent>
+                 <p>{t('myLocationButton')}</p>
+               </TooltipContent>
+             </Tooltip>
+           </TooltipProvider>
+         )}
                                 {(index === fields.length - 1 && index !== 0) && <div className="w-10" />}
                               </div>
                             </div>
@@ -263,12 +274,13 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                     </div>
                   )
                 })}
-                 <div className="flex justify-center py-1 gap-2">
+                 <div className="flex justify-center py-2 gap-3">
                     <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon" onClick={() => swap(0, fields.length - 1)} className="bg-background hover:bg-muted rounded-full border">
-                            <ArrowRightLeft className="w-4 h-4 text-muted-foreground" />
+                        <Button type="button" variant="outline" size="sm" onClick={() => swap(0, fields.length - 1)} className="rounded-full h-9 px-3">
+                            <ArrowRightLeft className="w-3.5 h-3.5 mr-1.5" />
+                            <span className="text-xs">{t('invertRouteButton')}</span>
                         </Button>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -279,8 +291,9 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button type="button" variant="ghost" size="icon" onClick={handleOptimize} className="bg-background hover:bg-muted rounded-full border" disabled={fields.length < 3}>
-                              <Wand2 className="w-4 h-4 text-muted-foreground" />
+                          <Button type="button" variant="outline" size="sm" onClick={handleOptimize} className="rounded-full h-9 px-3" disabled={fields.length < 3}>
+                              <Wand2 className="w-3.5 h-3.5 mr-1.5" />
+                              <span className="text-xs">{t('optimizeRouteButton')}</span>
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -291,14 +304,14 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                 </div>
               </div>
               
-              <div className="pt-2">
+               <div className="pt-2">
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full"
+                  className="w-full border-dashed hover:border-solid hover:border-accent/50 hover:bg-accent/5 transition-all"
                   onClick={() => insert(fields.length - 1, { value: "" })}
                 >
-                  <PlusCircle className="mr-2" />
+                  <PlusCircle className="mr-2 w-4 h-4" />
                   {t('addStopButton')}
                 </Button>
               </div>
@@ -361,55 +374,63 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                 />
               </div>
 
-              <div className="space-y-2 pt-4">
-                  <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-3 pt-4">
+                   <div className="grid grid-cols-2 gap-2">
+                        <Button
+                           type="button"
+                           variant="outline"
+                           onClick={() => fileInputRef.current?.click()}
+                           className="h-10"
+                       >
+                           <Upload className="mr-2 w-4 h-4"/>
+                           {t('exportGpxButton').replace('Export', 'Import')}
+                       </Button>
                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => fileInputRef.current?.click()}
-                      >
-                          <Upload className="mr-2"/>
-                          {t('exportGpxButton').replace('Export', 'Import')}
-                      </Button>
-                      <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleClear}
-                      >
-                          <Trash2 className="mr-2"/>
-                          {t('clearButton')}
-                      </Button>
-                  </div>
-                   <Button
-                      type="submit"
-                      disabled={isPending}
-                      className="bg-accent hover:bg-accent/90 w-full"
-                  >
-                      {isPending ? (
-                      <Loader2 className="animate-spin" />
-                      ) : (
-                      <Search />
-                      )}
-                      {isPending ? t('calculatingButton') : t('calculateButton')}
-                  </Button>
-              </div>
+                           type="button"
+                           variant="outline"
+                           onClick={handleClear}
+                           className="h-10"
+                       >
+                           <Trash2 className="mr-2 w-4 h-4"/>
+                           {t('clearButton')}
+                       </Button>
+                   </div>
+                    <Button
+                       type="submit"
+                       disabled={isPending}
+                       className="bg-accent hover:bg-accent/90 w-full h-11 text-base font-semibold shadow-lg shadow-accent/20 hover:shadow-xl hover:shadow-accent/30 transition-all duration-200"
+                   >
+                       {isPending ? (
+                       <Loader2 className="animate-spin mr-2" />
+                       ) : (
+                       <Search className="mr-2" />
+                       )}
+                       {isPending ? t('calculatingButton') : t('calculateButton')}
+                   </Button>
+               </div>
             </form>
           </Form>
             {isPending && (
-                <div className="mt-8 space-y-6">
+                <div className="mt-8 space-y-4 animate-fade-in">
                     <Separator />
-                     <div className="flex items-center justify-center p-8">
-                        <Loader2 className="animate-spin text-primary" size={32} />
+                    <div className="flex flex-col items-center justify-center p-8 gap-3">
+                      <div className="relative">
+                        <Loader2 className="animate-spin text-primary" size={28} />
+                        <div className="absolute inset-0 animate-ping opacity-20">
+                          <Loader2 className="text-primary" size={28} />
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground animate-pulse">{t('calculatingButton')}</p>
                     </div>
                 </div>
             )}
 
             {routeError && !isPending && (
-              <div className="mt-8">
-                <Alert variant="destructive">
+              <div className="mt-8 animate-slide-up">
+                <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>{t('routeCalculationError')}</AlertTitle>
-                  <AlertDescription>
+                  <AlertTitle className="text-sm">{t('routeCalculationError')}</AlertTitle>
+                  <AlertDescription className="text-xs">
                     {routeError}
                   </AlertDescription>
                 </Alert>
@@ -418,26 +439,48 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
 
             {result && !isPending && (
               <div className="mt-8 space-y-6">
-                <Separator />
+                 <Separator className="my-2" />
                 <div>
                   <div className="flex flex-wrap justify-between items-center mb-4 gap-2">
-                     <h3 className="text-xl font-semibold mb-2">{t('resultsTitle')}</h3>
+                     <div className="flex items-center gap-2">
+                       <div className="h-1 w-8 rounded-full bg-accent" />
+                       <h3 className="text-lg font-semibold">{t('resultsTitle')}</h3>
+                       {result.routes.length > 0 && (
+                         <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full font-mono">
+                           {result.routes.length} {result.routes.length === 1 ? 'route' : 'routes'}
+                         </span>
+                       )}
+                     </div>
                      {(result.routes.length > 0 || result.landmarks.length > 0) && (
-                       <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm" onClick={handlePrint}>
-                              <Printer /> {t('printButton')}
-                          </Button>
-                          <Button variant="outline" size="sm" onClick={handleExportGPX} disabled={result.routes.length === 0}>
-                              <Download /> {t('exportGpxButton')}
-                          </Button>
-                          <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90" disabled={result.routes.length === 0}>
-                            <Navigation /> {t('startNavigationButton')}
+                       <div className="flex items-center gap-1.5">
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={handlePrint} className="h-8 w-8">
+                                    <Printer className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent><p>{t('printButton')}</p></TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button variant="ghost" size="icon" onClick={handleExportGPX} disabled={result.routes.length === 0} className="h-8 w-8">
+                                    <Download className="w-4 h-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent><p>{t('exportGpxButton')}</p></TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          <Button variant="default" size="sm" onClick={handleStartNavigation} className="bg-primary hover:bg-primary/90 h-8 text-xs px-3 shadow-sm" disabled={result.routes.length === 0}>
+                            <Navigation className="w-3.5 h-3.5 mr-1.5" /> {t('startNavigationButton')}
                           </Button>
                        </div>
                      )}
                   </div>
                  
-                  <Accordion type="single" collapsible defaultValue="route-0" className="w-full">
+                  <Accordion type="single" collapsible defaultValue="route-0" className="w-full space-y-2">
                      {result.routes.map((route: any, index: number) => {
                       const isSelected = selectedRoute === index;
                       const isHovered = hoveredRoute === index;
@@ -445,64 +488,80 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                       return (
                           <div 
                               key={index}
+                              style={{ animationDelay: `${index * 80}ms` }}
                               onMouseEnter={() => setHoveredRoute(index)}
                               onMouseLeave={() => setHoveredRoute(null)}
                               onClick={() => setSelectedRoute(index)}
-                              className={cn("rounded-lg border transition-all mb-2", {
-                                "border-primary ring-2 ring-primary": isSelected,
-                                "border-accent": isHovered && !isSelected,
-                              })}
+                              className={cn(
+                                "rounded-xl border-2 transition-all duration-200 card-hover route-card-enter",
+                                {
+                                  "border-primary/60 bg-primary/[0.02] shadow-sm shadow-primary/10": isSelected,
+                                  "border-accent/50": isHovered && !isSelected,
+                                  "border-border": !isSelected && !isHovered,
+                                }
+                              )}
                           >
                           <AccordionItem value={`route-${index}`} className="border-b-0">
-                          <AccordionTrigger className="p-4 hover:no-underline">
+                          <AccordionTrigger className="px-4 py-3.5 hover:no-underline hover:bg-muted/20 rounded-t-xl transition-colors">
                               <div className="flex items-center gap-4">
-                                  <RouteIcon className="text-primary"/>
-                                  <div>
-                                      <p className="font-semibold text-left">
+                                  <div className={cn("p-2 rounded-lg transition-colors", isSelected ? "bg-primary/10" : "bg-muted")}>
+                                    <RouteIcon className={cn("w-5 h-5", isSelected ? "text-primary" : "text-muted-foreground")}/>
+                                  </div>
+                                  <div className="text-left">
+                                      <p className={cn("font-semibold", isSelected && "text-primary")}>
                                       {index === 0 ? t('fastestRouteLabel') : t('alternativeRouteLabel', { index })}
                                       </p>
-                                      <p className="text-sm text-muted-foreground text-left">
-                                      {getDistance(route.distance)} &bull; {formatDuration(route.duration)}
+                                      <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                                        <span className="font-mono">{getDistance(route.distance)}</span>
+                                        <span className="text-xs">&bull;</span>
+                                        <span>{formatDuration(route.duration)}</span>
                                       </p>
                                   </div>
                               </div>
                           </AccordionTrigger>
-                          <AccordionContent className="p-4 pt-0">
+                          <AccordionContent className="px-4 pb-4 pt-1">
                                <Tabs defaultValue="directions">
-                                  <TabsList className="grid w-full grid-cols-2">
-                                      <TabsTrigger value="directions"><Route /> {t('directionsTab')}</TabsTrigger>
-                                      <TabsTrigger value="landmarks"><Building2 /> {t('landmarksTab')}</TabsTrigger>
+                                  <TabsList className="grid w-full grid-cols-2 rounded-lg p-0.5">
+                                      <TabsTrigger value="directions" className="rounded-md text-xs py-1.5"><Route className="w-3.5 h-3.5 mr-1.5" /> {t('directionsTab')}</TabsTrigger>
+                                      <TabsTrigger value="landmarks" className="rounded-md text-xs py-1.5"><Building2 className="w-3.5 h-3.5 mr-1.5" /> {t('landmarksTab')}</TabsTrigger>
                                   </TabsList>
                                   <TabsContent value="landmarks">
-                                      <ScrollArea className="h-64">
-                                        <div id="landmarks-list" className="p-2 space-y-2">
-                                           <div className="flex gap-2 items-center">
-                                              <LocationSearchInput
-                                                value={''}
-                                                onValueChange={() => {}}
-                                                onSelect={handleAddLandmarkFromSearch}
-                                                placeholder={t('addLandmarkPlaceholder')}
-                                              />
-                                           </div>
+                                      <ScrollArea className="h-64 -mx-1">
+                                        <div id="landmarks-list" className="p-1 space-y-1">
+                                          <div className="flex gap-2 items-center p-1 pb-2">
+                                               <div className="relative flex-1">
+                                                 <LocationSearchInput
+                                                   value={''}
+                                                   onValueChange={() => {}}
+                                                   onSelect={handleAddLandmarkFromSearch}
+                                                   placeholder={t('addLandmarkPlaceholder')}
+                                                 />
+                                               </div>
+                                            </div>
                                           {result.landmarks && result.landmarks.length > 0 ? (
-                                              <div className="space-y-4 pt-4">
+                                              <div className="space-y-1">
                                               {result.landmarks.map((landmark: any, landmarkIndex: number) => (
-                                                  <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
-                                                    <p className="font-semibold pr-8">{landmark.name}</p>
-                                                    <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                                  <div key={landmarkIndex} className="group relative flex items-start gap-3 p-3 rounded-lg hover:bg-muted/60 transition-all duration-150 animate-fade-in" style={{ animationDelay: `${landmarkIndex * 40}ms` }}>
+                                                    <div className="p-1.5 rounded-full bg-primary/10 flex-shrink-0 mt-0.5">
+                                                      <Building2 className="w-3.5 h-3.5 text-primary" />
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                      <p className="font-medium text-sm truncate pr-6">{landmark.name}</p>
+                                                      <p className="text-xs text-muted-foreground line-clamp-2">{landmark.description}</p>
+                                                    </div>
                                                     <TooltipProvider>
                                                       <Tooltip>
                                                         <TooltipTrigger asChild>
                                                           <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                            className="absolute top-2 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
                                                             onClick={(e) => {
                                                               e.stopPropagation();
                                                               handleDeleteLandmark(landmarkIndex);
                                                             }}
                                                           >
-                                                            <Trash2 className="w-4 h-4 text-destructive" />
+                                                            <Trash2 className="w-3.5 h-3.5 text-destructive" />
                                                           </Button>
                                                         </TooltipTrigger>
                                                         <TooltipContent>
@@ -514,30 +573,42 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                               ))}
                                               </div>
                                           ) : (
-                                              <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
+                                              <div className="text-center py-12">
+                                                <Building2 className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
+                                                <p className="text-sm text-muted-foreground">{t('noLandmarks')}</p>
+                                              </div>
                                           )}
                                         </div>
                                       </ScrollArea>
                                   </TabsContent>
                                   <TabsContent value="directions">
-                                    <ScrollArea className="h-64">
+                                    <ScrollArea className="h-64 -mx-1">
                                         {route.legs.length > 0 ? (
-                                            <div className="space-y-2 pt-4">
-                                                {allSteps.filter((step: Step) => step.legIndex === index).map((step: any) => {
+                                            <div className="space-y-0.5 pt-2">
+                                                {allSteps.filter((step: Step) => step.legIndex === index).map((step: any, sIndex: number) => {
                                                     const { Icon, distance, instruction } = getStepInfo(step);
+                                                    const isLast = sIndex === allSteps.filter((s: Step) => s.legIndex === index).length - 1;
                                                     return (
-                                                        <div key={step.id} className="flex items-start gap-3 p-2 rounded-md hover:bg-muted">
-                                                            {Icon && <Icon className="w-5 h-5 mt-1 text-muted-foreground flex-shrink-0" />}
-                                                            <div className="flex-grow">
-                                                                <p className="font-medium">{instruction}</p>
-                                                                <p className="text-sm text-muted-foreground">{distance}</p>
+                                                        <div key={step.id} className="relative flex items-start gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors animate-fade-in" style={{ animationDelay: `${sIndex * 30}ms` }}>
+                                                            {!isLast && (
+                                                              <div className="absolute left-[1.35rem] top-8 bottom-0 w-px bg-border" />
+                                                            )}
+                                                            <div className={cn("p-1.5 rounded-full flex-shrink-0", Icon ? "bg-muted" : "bg-transparent")}>
+                                                              {Icon && <Icon className="w-4 h-4 text-muted-foreground" />}
+                                                            </div>
+                                                            <div className="flex-grow min-w-0">
+                                                                <p className="text-sm leading-snug">{instruction}</p>
+                                                                <p className="text-xs text-muted-foreground mt-0.5 font-mono">{distance}</p>
                                                             </div>
                                                         </div>
                                                     )
                                                 })}
                                             </div>
                                         ) : (
-                                            <p className="text-center text-muted-foreground pt-8">{t('noDirections')}</p>
+                                            <div className="text-center py-12">
+                                              <Route className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
+                                              <p className="text-sm text-muted-foreground">{t('noDirections')}</p>
+                                            </div>
                                         )}
                                     </ScrollArea>
                                   </TabsContent>
@@ -549,39 +620,46 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                       })}
                      {result.routes.length === 0 && (
                        <Tabs defaultValue="landmarks" className="pt-4">
-                          <TabsList className="grid w-full grid-cols-1">
-                              <TabsTrigger value="landmarks"><Building2 /> {t('landmarksTab')}</TabsTrigger>
+                          <TabsList className="grid w-full grid-cols-1 rounded-lg p-0.5">
+                              <TabsTrigger value="landmarks" className="rounded-md text-xs py-1.5"><Building2 className="w-3.5 h-3.5 mr-1.5" /> {t('landmarksTab')}</TabsTrigger>
                           </TabsList>
                           <TabsContent value="landmarks">
-                            <ScrollArea className="h-64">
-                              <div id="landmarks-list" className="p-2 space-y-2">
-                                <div className="flex gap-2 items-center">
-                                    <LocationSearchInput
-                                      value={''}
-                                      onValueChange={() => {}}
-                                      onSelect={handleAddLandmarkFromSearch}
-                                      placeholder={t('addLandmarkPlaceholder')}
-                                    />
-                                </div>
+                            <ScrollArea className="h-64 -mx-1">
+                              <div id="landmarks-list" className="p-1 space-y-1">
+                                 <div className="flex gap-2 items-center p-1 pb-2">
+                                    <div className="relative flex-1">
+                                      <LocationSearchInput
+                                        value={''}
+                                        onValueChange={() => {}}
+                                        onSelect={handleAddLandmarkFromSearch}
+                                        placeholder={t('addLandmarkPlaceholder')}
+                                      />
+                                    </div>
+                                 </div>
                                 {result.landmarks && result.landmarks.length > 0 ? (
-                                <div className="space-y-4 pt-4">
+                                <div className="space-y-1">
                                   {result.landmarks.map((landmark: any, landmarkIndex: number) => (
-                                      <div key={landmarkIndex} className="group relative p-2 rounded-md hover:bg-muted">
-                                        <p className="font-semibold pr-8">{landmark.name}</p>
-                                        <p className="text-sm text-muted-foreground">{landmark.description}</p>
+                                      <div key={landmarkIndex} className="group relative flex items-start gap-3 p-3 rounded-lg hover:bg-muted/60 transition-all duration-150 animate-fade-in" style={{ animationDelay: `${landmarkIndex * 40}ms` }}>
+                                        <div className="p-1.5 rounded-full bg-primary/10 flex-shrink-0 mt-0.5">
+                                          <Building2 className="w-3.5 h-3.5 text-primary" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <p className="font-medium text-sm truncate pr-6">{landmark.name}</p>
+                                          <p className="text-xs text-muted-foreground line-clamp-2">{landmark.description}</p>
+                                        </div>
                                         <TooltipProvider>
                                           <Tooltip>
                                             <TooltipTrigger asChild>
                                               <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="absolute top-1/2 right-1 -translate-y-1/2 h-7 w-7 opacity-0 group-hover:opacity-100"
+                                                className="absolute top-2 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
                                                 onClick={(e) => {
                                                   e.stopPropagation();
                                                   handleDeleteLandmark(landmarkIndex);
                                                 }}
                                               >
-                                                <Trash2 className="w-4 h-4 text-destructive" />
+                                                <Trash2 className="w-3.5 h-3.5 text-destructive" />
                                               </Button>
                                             </TooltipTrigger>
                                             <TooltipContent>
@@ -593,7 +671,10 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
                                   ))}
                                 </div>
                                 ) : (
-                                  <p className="text-center text-muted-foreground pt-8">{t('noLandmarks')}</p>
+                                  <div className="text-center py-12">
+                                    <Building2 className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
+                                    <p className="text-sm text-muted-foreground">{t('noLandmarks')}</p>
+                                  </div>
                                 )}
                               </div>
                             </ScrollArea>
@@ -606,11 +687,11 @@ const FormAndResultsContent = ({ form, fields, remove, insert, swap, move, handl
             )}
         </CardContent>
       </ScrollArea>
-      <CardFooter className="flex-col items-start gap-2 pt-6">
-        <p className="text-xs text-muted-foreground">{t('footer')}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('footerBy')}
-        </p>
+      <CardFooter className="flex-col items-start gap-1 pt-4 pb-3 px-4 border-t border-border/50">
+        <p className="text-[11px] text-muted-foreground/60">{t('footer')}</p>
+         <p className="text-[11px] text-muted-foreground/40">
+           {t('footerBy')}
+         </p>
       </CardFooter>
     </div>
   );
@@ -632,8 +713,10 @@ export default function GeoDistanceFinderPage() {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [distanceToNextManeuver, setDistanceToNextManeuver] = useState<number | null>(null);
 
-  const [isMobileView, setIsMobileView] = useState(false);
+  const isMobile = useIsMobile();
+  const isMobileView = isMobile;
   const [showControls, setShowControls] = useState(true);
+  const [isMobileExpanded, setIsMobileExpanded] = useState(false);
 
   const [userLocation, setUserLocation] = useState<Point | null>(null);
   const userLocationWatcher = useRef<number | null>(null);
@@ -792,6 +875,16 @@ export default function GeoDistanceFinderPage() {
   }, [userLocation, navigationMode, result, selectedRoute, isRecalculating, handleRecalculateRoute, toast]);
 
   const handleUseMyLocation = async (indexToUpdate: number) => {
+    if (!navigator.geolocation) {
+      toast({ variant: "destructive", title: t('errorTitle'), description: t('geolocationNotSupported') });
+      return;
+    }
+
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      toast({ variant: "destructive", title: t('errorTitle'), description: t('geolocationHttpsRequired') });
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(async (position) => {
       const { latitude, longitude } = position.coords;
       const { name, error } = await reverseGeocode({ lat: latitude, lng: longitude });
@@ -810,12 +903,16 @@ export default function GeoDistanceFinderPage() {
         description: t('stopSetToast', { number: indexToUpdate + 1, name: name || '' }),
       });
       
-    }, () => {
-       toast({
-        variant: "destructive",
-        title: t('errorTitle'),
-        description: t('geolocationErrorToast'),
-      });
+    }, (error) => {
+       let errorMsg = t('geolocationErrorToast');
+       if (error.code === error.PERMISSION_DENIED) {
+         errorMsg = t('geolocationPermissionDenied');
+       } else if (error.code === error.POSITION_UNAVAILABLE) {
+         errorMsg = t('geolocationUnavailable');
+       } else if (error.code === error.TIMEOUT) {
+         errorMsg = t('geolocationTimeout');
+       }
+       toast({ variant: "destructive", title: t('errorTitle'), description: errorMsg });
     });
   };
 
@@ -1283,67 +1380,72 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
     const ManeuverIcon: LucideIcon | null = currentStep ? getManeuverIcon(currentStep.maneuver) : null;
     
     const navPanel = (
-       <Card className={cn("w-full max-w-sm pointer-events-auto", !showControls && "hidden")}>
-          <CardHeader className="p-4">
+       <Card className={cn("pointer-events-auto glass-strong shadow-xl shadow-foreground/10 transition-all duration-300", !showControls && "hidden", isMobileView ? "w-full max-w-lg rounded-2xl" : "w-full max-w-sm")}>
+          <CardHeader className="p-4 pb-2">
               <div className="flex justify-between items-center">
-                <div>
-                  <CardTitle className="text-base">{t('navigationModeTitle')}</CardTitle>
-                  <CardDescription className="text-xs">{t('navigationModeDescription')}</CardDescription>
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-lg bg-primary/10">
+                    <Navigation className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-sm font-semibold">{t('navigationModeTitle')}</CardTitle>
+                    <CardDescription className="text-[11px]">{t('navigationModeDescription')}</CardDescription>
+                  </div>
                 </div>
                 {isRecalculating && <Loader2 className="animate-spin text-primary" />}
               </div>
           </CardHeader>
-          <CardContent className="space-y-2 p-4">
-              
-                <div className="bg-muted p-3 rounded-lg">
-                    <div className="flex justify-between items-start gap-2">
-                      <div className="flex-shrink-0">
-                          {ManeuverIcon && <ManeuverIcon className="w-8 h-8 text-primary" />}
+          <CardContent className="space-y-3 p-4 pt-2">
+                <div className="bg-gradient-to-br from-primary/5 via-accent/5 to-primary/5 p-4 rounded-xl border border-primary/10">
+                    <div className="flex justify-between items-start gap-3">
+                      <div className="flex-shrink-0 p-2 rounded-xl bg-primary/10">
+                          {ManeuverIcon && <ManeuverIcon className="w-7 h-7 text-primary" />}
                       </div>
-                      <div className="flex-grow">
-                        <p className="text-xs text-muted-foreground -mt-1">{t('upNext')}</p>
-                        <p className="text-md font-bold leading-tight">{currentStep.maneuver.instruction}</p>
+                      <div className="flex-grow min-w-0">
+                        <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">{t('upNext')}</p>
+                        <p className="text-sm font-bold leading-snug mt-0.5">{currentStep.maneuver.instruction}</p>
                       </div>
-                      <p className="text-xl font-bold">{getSmallDistance(distanceToNextManeuver ?? currentStep.distance)}</p>
+                      <p className="text-xl font-bold font-mono text-accent">{getSmallDistance(distanceToNextManeuver ?? currentStep.distance)}</p>
                     </div>
                 </div>
               
-              <div className="flex items-center gap-2">
-                  <Progress value={progress} className="h-1.5 flex-grow" />
-                  <div className="text-right">
-                      <p className="font-semibold text-sm">{getDistance(remainingDistanceInCurrentLeg)}</p>
-                      <p className="text-xs text-muted-foreground">{t('remainingDistance')}</p>
+              <div className="flex items-center gap-3 px-1">
+                  <Progress value={progress} className="h-1.5 flex-grow [&>div]:bg-primary" />
+                  <div className="text-right flex-shrink-0">
+                      <p className="font-semibold text-xs font-mono">{getDistance(remainingDistanceInCurrentLeg)}</p>
+                      <p className="text-[10px] text-muted-foreground">{t('remainingDistance')}</p>
                   </div>
               </div>
-              <p className="text-center text-xs text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
+              <p className="text-center text-[11px] text-muted-foreground">{t('stepProgress', { current: currentStepIndex + 1, total: navigationSteps.length})}</p>
           </CardContent>
-          <CardFooter className="flex-col gap-2 p-4">
+          <CardFooter className="flex-col gap-2 p-4 pt-0">
                <div className="grid grid-cols-2 gap-2 w-full">
-                  <Button size="sm" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0}>
-                      <ChevronLeft /> {t('prevButton')}
+                  <Button size="sm" variant="outline" onClick={prevStep} disabled={currentStepIndex === 0} className="h-9 text-xs">
+                      <ChevronLeft className="w-3.5 h-3.5 mr-1" /> {t('prevButton')}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={nextStep} disabled={currentStepIndex >= navigationSteps.length - 1}>
-                       {t('nextButton')} <ChevronRight />
+                  <Button size="sm" variant="outline" onClick={nextStep} disabled={currentStepIndex >= navigationSteps.length - 1} className="h-9 text-xs">
+                       {t('nextButton')} <ChevronRight className="w-3.5 h-3.5 ml-1" />
                   </Button>
                </div>
-                <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                 <Button variant="outline" size="sm" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute}>
-                    {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause /> : <Play />}
+                <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t border-border/50">
+                 <Button variant="secondary" size="sm" onClick={simulationState.current.intervalId ? handlePauseSimulation : handleSimulateRoute} className="h-9 text-xs">
+                    {simulationState.current.intervalId && !simulationState.current.isPaused ? <Pause className="w-3.5 h-3.5 mr-1" /> : <Play className="w-3.5 h-3.5 mr-1" />}
                     {simulationState.current.intervalId && !simulationState.current.isPaused ? t('pauseSimulationButton') : t('simulateRouteButton')}
                   </Button>
-                  <Button variant="destructive" size="sm" onClick={handleExitNavigation}>
-                      <X /> {t('exitNavigationButton')}
+                  <Button variant="destructive" size="sm" onClick={handleExitNavigation} className="h-9 text-xs">
+                      <X className="w-3.5 h-3.5 mr-1" /> {t('exitNavigationButton')}
                   </Button>
               </div>
-              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t">
-                 <Button variant="outline" size="sm" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
-                   <Maximize /> {t('fullscreenButton')}
+              <div className="grid grid-cols-2 gap-2 w-full pt-2 border-t border-border/50">
+                 <Button variant="ghost" size="sm" onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()} className="h-8 text-xs">
+                   <Maximize className="w-3.5 h-3.5 mr-1" /> {t('fullscreenButton')}
                  </Button>
                   <TooltipProvider>
                      <Tooltip>
                          <TooltipTrigger asChild>
-                             <Button variant="outline" size="sm" onClick={handleToggleWakeLock}>
-                                 {isWakeLockActive ? <EyeOff /> : <Eye />}
+                             <Button variant="ghost" size="sm" onClick={handleToggleWakeLock} className="h-8 text-xs">
+                                 {isWakeLockActive ? <EyeOff className="w-3.5 h-3.5 mr-1" /> : <Eye className="w-3.5 h-3.5 mr-1" />}
+                                 {isWakeLockActive ? t('wakeLockReleaseTooltip') : t('wakeLockAcquireTooltip')}
                              </Button>
                          </TooltipTrigger>
                          <TooltipContent>
@@ -1368,29 +1470,29 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
               userBearing={userBearing}
           />
            <div className="absolute top-4 left-4 z-[1001] flex flex-col gap-2">
-            <Button size="icon" onClick={() => setShowControls(s => !s)} className="bg-background/80 backdrop-blur-sm pointer-events-auto">
-                {showControls ? <EyeOff /> : <Eye />}
+            <Button size="icon" onClick={() => setShowControls(s => !s)} className="glass-strong shadow-lg rounded-xl pointer-events-auto w-9 h-9">
+                {showControls ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </Button>
           </div>
           
            <div className={cn(
-              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] pointer-events-none transition-transform duration-300",
-               !showControls && "translate-x-[110%]",
-               isMobileView && "left-0 top-auto bottom-0 w-full p-2 items-end",
-               isMobileView && !showControls && "translate-x-0 translate-y-[110%]",
+              "absolute top-0 right-0 h-full p-4 flex items-center z-[1000] pointer-events-none transition-all duration-500 ease-out",
+               !showControls && "translate-x-[120%] opacity-0",
+               isMobileView && "left-0 top-auto bottom-0 w-full flex items-end justify-center p-3",
+               isMobileView && !showControls && "translate-x-0 translate-y-[120%]",
             )}>
               {navPanel}
           </div>
 
            <div className="absolute top-4 right-4 z-[1001] flex flex-col gap-2">
                 {!followUser && (
-                    <Button size="icon" onClick={() => setFollowUser(true)} className="bg-background/80 backdrop-blur-sm pointer-events-auto">
-                        <Crosshair />
+                    <Button size="icon" onClick={() => setFollowUser(true)} className="glass-strong shadow-lg rounded-xl pointer-events-auto w-9 h-9 hover:scale-105 active:scale-95 transition-transform">
+                        <Crosshair className="w-4 h-4" />
                     </Button>
                 )}
                  {isRecalculating && (
-                    <div className="bg-background/80 backdrop-blur-sm p-2 rounded-full">
-                        <Loader2 className="animate-spin text-primary" />
+                    <div className="glass-strong p-2 rounded-xl shadow-lg">
+                        <Loader2 className="animate-spin text-primary w-5 h-5" />
                     </div>
                  )}
             </div>
@@ -1400,13 +1502,68 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
 
   return (
     <main className={cn(
-      "h-screen w-screen grid transition-all duration-300 print:block",
-      isMobileView ? "grid-rows-[auto_1fr]" : (isPanelOpen ? "grid-cols-[30rem_1fr]" : "grid-cols-[1fr]")
+      "h-screen w-screen grid transition-all duration-300 ease-in-out print:block overflow-hidden",
+      isMobileView
+        ? "grid-rows-[1fr]"
+        : (isPanelOpen ? "grid-cols-[30rem_1fr]" : "grid-cols-[1fr]")
     )}>
-      {isPanelOpen && (
+      {/* Mobile: floating bottom sheet panel */}
+      {isMobileView && isPanelOpen && (
         <div className={cn(
-          "bg-card text-card-foreground flex flex-col h-full print:hidden",
-          isMobileView ? "overflow-y-auto max-h-[50vh]" : "max-h-screen"
+          "fixed bottom-0 left-0 right-0 z-[9999] flex flex-col bg-card border-t border-border/50",
+          "shadow-2xl shadow-foreground/10 transition-all duration-300 ease-out",
+          "rounded-t-2xl",
+          isMobileExpanded ? "max-h-[70vh]" : "max-h-[40vh]"
+        )}>
+          <button
+            onClick={() => setIsMobileExpanded(!isMobileExpanded)}
+            className="flex flex-col items-center py-2 px-4 cursor-pointer touch-none select-none"
+          >
+            <div className="w-10 h-1 rounded-full bg-muted-foreground/30 mb-1" />
+          </button>
+          <div className="flex-1 overflow-y-auto px-1">
+            <FormAndResultsContent
+              form={form}
+              fields={fields}
+              remove={remove}
+              insert={insert}
+              swap={swap}
+              move={move}
+              handleOptimize={handleOptimize}
+              handleImportGPX={handleImportGPX}
+              handleClear={handleClear}
+              fileInputRef={fileInputRef}
+              result={result}
+              selectedRoute={selectedRoute}
+              setSelectedRoute={setSelectedRoute}
+              hoveredRoute={hoveredRoute}
+              setHoveredRoute={setHoveredRoute}
+              getDistance={getDistance}
+              formatDuration={formatDuration}
+              handleStartNavigation={handleStartNavigation}
+              handleExportGPX={handleExportGPX}
+              handlePrint={handlePrint}
+              allSteps={allSteps}
+              getStepInfo={getStepInfo}
+              isPending={isPending}
+              routeError={routeError}
+              onSubmit={onSubmit}
+              isMobileView={isMobileView}
+              handleDeleteLandmark={handleDeleteLandmark}
+              handleAddLandmarkFromSearch={handleAddLandmarkFromSearch}
+              isPanelOpen={isPanelOpen}
+              setIsPanelOpen={setIsPanelOpen}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Desktop: side panel */}
+      {!isMobileView && isPanelOpen && (
+        <div className={cn(
+          "bg-card text-card-foreground flex flex-col h-full print:hidden border-r border-border/50 shadow-lg shadow-foreground/5 z-10 relative",
+          "animate-slide-down",
+          "max-h-screen"
         )}>
           <FormAndResultsContent
             form={form}
@@ -1435,8 +1592,7 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
             routeError={routeError}
             onSubmit={onSubmit}
             isMobileView={isMobileView}
-            setIsMobileView={setIsMobileView}
-            handleDeleteLandmark={handleDeleteLandmark}
+              handleDeleteLandmark={handleDeleteLandmark}
             handleAddLandmarkFromSearch={handleAddLandmarkFromSearch}
             isPanelOpen={isPanelOpen}
             setIsPanelOpen={setIsPanelOpen}
@@ -1445,7 +1601,7 @@ const handleAddLandmarkFromSearch = async (locationName: string) => {
       )}
       
       <div id="map-container" className={cn(
-        "h-full w-full",
+        "h-full w-full relative",
         isMobileView && "h-full"
       )}>
         <GeoMap

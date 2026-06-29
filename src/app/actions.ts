@@ -75,10 +75,18 @@ export async function searchLocations(query: string): Promise<LocationSearchResu
     }
 
     const data = await response.json();
-    return data.map((item: any) => ({
-      id: item.osm_id,
-      name: item.display_name,
-    }));
+    return data.map((item: any) => {
+      const fullName = item.display_name;
+      // Create a short name by taking first 2-3 parts
+      const parts = fullName.split(',').map((s: string) => s.trim());
+      const shortName = parts.slice(0, 3).join(', ');
+      
+      return {
+        id: item.osm_id,
+        name: fullName,
+        shortName: shortName,
+      };
+    });
   } catch (error) {
     console.error('[searchLocations] General Error:', error);
     return []; // Return an empty array on any failure
